@@ -149,7 +149,11 @@ class LandingViewModel @Inject constructor(
                 handleConfirmSwitchToMatchingAccountClicked(action)
             }
 
-            is LandingAction.ContinueButtonClick -> handleContinueButtonClicked()
+            is LandingAction.ContinueButtonClick -> handleContinueButtonClicked(useSso = true)
+            is LandingAction.MasterPasswordLoginClick -> {
+                handleContinueButtonClicked(useSso = false)
+            }
+
             LandingAction.CreateAccountClick -> handleCreateAccountClicked()
             is LandingAction.DialogDismiss -> handleDialogDismiss()
             is LandingAction.RememberMeToggle -> handleRememberMeToggled(action)
@@ -214,7 +218,11 @@ class LandingViewModel @Inject constructor(
         }
     }
 
-    private fun handleContinueButtonClicked() {
+    /**
+     * Edge IT Vault: the main button goes straight to single sign-on; the secondary button
+     * keeps the upstream master password login.
+     */
+    private fun handleContinueButtonClicked(useSso: Boolean) {
         if (!state.emailInput.isValidEmail(useStrictValidation = false)) {
             mutableStateFlow.update {
                 it.copy(
@@ -243,7 +251,11 @@ class LandingViewModel @Inject constructor(
         // Update the remembered email address
         authRepository.rememberedEmailAddress = email.takeUnless { !isRememberMeEnabled }
 
-        sendEvent(LandingEvent.NavigateToLogin(email))
+        if (useSso) {
+            sendEvent(LandingEvent.NavigateToEnterpriseSignOn(email))
+        } else {
+            sendEvent(LandingEvent.NavigateToLogin(email))
+        }
     }
 
     private fun handleCreateAccountClicked() {
@@ -405,6 +417,13 @@ sealed class LandingEvent {
     ) : LandingEvent()
 
     /**
+     * Navigates to the single sign-on screen with the given email address.
+     */
+    data class NavigateToEnterpriseSignOn(
+        val emailAddress: String,
+    ) : LandingEvent()
+
+    /**
      * Navigates to the self-hosted/custom environment screen.
      */
     data object NavigateToEnvironment : LandingEvent()
@@ -461,6 +480,11 @@ sealed class LandingAction {
      * Indicates that the continue button has been clicked and the app should navigate to Login.
      */
     data object ContinueButtonClick : LandingAction()
+
+    /**
+     * Indicates that the "Log in with master password" button has been clicked.
+     */
+    data object MasterPasswordLoginClick : LandingAction()
 
     /**
      * Indicates that the Create Account text was clicked.

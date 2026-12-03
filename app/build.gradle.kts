@@ -46,7 +46,7 @@ val ciProperties = Properties().apply {
 base {
     // Set the base archive name for publishing purposes. This is used to derive the
     // APK and AAB artifact names when uploading to Firebase and Play Store.
-    archivesName.set("com.x8bit.bitwarden")
+    archivesName.set("com.edgeitky.vault")
 }
 
 room3 {
@@ -60,7 +60,9 @@ configure<ApplicationExtension> {
     }
 
     defaultConfig {
-        applicationId = "com.x8bit.bitwarden"
+        // Edge IT Vault: own application ID so it installs beside the stock Bitwarden app.
+        // The Kotlin namespace stays com.x8bit.bitwarden to keep upstream merges simple.
+        applicationId = "com.edgeitky.vault"
         minSdk {
             version = release(libs.versions.minSdk.get().toInt())
         }

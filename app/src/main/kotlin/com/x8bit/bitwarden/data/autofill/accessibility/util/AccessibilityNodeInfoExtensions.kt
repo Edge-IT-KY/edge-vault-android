@@ -7,6 +7,7 @@ import com.bitwarden.annotation.OmitFromCoverage
 import com.x8bit.bitwarden.data.autofill.accessibility.model.KnownUsernameField
 
 private const val PACKAGE_NAME_BITWARDEN_PREFIX: String = "com.x8bit.bitwarden"
+private const val PACKAGE_NAME_EDGE_IT_VAULT_PREFIX: String = "com.edgeitky.vault"
 private const val PACKAGE_NAME_SYSTEM_UI: String = "com.android.systemui"
 private const val PACKAGE_NAME_LAUNCHER_PARTIAL: String = "launcher"
 private val PACKAGE_NAME_BLOCK_LIST: List<String> = listOf(
@@ -34,6 +35,7 @@ val AccessibilityNodeInfo.shouldSkipPackage: Boolean
     get() {
         val packageName = this.packageName.takeUnless { it.isNullOrBlank() } ?: return true
         if (packageName.startsWith(prefix = PACKAGE_NAME_BITWARDEN_PREFIX)) return true
+        if (packageName.startsWith(prefix = PACKAGE_NAME_EDGE_IT_VAULT_PREFIX)) return true
         if (packageName.contains(other = PACKAGE_NAME_LAUNCHER_PARTIAL, ignoreCase = true)) {
             return true
         }

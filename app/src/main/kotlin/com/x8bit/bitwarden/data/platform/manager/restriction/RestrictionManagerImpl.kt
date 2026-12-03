@@ -18,11 +18,14 @@ class RestrictionManagerImpl(
     }
 
     private fun updatePreconfiguredRestrictionSettings() {
-        restrictionsManager
+        // Edge IT Vault: a managed configuration (Intune, NetLock, ...) can still point the app
+        // at another server; otherwise it always uses the Edge IT vault.
+        val managedUrl = restrictionsManager
             .applicationRestrictions
             ?.takeUnless { it.isEmpty }
             ?.getString(BASE_ENVIRONMENT_URL_RESTRICTION_KEY)
-            ?.let { url -> setPreconfiguredUrl(baseEnvironmentUrl = url) }
+            ?.takeUnless { it.isBlank() }
+        setPreconfiguredUrl(baseEnvironmentUrl = managedUrl ?: EDGE_IT_VAULT_URL)
     }
 
     private fun setPreconfiguredUrl(baseEnvironmentUrl: String) {
@@ -43,3 +46,8 @@ class RestrictionManagerImpl(
 }
 
 private const val BASE_ENVIRONMENT_URL_RESTRICTION_KEY: String = "baseEnvironmentUrl"
+
+/**
+ * The Edge IT vault server this build connects to unless a managed configuration says otherwise.
+ */
+const val EDGE_IT_VAULT_URL: String = "https://vault.edgeitky.com"

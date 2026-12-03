@@ -22,7 +22,7 @@ class RestrictionManagerTest {
     )
 
     @Test
-    fun `initialize with a null bundle should do nothing`() {
+    fun `initialize with a null bundle should use the Edge IT vault`() {
         every { restrictionsManager.applicationRestrictions } returns null
 
         restrictionManager.initialize()
@@ -30,11 +30,14 @@ class RestrictionManagerTest {
         verify(exactly = 1) {
             restrictionsManager.applicationRestrictions
         }
-        assertEquals(Environment.Prod.Us, fakeEnvironmentRepository.environment)
+        assertEquals(
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = EDGE_IT_VAULT_URL)),
+            fakeEnvironmentRepository.environment,
+        )
     }
 
     @Test
-    fun `initialize with an empty bundle should do nothing`() {
+    fun `initialize with an empty bundle should use the Edge IT vault`() {
         every { restrictionsManager.applicationRestrictions } returns mockBundle()
 
         restrictionManager.initialize()
@@ -42,11 +45,14 @@ class RestrictionManagerTest {
         verify(exactly = 1) {
             restrictionsManager.applicationRestrictions
         }
-        assertEquals(Environment.Prod.Us, fakeEnvironmentRepository.environment)
+        assertEquals(
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = EDGE_IT_VAULT_URL)),
+            fakeEnvironmentRepository.environment,
+        )
     }
 
     @Test
-    fun `initialize with unknown bundle data should do nothing`() {
+    fun `initialize with unknown bundle data should use the Edge IT vault`() {
         every {
             restrictionsManager.applicationRestrictions
         } returns mockBundle("key" to "unknown")
@@ -56,7 +62,10 @@ class RestrictionManagerTest {
         verify(exactly = 1) {
             restrictionsManager.applicationRestrictions
         }
-        assertEquals(Environment.Prod.Us, fakeEnvironmentRepository.environment)
+        assertEquals(
+            Environment.SelfHosted(EnvironmentUrlDataJson(base = EDGE_IT_VAULT_URL)),
+            fakeEnvironmentRepository.environment,
+        )
     }
 
     @Suppress("MaxLineLength")
