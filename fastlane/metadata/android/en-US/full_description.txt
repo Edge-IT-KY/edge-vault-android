@@ -1,0 +1,28 @@
+Edge IT Vault is the password manager Edge IT provides to its clients. It keeps your logins, passkeys, cards and secure notes in an encrypted vault and fills them in for you in apps and websites on your phone.
+
+For Edge IT clients
+You need an Edge IT Vault account. Your Edge IT administrator sets it up and sends you an invitation. Then open the app, enter your work email and tap "Log in with your work account" to sign in with Microsoft. If you are not an Edge IT client, contact Edge IT at Support@EdgeITKY.com or (502) 473-5500.
+
+What it does
+• Autofill usernames and passwords in apps and in your browser
+• Save new logins as you sign in, and update them when you change a password
+• Passkeys: save and use passkeys for apps and sites that support them
+• Password generator for strong, unique passwords
+• Verification codes (TOTP) for two-step login
+• Cards, identities and secure notes
+• Unlock with your fingerprint or face, or a PIN
+• Share items with your team through your organization's collections
+• The same vault as the Edge IT Vault browser extension, always in sync
+
+Security
+• Your vault is encrypted on your phone with a key only you have, before anything is synced. Edge IT cannot read it.
+• Your data syncs only to vault.edgeitky.com, Edge IT's own server.
+• No ads, no analytics, no tracking.
+
+Accessibility service
+Edge IT Vault can optionally use Android's accessibility service to fill logins in apps that do not support Android Autofill. It is off unless you turn it on in Settings > Autofill, after reading a disclosure. When on, it reads the screen only to find login fields and fill them. Nothing it reads is collected or sent to Edge IT.
+
+Open source
+Edge IT Vault is free software under the GPL-3.0 license. It is based on the open-source Bitwarden Android app and is not affiliated with or endorsed by Bitwarden, Inc. Source code: https://github.com/Edge-IT-KY/edge-vault-android
+
+Support: Support@EdgeITKY.com, (502) 473-5500, https://edgeitky.com/contact

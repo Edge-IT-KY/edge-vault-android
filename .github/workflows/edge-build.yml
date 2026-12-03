@@ -51,7 +51,7 @@ jobs:
             echo "signed=test" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build release APK
+      - name: Build release APK and AAB
         env:
           STORE_PASSWORD: ${{ secrets.EDGE_UPLOAD_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.EDGE_UPLOAD_KEY_ALIAS }}
@@ -63,7 +63,7 @@ jobs:
             STORE_FILE="$GITHUB_WORKSPACE/keystores/debug.keystore"
             STORE_PASSWORD=android; KEY_ALIAS=androiddebugkey; KEY_PASSWORD=android
           fi
-          ./gradlew app:assembleFdroidRelease \
+          ./gradlew app:assembleFdroidRelease app:bundleFdroidRelease \
             -Pandroid.injected.signing.store.file="$STORE_FILE" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \

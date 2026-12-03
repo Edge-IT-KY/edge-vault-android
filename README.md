@@ -39,6 +39,13 @@ Local builds need JDK 21, the Android SDK, and a GitHub token with `read:package
 `user.properties` (`gitHubToken=...`) to download the Bitwarden SDK. See
 [docs/UPSTREAM-README.md](docs/UPSTREAM-README.md).
 
+## Google Play
+
+See [docs/PLAY-STORE.md](docs/PLAY-STORE.md). The **Release build** workflow
+(`.github/workflows/edge-release.yml`) makes the signed `.aab` on a `vX.Y.Z` tag. It needs the upload key secrets,
+which `scripts/edge/New-UploadKey.ps1` creates. Listing text and graphics are in `fastlane/metadata/android/en-US/`;
+the **Store screenshots** workflow takes the phone screenshots on an emulator.
+
 ## Branding scripts
 
 - `python3 scripts/edge/rebrand_strings.py` replaces the product name in every UI string.

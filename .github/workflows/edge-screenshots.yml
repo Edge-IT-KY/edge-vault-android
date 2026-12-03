@@ -1,0 +1,62 @@
+# Edge IT Vault: takes the phone screenshots for the Google Play listing.
+# Run by hand from the Actions tab. Builds the app (test-signed), starts an Android emulator,
+# opens the screens before sign-in and saves raw screenshots as the "play-screenshots" artifact.
+# The framed listing images are made from these with scripts/edge/make_store_graphics.py.
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # the Bitwarden SDK is downloaded from GitHub Packages
+
+jobs:
+  screenshots:
+    name: Emulator screenshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Android build
+        uses: ./.github/actions/setup-android-build
+
+      - name: Build test-signed release APK
+        run: |
+          ./gradlew app:assembleFdroidRelease \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/keystores/debug.keystore" \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android
+          cp "$(ls app/build/outputs/apk/fdroid/release/*.apk | head -1)" "$RUNNER_TEMP/app.apk"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run emulator and take screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/edge-screenshots.sh "$RUNNER_TEMP/app.apk" "$GITHUB_WORKSPACE/screenshots"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-screenshots
+          path: screenshots/
+          retention-days: 30

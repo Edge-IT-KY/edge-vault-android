@@ -2,8 +2,15 @@
 [versions]
 
 # App version
-appVersionCode = "1"
+# Edge IT Vault: edgeVersion is our own release number (CHANGELOG.md, git tags vX.Y.Z).
+# appVersionCode is what Google Play uses to order uploads; it must go up with every upload and
+# is always major * 10000 + minor * 100 + patch of edgeVersion (0.2.0 -> 200). The release
+# workflow refuses to build if the two disagree.
+# appVersionName stays at the upstream Bitwarden number, because the server reads it to check
+# client compatibility.
+appVersionCode = "200"
 appVersionName = "2026.11.1"
+edgeVersion = "0.2.0"
 
 # SDK Versions
 compileSdk = "37"
