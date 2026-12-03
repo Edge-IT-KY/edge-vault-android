@@ -74,6 +74,18 @@ jobs:
       - name: Set up Android build
         uses: ./.github/actions/setup-android-build
 
+      - name: Fit Gradle into the runner's memory
+        # Private-repo runners have about 7 GB of RAM. The upstream settings (6 GB Gradle heap plus a separate
+        # Kotlin daemon) run out of memory during R8, and the runner is killed ("shutdown signal").
+        run: |
+          mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}"
+          cat >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" <<'PROPS'
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+          org.gradle.parallel=false
+          org.gradle.workers.max=2
+          kotlin.compiler.execution.strategy=in-process
+          PROPS
+
       - name: Unit tests for the Edge IT changes
         run: >
           ./gradlew app:testFdroidDebugUnitTest
