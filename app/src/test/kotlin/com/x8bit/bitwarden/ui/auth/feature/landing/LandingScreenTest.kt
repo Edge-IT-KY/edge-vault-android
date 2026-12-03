@@ -49,6 +49,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 class LandingScreenTest : BitwardenComposeTest() {
     private var capturedEmail: String? = null
     private var onNavigateToLoginCalled = false
+    private var onNavigateToEnterpriseSignOnCalled = false
     private var onNavigateToEnvironmentCalled = false
     private var onNavigateToStartRegistrationCalled = false
     private var onNavigateToPreAuthSettingsCalled = false
@@ -67,6 +68,10 @@ class LandingScreenTest : BitwardenComposeTest() {
                 onNavigateToLogin = { capturedEmail ->
                     this.capturedEmail = capturedEmail
                     onNavigateToLoginCalled = true
+                },
+                onNavigateToEnterpriseSignOn = { capturedEmail ->
+                    this.capturedEmail = capturedEmail
+                    onNavigateToEnterpriseSignOnCalled = true
                 },
                 onNavigateToEnvironment = { onNavigateToEnvironmentCalled = true },
                 onNavigateToStartRegistration = { onNavigateToStartRegistrationCalled = true },
@@ -240,16 +245,16 @@ class LandingScreenTest : BitwardenComposeTest() {
 
     @Test
     fun `continue button should be enabled or disabled according to the state`() {
-        composeTestRule.onNodeWithText("Continue").assertIsEnabled()
+        composeTestRule.onNodeWithText("Log in with your work account").assertIsEnabled()
 
         mutableStateFlow.update { it.copy(isContinueButtonEnabled = false) }
 
-        composeTestRule.onNodeWithText("Continue").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Log in with your work account").assertIsNotEnabled()
     }
 
     @Test
     fun `continue button click should send ContinueButtonClick action`() {
-        composeTestRule.onNodeWithText("Continue").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Log in with your work account").performScrollTo().performClick()
         verify {
             viewModel.trySendAction(LandingAction.ContinueButtonClick)
         }
@@ -316,6 +321,27 @@ class LandingScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `master password button click should send MasterPasswordLoginClick action`() {
+        composeTestRule
+            .onNodeWithText("Log in with master password")
+            .performScrollTo()
+            .performClick()
+        verify {
+            viewModel.trySendAction(LandingAction.MasterPasswordLoginClick)
+        }
+    }
+
+    @Test
+    fun `NavigateToEnterpriseSignOn event should call onNavigateToEnterpriseSignOn`() {
+        val testEmail = "test@test.com"
+
+        mutableEventFlow.tryEmit(LandingEvent.NavigateToEnterpriseSignOn(testEmail))
+
+        assertEquals(testEmail, capturedEmail)
+        assertTrue(onNavigateToEnterpriseSignOnCalled)
+    }
+
+    @Test
     fun `NavigateToLogin event should call onNavigateToLogin`() {
         val testEmail = "test@test.com"
 
@@ -367,31 +393,6 @@ class LandingScreenTest : BitwardenComposeTest() {
             .onNodeWithText(text = "Create an account")
             .performScrollTo()
             .assertIsDisplayed()
-    }
-
-    @Test
-    fun `selecting environment should send EnvironmentOptionSelect action`() {
-        val selectedEnvironment = Environment.Prod.Eu
-
-        // Clicking to open dialog
-        composeTestRule
-            .onNodeWithText(Environment.Prod.Us.label)
-            .performClick()
-
-        // Clicking item on dialog
-        composeTestRule
-            .onNodeWithText(selectedEnvironment.label)
-            .assert(hasAnyAncestor(isDialog()))
-            .performClick()
-
-        verify {
-            viewModel.trySendAction(LandingAction.EnvironmentTypeSelect(selectedEnvironment.type))
-        }
-
-        // Make sure dialog is hidden:
-        composeTestRule
-            .onNode(isDialog())
-            .assertDoesNotExist()
     }
 
     @Test

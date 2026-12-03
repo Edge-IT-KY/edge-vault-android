@@ -238,12 +238,26 @@ class LandingViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `ContinueButtonClick with valid email should emit NavigateToLogin`() = runTest {
+    fun `ContinueButtonClick with valid email should emit NavigateToEnterpriseSignOn`() = runTest {
         val validEmail = "email@bitwarden.com"
         val viewModel = createViewModel()
         viewModel.trySendAction(LandingAction.EmailInputChanged(validEmail))
         viewModel.eventFlow.test {
             viewModel.trySendAction(LandingAction.ContinueButtonClick)
+            assertEquals(
+                LandingEvent.NavigateToEnterpriseSignOn(validEmail),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `MasterPasswordLoginClick with valid email should emit NavigateToLogin`() = runTest {
+        val validEmail = "email@bitwarden.com"
+        val viewModel = createViewModel()
+        viewModel.trySendAction(LandingAction.EmailInputChanged(validEmail))
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(LandingAction.MasterPasswordLoginClick)
             assertEquals(
                 LandingEvent.NavigateToLogin(validEmail),
                 awaitItem(),
@@ -345,7 +359,7 @@ class LandingViewModelTest : BaseViewModelTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `ContinueButtonClick with an email input matching an existing account on different environment that is logged in should emit NavigateToLogin`() =
+    fun `MasterPasswordLoginClick with an email input matching an existing account on different environment that is logged in should emit NavigateToLogin`() =
         runTest {
             val rememberedEmail = "active@bitwarden.com"
             val activeAccount = UserState.Account(
@@ -401,7 +415,7 @@ class LandingViewModelTest : BaseViewModelTest() {
                     ),
                     viewModel.stateFlow.value,
                 )
-                viewModel.trySendAction(LandingAction.ContinueButtonClick)
+                viewModel.trySendAction(LandingAction.MasterPasswordLoginClick)
                 assertEquals(
                     LandingEvent.NavigateToLogin(rememberedEmail),
                     awaitItem(),
@@ -411,7 +425,7 @@ class LandingViewModelTest : BaseViewModelTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `ContinueButtonClick with an email input matching an existing account that is logged out should emit NavigateToLogin`() =
+    fun `MasterPasswordLoginClick with an email input matching an existing account that is logged out should emit NavigateToLogin`() =
         runTest {
             val rememberedEmail = "active@bitwarden.com"
             val activeAccount = UserState.Account(
@@ -457,7 +471,7 @@ class LandingViewModelTest : BaseViewModelTest() {
             )
 
             viewModel.eventFlow.test {
-                viewModel.trySendAction(LandingAction.ContinueButtonClick)
+                viewModel.trySendAction(LandingAction.MasterPasswordLoginClick)
                 assertEquals(
                     LandingEvent.NavigateToLogin(rememberedEmail),
                     awaitItem(),

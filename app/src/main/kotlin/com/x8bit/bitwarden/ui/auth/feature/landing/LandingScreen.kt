@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,13 +33,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.ui.platform.base.util.EventsEffect
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.components.account.BitwardenAccountSwitcher
 import com.bitwarden.ui.platform.components.account.BitwardenPlaceholderAccountActionItem
 import com.bitwarden.ui.platform.components.appbar.BitwardenTopAppBar
 import com.bitwarden.ui.platform.components.button.BitwardenFilledButton
+import com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton
 import com.bitwarden.ui.platform.components.button.BitwardenTextButton
 import com.bitwarden.ui.platform.components.dialog.BitwardenBasicDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
@@ -54,7 +53,6 @@ import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
-import com.x8bit.bitwarden.ui.platform.components.dropdown.EnvironmentSelector
 
 /**
  * The top level composable for the Landing screen.
@@ -64,6 +62,7 @@ import com.x8bit.bitwarden.ui.platform.components.dropdown.EnvironmentSelector
 @Suppress("LongMethod")
 fun LandingScreen(
     onNavigateToLogin: (emailAddress: String) -> Unit,
+    onNavigateToEnterpriseSignOn: (emailAddress: String) -> Unit,
     onNavigateToEnvironment: () -> Unit,
     onNavigateToStartRegistration: () -> Unit,
     onNavigateToPreAuthSettings: () -> Unit,
@@ -74,6 +73,10 @@ fun LandingScreen(
     EventsEffect(viewModel = viewModel) { event ->
         when (event) {
             is LandingEvent.NavigateToLogin -> onNavigateToLogin(event.emailAddress)
+            is LandingEvent.NavigateToEnterpriseSignOn -> {
+                onNavigateToEnterpriseSignOn(event.emailAddress)
+            }
+
             LandingEvent.NavigateToEnvironment -> onNavigateToEnvironment()
             LandingEvent.NavigateToStartRegistration -> onNavigateToStartRegistration()
             LandingEvent.NavigateToSettings -> onNavigateToPreAuthSettings()
@@ -164,11 +167,11 @@ fun LandingScreen(
         LandingScreenContent(
             state = state,
             onEmailInputChange = { viewModel.trySendAction(LandingAction.EmailInputChanged(it)) },
-            onEnvironmentTypeSelect = {
-                viewModel.trySendAction(LandingAction.EnvironmentTypeSelect(it))
-            },
             onRememberMeToggle = { viewModel.trySendAction(LandingAction.RememberMeToggle(it)) },
             onContinueClick = { viewModel.trySendAction(LandingAction.ContinueButtonClick) },
+            onMasterPasswordLoginClick = {
+                viewModel.trySendAction(LandingAction.MasterPasswordLoginClick)
+            },
             onCreateAccountClick = { viewModel.trySendAction(LandingAction.CreateAccountClick) },
             onAppSettingsClick = { viewModel.trySendAction(LandingAction.AppSettingsClick) },
         )
@@ -180,9 +183,9 @@ fun LandingScreen(
 private fun LandingScreenContent(
     state: LandingState,
     onEmailInputChange: (String) -> Unit,
-    onEnvironmentTypeSelect: (Environment.Type) -> Unit,
     onRememberMeToggle: (Boolean) -> Unit,
     onContinueClick: () -> Unit,
+    onMasterPasswordLoginClick: () -> Unit,
     onCreateAccountClick: () -> Unit,
     onAppSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -230,21 +233,7 @@ private fun LandingScreenContent(
             keyboardType = KeyboardType.Email,
             textFieldTestTag = "EmailAddressEntry",
             cardStyle = CardStyle.Full,
-            supportingContentPadding = PaddingValues(),
-            supportingContent = {
-                EnvironmentSelector(
-                    labelText = stringResource(id = BitwardenString.logging_in_on_with_colon),
-                    dialogTitle = stringResource(id = BitwardenString.logging_in_on),
-                    options = state.environmentTypeOptions,
-                    selectedOption = state.selectedEnvironmentType,
-                    onOptionSelected = onEnvironmentTypeSelect,
-                    isHelpEnabled = false,
-                    onHelpClick = {},
-                    modifier = Modifier
-                        .testTag("RegionSelectorDropdown")
-                        .fillMaxWidth(),
-                )
-            },
+            // Edge IT Vault: the server is built in, so the region selector is hidden.
         )
 
         Spacer(modifier = Modifier.height(height = 8.dp))
@@ -263,11 +252,23 @@ private fun LandingScreenContent(
         Spacer(modifier = Modifier.height(height = 24.dp))
 
         BitwardenFilledButton(
-            label = stringResource(id = BitwardenString.continue_text),
+            label = stringResource(id = BitwardenString.log_in_with_your_work_account),
             onClick = onContinueClick,
             isEnabled = state.isContinueButtonEnabled,
             modifier = Modifier
                 .testTag("ContinueButton")
+                .standardHorizontalMargin()
+                .fillMaxWidth(),
+        )
+
+        Spacer(modifier = Modifier.height(height = 12.dp))
+
+        BitwardenOutlinedButton(
+            label = stringResource(id = BitwardenString.log_in_with_master_password),
+            onClick = onMasterPasswordLoginClick,
+            isEnabled = state.isContinueButtonEnabled,
+            modifier = Modifier
+                .testTag("MasterPasswordLoginButton")
                 .standardHorizontalMargin()
                 .fillMaxWidth(),
         )

@@ -111,6 +111,11 @@ fun NavGraphBuilder.authGraph(
                     emailAddress = emailAddress,
                 )
             },
+            onNavigateToEnterpriseSignOn = { emailAddress ->
+                navController.navigateToEnterpriseSignOn(
+                    emailAddress = emailAddress,
+                )
+            },
             onNavigateToEnvironment = {
                 navController.navigateToEnvironment()
             },

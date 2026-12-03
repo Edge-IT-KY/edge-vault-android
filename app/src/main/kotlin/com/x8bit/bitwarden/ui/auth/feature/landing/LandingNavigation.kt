@@ -24,6 +24,7 @@ fun NavController.navigateToLanding(navOptions: NavOptions? = null) {
  */
 fun NavGraphBuilder.landingDestination(
     onNavigateToLogin: (emailAddress: String) -> Unit,
+    onNavigateToEnterpriseSignOn: (emailAddress: String) -> Unit,
     onNavigateToEnvironment: () -> Unit,
     onNavigateToStartRegistration: () -> Unit,
     onNavigateToPreAuthSettings: () -> Unit,
@@ -31,6 +32,7 @@ fun NavGraphBuilder.landingDestination(
     composableWithStayTransitions<LandingRoute> {
         LandingScreen(
             onNavigateToLogin = onNavigateToLogin,
+            onNavigateToEnterpriseSignOn = onNavigateToEnterpriseSignOn,
             onNavigateToEnvironment = onNavigateToEnvironment,
             onNavigateToStartRegistration = onNavigateToStartRegistration,
             onNavigateToPreAuthSettings = onNavigateToPreAuthSettings,

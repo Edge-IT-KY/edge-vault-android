@@ -1,0 +1,81 @@
+# Edge IT Vault: builds the Android app on every pull request and on main.
+# Produces the F-Droid flavour (no Google Play services, Firebase or Crashlytics).
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # the Bitwarden SDK is downloaded from GitHub Packages
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Android build
+        uses: ./.github/actions/setup-android-build
+
+      - name: Unit tests for the Edge IT changes
+        run: >
+          ./gradlew app:testFdroidDebugUnitTest
+          --tests "com.x8bit.bitwarden.ui.auth.feature.landing.*"
+          --tests "com.x8bit.bitwarden.data.platform.manager.restriction.*"
+
+      - name: Decode upload key (if configured)
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.EDGE_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/edge-upload.jks"
+            echo "signed=edge" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No EDGE_UPLOAD_KEYSTORE_B64 secret; signing with the public debug key (test builds only)."
+            echo "signed=test" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release APK and AAB
+        env:
+          STORE_PASSWORD: ${{ secrets.EDGE_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.EDGE_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.EDGE_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.key.outputs.signed }}" = "edge" ]; then
+            STORE_FILE="$RUNNER_TEMP/edge-upload.jks"
+          else
+            STORE_FILE="$GITHUB_WORKSPACE/keystores/debug.keystore"
+            STORE_PASSWORD=android; KEY_ALIAS=androiddebugkey; KEY_PASSWORD=android
+          fi
+          ./gradlew app:assembleFdroidRelease app:bundleFdroidRelease \
+            -Pandroid.injected.signing.store.file="$STORE_FILE" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          APK=$(ls app/build/outputs/apk/fdroid/release/*.apk | head -1)
+          mkdir -p dist
+          cp "$APK" "dist/edge-it-vault-${{ steps.key.outputs.signed }}-signed.apk"
+          sha256sum dist/*.apk | tee dist/SHA256SUMS.txt
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-it-vault-apk
+          path: dist/
+          retention-days: 30

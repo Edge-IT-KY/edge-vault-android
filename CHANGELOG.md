@@ -1,0 +1,39 @@
+# Changelog
+
+Every change to Edge IT Vault for Android gets a version number and an entry here.
+The Edge IT version is listed first, followed by the upstream Bitwarden release it is based on.
+The app's own `versionName` stays at the upstream number, because the server uses it to check
+client compatibility.
+
+## 0.2.0 (2026-12-03), based on upstream v2026.11.1-bwpm
+
+- New: Google Play setup. `docs/PLAY-STORE.md` covers the D-U-N-S number, the organization developer account,
+  signing, the store listing, Data safety answers, the accessibility declaration, GPL source obligations and the
+  release steps.
+- New: **Release build** workflow (`edge-release.yml`). On a `vX.Y.Z` tag or by hand, it builds a signed Android App
+  Bundle and APK with the Edge IT upload key, checks the signature and the version numbers, and attaches the files and
+  the R8 mapping as an artifact. It never uploads to Play.
+- New: `scripts/edge/New-UploadKey.ps1` creates the upload key on Jeff's PC (password typed with one `*` per character)
+  and stores it as GitHub secrets.
+- New: **Store screenshots** workflow (`edge-screenshots.yml`) takes the pre-login screenshots on an emulator.
+- New: Play listing text, 512 px icon and 1024x500 feature graphic in `fastlane/metadata/android/en-US/`.
+- Changed: versionCode is now 200 and follows the Edge IT version (major*10000 + minor*100 + patch), so every Play
+  upload has a higher code. The version name stays at the upstream number.
+- Not published to any store.
+
+## 0.1.0 (2026-12-03), based on upstream v2026.11.1-bwpm
+
+- New: Edge IT Vault branding. The app name, the launcher, splash and login icons
+  (white "E" on `#436BE2`), and the Bitwarden product name in every UI string across 63
+  languages. Mentions of Bitwarden Authenticator are left as they are, because that is a
+  separate app.
+- New: package ID `com.edgeitky.vault`, so the app installs next to the stock Bitwarden app.
+- New: the server is preset to https://vault.edgeitky.com and the region picker is hidden.
+  A managed config `baseEnvironmentUrl` still overrides it.
+- New: **Log in with your work account** (single sign-on) is the main button on the login
+  screen. **Log in with master password** is the secondary button.
+- New: GitHub Actions build of the F-Droid flavor (no Google services). It produces a
+  test-signed APK until Edge IT signing secrets are added.
+- Removed: upstream CI and release workflows, issue templates, Crowdin config and store
+  listings.
+- Not published to any store.

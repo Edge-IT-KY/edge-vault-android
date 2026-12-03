@@ -1,0 +1,128 @@
+# Edge IT Vault: builds the Google Play release.
+#
+# Runs when a tag like v0.2.0 is pushed, or by hand from the Actions tab. It produces:
+#   - edge-it-vault-<version>.aab   the Android App Bundle to upload to Google Play
+#   - edge-it-vault-<version>.apk   the same build as an APK, for sideloading or Intune
+#   - mapping.txt                   R8 mapping, upload it in Play Console so crash reports are readable
+#   - SHA256SUMS.txt
+# Both files are signed with the Edge IT *upload* key. Google Play re-signs the app with the app
+# signing key it holds (Play App Signing), so losing the upload key is recoverable through Play support.
+#
+# Needs these repository secrets (scripts/edge/New-UploadKey.ps1 creates the key and sets them):
+#   EDGE_UPLOAD_KEYSTORE_B64, EDGE_UPLOAD_KEYSTORE_PASSWORD, EDGE_UPLOAD_KEY_ALIAS, EDGE_UPLOAD_KEY_PASSWORD
+# This workflow never uploads anything to Google Play. That is a manual step for Jeff.
+name: Release build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # the Bitwarden SDK is downloaded from GitHub Packages
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Signed AAB and APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check version numbers
+        id: version
+        run: |
+          EDGE=$(sed -n 's/^edgeVersion = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          CODE=$(sed -n 's/^appVersionCode = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          IFS=. read -r MAJ MIN PAT <<< "$EDGE"
+          WANT=$((MAJ * 10000 + MIN * 100 + PAT))
+          if [ "$CODE" != "$WANT" ]; then
+            echo "::error::appVersionCode is $CODE but edgeVersion $EDGE needs $WANT (gradle/libs.versions.toml)"
+            exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$EDGE" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match edgeVersion v$EDGE"
+            exit 1
+          fi
+          if ! grep -q "^## $EDGE " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no entry for $EDGE"
+            exit 1
+          fi
+          echo "edge=$EDGE" >> "$GITHUB_OUTPUT"
+          echo "Edge IT Vault $EDGE, versionCode $CODE"
+
+      - name: Decode upload key
+        env:
+          KEYSTORE_B64: ${{ secrets.EDGE_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::The EDGE_UPLOAD_KEYSTORE_B64 secret is not set. Run scripts/edge/New-UploadKey.ps1 first."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/edge-upload.jks"
+
+      - name: Set up Android build
+        uses: ./.github/actions/setup-android-build
+
+      - name: Unit tests for the Edge IT changes
+        run: >
+          ./gradlew app:testFdroidDebugUnitTest
+          --tests "com.x8bit.bitwarden.ui.auth.feature.landing.*"
+          --tests "com.x8bit.bitwarden.data.platform.manager.restriction.*"
+
+      - name: Build signed AAB and APK
+        env:
+          STORE_PASSWORD: ${{ secrets.EDGE_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.EDGE_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.EDGE_UPLOAD_KEY_PASSWORD }}
+        run: |
+          ./gradlew app:bundleFdroidRelease app:assembleFdroidRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/edge-upload.jks" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Collect and verify outputs
+        env:
+          EDGE: ${{ steps.version.outputs.edge }}
+        run: |
+          mkdir -p dist
+          AAB=$(find app/build/outputs/bundle -name '*.aab' -path '*fdroidRelease*' | head -1)
+          APK=$(find app/build/outputs/apk/fdroid/release -name '*.apk' | head -1)
+          MAP=$(find app/build/outputs/mapping -name mapping.txt -path '*fdroidRelease*' | head -1)
+          [ -n "$AAB" ] && [ -n "$APK" ] || { echo "::error::AAB or APK missing"; exit 1; }
+          cp "$AAB" "dist/edge-it-vault-$EDGE.aab"
+          cp "$APK" "dist/edge-it-vault-$EDGE.apk"
+          [ -n "$MAP" ] && cp "$MAP" dist/mapping.txt
+          # The AAB must be signed by the upload key, not the public debug key.
+          jarsigner -verify -certs "dist/edge-it-vault-$EDGE.aab" > "$RUNNER_TEMP/verify.txt" 2>&1 || true
+          if grep -qi "Android Debug" "$RUNNER_TEMP/verify.txt" || ! grep -q "jar verified" "$RUNNER_TEMP/verify.txt"; then
+            cat "$RUNNER_TEMP/verify.txt"
+            echo "::error::AAB is not signed with the Edge IT upload key"
+            exit 1
+          fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "dist/edge-it-vault-$EDGE.apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          "$BT/aapt2" dump badging "dist/edge-it-vault-$EDGE.apk" | grep -E "^package:|targetSdkVersion|sdkVersion"
+          (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Remove key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/edge-upload.jks"
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-it-vault-${{ steps.version.outputs.edge }}-release
+          path: dist/
+          retention-days: 90
