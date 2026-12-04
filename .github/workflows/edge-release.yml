@@ -156,12 +156,16 @@ jobs:
         if: github.event_name == 'push' || inputs.play
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # Edge IT's Cloudflare account (not a secret). Without it wrangler can't pick an account
+          # when the token can see more than one, and the R2 read fails.
+          CLOUDFLARE_ACCOUNT_ID: 46437450e493a939a5a899d2e086cba4
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::notice::No CLOUDFLARE_API_TOKEN secret in this repo: skipping the Google Play upload."; exit 0
           fi
           KEY="$RUNNER_TEMP/play-sa.json"
-          if ! npx --yes wrangler@4 r2 object get edge-app-keys/android/play-service-account.json --remote --file "$KEY" > /dev/null 2>&1; then
+          if ! npx --yes wrangler@4 r2 object get edge-app-keys/android/play-service-account.json --remote --file "$KEY" > "$RUNNER_TEMP/r2.log" 2>&1; then
+            grep -v -i "token" "$RUNNER_TEMP/r2.log" | tail -15
             echo "::warning::Could not read the Play service-account key from R2: skipping the Google Play upload."; exit 0
           fi
           echo "key=$KEY" >> "$GITHUB_OUTPUT"

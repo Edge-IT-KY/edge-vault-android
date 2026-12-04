@@ -5,6 +5,12 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.2 (2026-12-04), based on upstream v2026.11.1-bwpm
+
+- Fixed: the Release build could not read the Play service-account key from R2, because wrangler did not know which
+  Cloudflare account to use. The workflow now sets Edge IT's account ID and prints wrangler's error if the read fails.
+- Changed: versionCode 202.
+
 ## 0.2.1 (2026-12-04), based on upstream v2026.11.1-bwpm
 
 - New: the **Release build** workflow now publishes straight to Google Play. After building, it uploads the signed AAB
