@@ -188,5 +188,26 @@ account. For a client-only rollout instead, managed Google Play private apps (In
 1. Bump `edgeVersion` and `appVersionCode` in `gradle/libs.versions.toml` (versionCode = major*10000 + minor*100 + patch,
    it must always go up), add a `CHANGELOG.md` entry, open a PR.
 2. After merge, push a tag `vX.Y.Z` on main. The Release build workflow refuses to run if the numbers don't match.
-3. Upload the new `.aab` to internal testing, test, then promote to production.
+3. The Release build uploads the new `.aab` to internal testing and refreshes the store listing by itself (see
+   "Automatic publishing" below). Test it, then promote to production in Play Console.
 4. Bitwarden ships about monthly. Merge upstream every month or two, and only to versions Vaultwarden supports.
+
+## Automatic publishing to Google Play
+
+The Release build workflow publishes to Play by itself, the same way the Commander and Client Portal apps do:
+
+- It uploads the signed AAB to the **internal testing** track (release name = the Edge IT version).
+- It sets the store listing from `fastlane/metadata/android/en-US/`: title, short and full description, `icon.png`,
+  `featureGraphic.png`, and the phone screenshots in `images/phoneScreenshots/` once there are 2 to 8 of them.
+- It signs in as the shared service account `play-publisher@direct-album-514414-j6.iam.gserviceaccount.com`. In Play
+  Console (Users and permissions) it has Edge IT Vault in its app permissions and can release to testing tracks only.
+  Production is always a manual step.
+- The service account's key lives only in R2 at `edge-app-keys/android/play-service-account.json`. The workflow reads it
+  with the `CLOUDFLARE_API_TOKEN` repository secret (the same token the edge-crm repo uses). Without that secret both Play
+  steps print a notice and pass.
+- While the app has never been published, Play only takes draft releases through the API. The upload then saves a draft
+  release, and it is rolled out once by hand in Play Console. Listing changes through the API can also be refused on a
+  draft app; that step never fails the build, and the listing can be finished by hand.
+
+Run it by hand from Actions > Release build > Run workflow (the "Upload to Google Play" box is ticked by default), or push
+a `vX.Y.Z` tag.

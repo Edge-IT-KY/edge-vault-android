@@ -5,6 +5,18 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.1 (2026-12-04), based on upstream v2026.11.1-bwpm
+
+- New: the **Release build** workflow now publishes straight to Google Play. After building, it uploads the signed AAB
+  to the internal testing track and sets the store listing (title, descriptions, icon, feature graphic, and phone
+  screenshots once there are at least two in `fastlane/metadata/android/en-US/images/phoneScreenshots/`). It uses the
+  shared Edge IT Play service account (testing tracks only, never production), whose key is read from R2 with the
+  `CLOUDFLARE_API_TOKEN` repository secret. Without that secret the Play steps are skipped. Production stays a manual
+  step in Play Console.
+- New: `scripts/edge/play/` holds the Play Developer API scripts (shared with the Commander repo). The upload falls
+  back to a draft release while the app has never been published.
+- Changed: versionCode 201.
+
 ## 0.2.0 (2026-12-03), based on upstream v2026.11.1-bwpm
 
 - New: Google Play setup. `docs/PLAY-STORE.md` covers the D-U-N-S number, the organization developer account,
