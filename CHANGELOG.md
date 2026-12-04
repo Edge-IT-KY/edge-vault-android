@@ -11,6 +11,8 @@ client compatibility.
   (vault, password generator, sign-in) with sample data, in a Robolectric test instead of an emulator. It runs by hand
   or on pull requests that change the test, and saves the images as an artifact and on the `edge-screenshots` branch.
 - Removed: the old emulator screenshot script, which stopped at the sign-in screen.
+- New: the three phone screenshots are now in `fastlane/metadata/android/en-US/images/phoneScreenshots/`, so the
+  Release build adds them to the store listing.
 - Changed: versionCode 203.
 
 ## 0.2.2 (2026-12-04), based on upstream v2026.11.1-bwpm
