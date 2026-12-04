@@ -5,6 +5,12 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.8 (2026-12-04), based on upstream v2026.11.1-bwpm
+
+- Changed: the last Bitwarden shield icon is replaced with the Edge IT "E". It showed in notifications (such as
+  login approval requests) and on the Autofill and My vault Quick Settings tiles.
+- Changed: versionCode 208.
+
 ## 0.2.7 (2026-12-04), based on upstream v2026.11.1-bwpm
 
 - Changed: settings Edge IT sets for every user, which can't be changed in the app: the vault auto-locks after

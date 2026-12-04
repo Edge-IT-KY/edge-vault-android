@@ -104,3 +104,5 @@ write("ui/src/main/res/drawable/logo_shield_icon.xml", letter_vector(108, 46, WH
 write("ui/src/main/res/drawable/logo_bitwarden_icon.xml", letter_vector(1024, 560, WHITE, BLUE, 187))
 # Login and onboarding header logo.
 write("ui/src/main/res/drawable/logo_bitwarden.xml", emblem_vector(64, BLUE))
+# Small white icon for notifications and the Quick Settings tiles (Autofill, My vault).
+write("ui/src/main/res/drawable/ic_notification.xml", letter_vector(24, 18, WHITE))
