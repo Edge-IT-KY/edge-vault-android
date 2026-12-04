@@ -294,14 +294,17 @@ private fun AutoFillScreenContent(
             )
             Spacer(modifier = Modifier.height(height = 8.dp))
         }
-        AccessibilityAutofillSwitch(
-            isAccessibilityAutoFillEnabled = state.isAccessibilityAutofillEnabled,
-            onCheckedChange = autoFillHandlers.onUseAccessibilityServiceClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .standardHorizontalMargin(),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+        // Edge IT: the accessibility autofill service is removed from the manifest, so its switch is hidden.
+        if (EDGE_SHOW_ACCESSIBILITY_AUTOFILL) {
+            AccessibilityAutofillSwitch(
+                isAccessibilityAutoFillEnabled = state.isAccessibilityAutofillEnabled,
+                onCheckedChange = autoFillHandlers.onUseAccessibilityServiceClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .standardHorizontalMargin(),
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
         BitwardenListHeaderText(
             label = stringResource(id = BitwardenString.additional_options),
             modifier = Modifier
@@ -716,3 +719,6 @@ private fun SupportingTextForMatchDetection(
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+/** Edge IT: false because the Play build has no accessibility autofill service. */
+private const val EDGE_SHOW_ACCESSIBILITY_AUTOFILL = false
