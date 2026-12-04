@@ -77,7 +77,7 @@
     <string name="account_created_success">Váš nový účet bol vytvorený!</string>
     <string name="set_bitwarden_as_passkey_manager_description">Nastavte Edge IT Vault ako poskytovateľa prístupových kľúčov v nastaveniach zariadenia.</string>
     <string name="avoid_ambiguous_characters">Vyhnúť sa zameniteľným znakom</string>
-    <string name="bitwarden_autofill_service">Služba automatického vypĺňania Bitwardenom</string>
+    <string name="bitwarden_autofill_service">Služba automatického vypĺňania Edge IT Vault</string>
     <string name="change_master_password">Zmeniť hlavné heslo</string>
     <string name="close">Zavrieť</string>
     <string name="close_app">Zavrieť aplikáciu</string>
@@ -108,7 +108,7 @@
     <string name="vault_timeout_log_out_confirmation_title">Nastaviť časový limit na \"Odhlásiť\"?</string>
     <string name="vault_timeout_log_out_confirmation_message">Po uplynutí časového limitu budete odhlásení. Na opätovné prihlásenie a prístup k trezoru budete musieť byť pripojení k internetu. Vaše nastavenia a PIN kód uložené v tomto zariadení sa nezmenia.</string>
     <string name="logging_in">Prihlasuje sa…</string>
-    <string name="login_to_bitwarden">Prihlásiť sa do Bitwardenu</string>
+    <string name="login_to_bitwarden">Prihlásiť sa do Edge IT Vault</string>
     <string name="master_password_confirmation_val_message">Potvrdenie hesla nie je správne.</string>
     <string name="master_password_description">Hlavné heslo je heslo, ktoré použijete na prístup k svojmu trezoru. Je veľmi dôležité, aby ste svoje hlavné heslo nezabudli. Neexistuje možnosť, ako heslo obnoviť v prípade, že ho zabudnete.</string>
     <string name="master_password_hint">Nápoveď k hlavnému heslu (voliteľné)</string>
@@ -178,7 +178,7 @@
     <string name="no_items_for_vault">Vo vašom trezore nie sú žiadne položky, ktoré zodpovedajú \"%1$s\"</string>
     <string name="search_for_a_login_or_add_a_new_login">Vyhľadať alebo pridať nové prihlasovacie údaje</string>
     <string name="disabled">Vypnuté</string>
-    <string name="bitwarden_autofill_service_alert2">Najjednoduchší spôsob, ako pridať nové prihlasovacie údaje do vášho trezora, je prostredníctvom služby automatického vypĺňania Bitwardenu. Ďalšie informácie o používaní automatického vypĺňania Bitwardenu získate prechodom do obrazovky Nastavení.</string>
+    <string name="bitwarden_autofill_service_alert2">Najjednoduchší spôsob, ako pridať nové prihlasovacie údaje do vášho trezora, je prostredníctvom služby automatického vypĺňania Edge IT Vault. Ďalšie informácie o používaní automatického vypĺňania Edge IT Vault získate prechodom do obrazovky Nastavení.</string>
     <string name="autofill_noun">Automatické vypĺňanie</string>
     <string name="autofill_verb">Automaticky vyplniť</string>
     <string name="autofill_or_view">Chcete túto položku automaticky vyplniť alebo zobraziť?</string>
@@ -230,7 +230,7 @@ Skenovanie prebehne automaticky.</string>
     <string name="environment_saved">URL prostredia boli uložené.</string>
     <string name="identity_url">URL servera identít</string>
     <string name="self_hosted_environment">Sebou hosťované prostredie</string>
-    <string name="self_hosted_environment_footer">Špecifikujte základnú URL lokálne hosťovanej inštalácie bitwarden.</string>
+    <string name="self_hosted_environment_footer">Špecifikujte základnú URL lokálne hosťovanej inštalácie Edge IT Vault.</string>
     <string name="server_url">URL servera</string>
     <string name="web_vault_url">URL servera webového trezora</string>
     <string name="custom_fields">Vlastné polia</string>
@@ -427,7 +427,7 @@ Skenovanie prebehne automaticky.</string>
     <string name="password_generator_policy_in_effect">Jedno alebo viac nastavení organizácie ovplyvňujú vaše nastavenia generátora</string>
     <string name="unable_to_save_attachment">Nastal problém pri ukladaní prílohy. Ak problém pretrváva, môžete ju uložiť z webového trezora.</string>
     <string name="save_attachment_success">Príloha bola úspešne uložená</string>
-    <string name="autofill_tile_accessibility_required">Zapnite \"Služba prístupnosti automatického vypĺňania\" v nastaveniach Bitwardenu, aby ste mohli používať dlaždicu na automatické vypĺňanie.</string>
+    <string name="autofill_tile_accessibility_required">Zapnite \"Služba prístupnosti automatického vypĺňania\" v nastaveniach Edge IT Vault, aby ste mohli používať dlaždicu na automatické vypĺňanie.</string>
     <string name="autofill_tile_uri_not_found">Nenašli sa žiadne polia pre heslo</string>
     <string name="soft_deleting">Presúva sa do koša…</string>
     <string name="item_soft_deleted">Položka bola poslaná do koša.</string>
@@ -655,7 +655,7 @@ Pridať TOTP, aby ste kľúč bezpečne uložili</string>
     <string name="login_attempt_from_x_do_you_want_to_switch_to_this_account">Pokus o prihlásenie z:
 %1$s
 Chcete prepnúť na tento účet?</string>
-    <string name="new_to_bitwarden">Ste noví na Bitwardene?</string>
+    <string name="new_to_bitwarden">Ste noví na Edge IT Vault?</string>
     <string name="get_master_passwordword_hint">Získať nápoveď k hlavnému heslu</string>
     <string name="logging_in_as_x_on_y">Prihlasujete sa ako %1$s na %2$s</string>
     <string name="not_you">Nie ste to vy?</string>
@@ -738,7 +738,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="continue_to_device_settings">Prejsť do nastavení zariadenia?</string>
     <string name="two_step_login_description_long">Zabezpečte svoj účet nastavením dvojstupňového prihlasovania vo webovej aplikácii Edge IT Vault.</string>
     <string name="change_master_password_description_long">Hlavné heslo si môžete zmeniť vo webovej aplikácii Edge IT Vault.</string>
-    <string name="learn_more_about_how_to_use_bitwarden_on_the_help_center">Viac informácií o používaní Bitwardenu nájdete v centre pomoci.</string>
+    <string name="learn_more_about_how_to_use_bitwarden_on_the_help_center">Viac informácií o používaní Edge IT Vault nájdete v centre pomoci.</string>
     <string name="privacy_policy_description_long">Pozrite si naše zásady ochrany osobných údajov na bitwarden.com.</string>
     <string name="explore_more_features_of_your_bitwarden_account_on_the_web_app">Preskúmajte ďalšie funkcie svojho účtu na Edge IT Vault vo webovej aplikácii.</string>
     <string name="learn_about_organizations_description_long">Edge IT Vault vám umožňuje zdieľať vaše položky trezora s ostatnými pomocou organizácie. Viac informácií nájdete na webovej stránke bitwarden.com.</string>
@@ -752,7 +752,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="follow_the_steps_from_duo_to_finish_logging_in">Postupujte podľa krokov z aplikácie Duo a dokončite prihlasovanie.</string>
     <string name="launch_duo">Spustiť Duo</string>
     <string name="your_passkey_will_be_saved_to_your_bitwarden_vault_for_x">Váš prístupový kľúč sa uloží do vášho Edge IT Vault trezoru pre %1$s</string>
-    <string name="your_password_will_be_saved_to_your_bitwarden_vault_for_x">Vaše heslo pre %1$s sa uloží do trezora Bitwardenu</string>
+    <string name="your_password_will_be_saved_to_your_bitwarden_vault_for_x">Vaše heslo pre %1$s sa uloží do trezora Edge IT Vault</string>
     <string name="passkeys_not_supported_for_this_app">Prístupové kľúče nie sú pre túto aplikáciu podporované</string>
     <string name="passkey_operation_failed_because_browser_is_not_privileged">Operácia prístupového kľúča zlyhala, pretože prehliadač nemá oprávnenie</string>
     <string name="passkey_operation_failed_because_browser_signature_does_not_match">Operácia prístupového kľúča zlyhala, pretože podpis prehliadača sa nezhoduje</string>
@@ -778,7 +778,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="check_your_email">Skontrolujte si svoj e-mail</string>
     <string name="open_email_app">Otvoriť e-mailovú aplikáciu</string>
     <string name="email_verified">E-mail bol overený</string>
-    <string name="get_emails_from_bitwarden_for_announcements_advices_and_research_opportunities_unsubscribe_any_time">Dostávajte e-maily od Bitwardenu s oznámeniami, radami a možnosťami výskumu. <annotation link="unsubscribe">Odhlásiť</annotation> sa môžete kedykoľvek.</string>
+    <string name="get_emails_from_bitwarden_for_announcements_advices_and_research_opportunities_unsubscribe_any_time">Dostávajte e-maily od Edge IT Vault s oznámeniami, radami a možnosťami výskumu. <annotation link="unsubscribe">Odhlásiť</annotation> sa môžete kedykoľvek.</string>
     <string name="security_prioritized">Bezpečnosť na prvom mieste</string>
     <string name="welcome_message_1">Ukladajte prihlasovacie údaje, karty a identity do zabezpečeného trezoru. Edge IT Vault používa šifrovanie s nulovou znalosťou od začiatku do konca na ochranu toho, čo je pre vás dôležité.</string>
     <string name="welcome_message_2">Nastavte si odomykanie biometrickými údajmi a automatické vypĺňanie na prihlasovanie do účtov bez zadávania jediného písmena.</string>
@@ -786,7 +786,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="level_up_your_logins">Posuňte prihlasovanie na vyššiu úroveň</string>
     <string name="welcome_message_3">Pomocou generátora vytvorte a uložte silné a jedinečné heslá pre všetky svoje účty.</string>
     <string name="your_data_when_and_where_you_need_it">Vaše údaje, kedykoľvek a kdekoľvek ich potrebujete</string>
-    <string name="welcome_message_4">Ukladajte neobmedzený počet hesiel na neobmedzenom počte zariadení pomocou mobilných aplikácií, prehliadačov a desktopových aplikácií Bitwardenu.</string>
+    <string name="welcome_message_4">Ukladajte neobmedzený počet hesiel na neobmedzenom počte zariadení pomocou mobilných aplikácií, prehliadačov a desktopových aplikácií Edge IT Vault.</string>
     <string name="remove_passkey">Odstrániť prístupový kľúč</string>
     <string name="passkey_removed">Prístupový kľúč bol odstránený</string>
     <string name="what_makes_a_password_strong">Čo robí heslo silným?</string>
@@ -863,7 +863,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="do_you_have_a_computer_available">Máte k dispozícii počítač?</string>
     <string name="the_following_instructions_will_guide_you_through_importing_logins">Nasledujúce pokyny vás prevedú importom prihlasovacích údajov zo stolového alebo prenosného počítača</string>
     <string name="import_logins">Importovať prihlasovacie údaje</string>
-    <string name="from_your_computer_follow_these_instructions_to_export_saved_passwords">Ak chcete exportovať uložené heslá z prehliadača alebo iného správcu hesiel, postupujte v počítači podľa týchto pokynov. Potom ich bezpečne importujte do Bitwardenu.</string>
+    <string name="from_your_computer_follow_these_instructions_to_export_saved_passwords">Ak chcete exportovať uložené heslá z prehliadača alebo iného správcu hesiel, postupujte v počítači podľa týchto pokynov. Potom ich bezpečne importujte do Edge IT Vault.</string>
     <string name="give_your_vault_a_head_start">Dajte svojmu trezoru náskok</string>
     <string name="class_3_biometrics_description">Odomykanie pomocou biometrie vyžaduje silné biometrické overenie a nemusí byť kompatibilné so všetkými biometrickými možnosťami tohto zariadenia.</string>
     <string name="class_2_biometrics_description">Odomykanie pomocou biometrie vyžaduje silné biometrické overenie a nie je kompatibilné s biometrickými možnosťami tohto zariadenia.</string>
@@ -876,10 +876,10 @@ Chcete prepnúť na tento účet?</string>
     <string name="on_your_computer_open_a_new_browser_tab_and_go_to_vault_bitwarden_com">Na počítači otvorte novú kartu prehliadača a <annotation emphasis="bold">prejdite na <annotation arg="0">%1$s</annotation></annotation></string>
     <string name="log_in_to_the_bitwarden_web_app">Prihláste sa do webovej aplikácie Edge IT Vault.</string>
     <string name="step_2_of_3">Krok 2 z 3</string>
-    <string name="log_in_to_bitwarden">Prihlásiť sa do Bitwardenu</string>
+    <string name="log_in_to_bitwarden">Prihlásiť sa do Edge IT Vault</string>
     <string name="step_3_of_3">Krok 3 z 3</string>
-    <string name="import_logins_to_bitwarden">Importovať prihlasovacie údaje do Bitwardenu</string>
-    <string name="in_the_bitwarden_navigation_find_the_tools_option_and_select_import_data">V ponuke Bitwardenu <annotation emphasis="bold">nájdite možnosť Nástroje</annotation> a <annotation emphasis="bold">vyberte možnosť Importovať údaje.</annotation></string>
+    <string name="import_logins_to_bitwarden">Importovať prihlasovacie údaje do Edge IT Vault</string>
+    <string name="in_the_bitwarden_navigation_find_the_tools_option_and_select_import_data">V ponuke Edge IT Vault <annotation emphasis="bold">nájdite možnosť Nástroje</annotation> a <annotation emphasis="bold">vyberte možnosť Importovať údaje.</annotation></string>
     <string name="fill_out_the_form_and_import_your_saved_password_file">Vyplňte formulár a <annotation emphasis="bold">importujte súbor s uloženými heslami.</annotation></string>
     <string name="for_your_security_be_sure_to_delete_your_saved_password_file">V záujme vašej bezpečnosti nezabudnite <annotation emphasis="bold">odstrániť súbor s uloženými heslami.</annotation></string>
     <string name="need_help_check_out_import_help">Potrebujete pomoc? Pozrite si <annotation link="importHelp">pomoc pre importovanie</annotation>.</string>
@@ -894,8 +894,8 @@ Chcete prepnúť na tento účet?</string>
     <string name="autofill_passwords">Automatické vypĺňanie hesiel</string>
     <string name="set_up_autofill_on_all_your_devices">Nastavte si automatické vypĺňanie na všetkých svojich zariadeniach a prihláste sa jediným ťuknutím kdekoľvek.</string>
     <string name="import_successful">Import bol úspešný!</string>
-    <string name="manage_your_logins_from_anywhere_with_bitwarden_tools">Spravujte svoje prihlasovacie údaje kdekoľvek s nástrojmi Bitwardenu pre web a desktop.</string>
-    <string name="bitwarden_tools">Nástroje Bitwardenu</string>
+    <string name="manage_your_logins_from_anywhere_with_bitwarden_tools">Spravujte svoje prihlasovacie údaje kdekoľvek s nástrojmi Edge IT Vault pre web a desktop.</string>
+    <string name="bitwarden_tools">Nástroje Edge IT Vault</string>
     <string name="got_it">Chápem</string>
     <string name="no_logins_were_imported">Neboli importované žiadne prihlasovacie údaje</string>
     <string name="import_error">Chyba importu</string>
@@ -967,7 +967,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="coachmark_5_of_6">5 Z 6</string>
     <string name="coachmark_6_of_6">6 Z 6</string>
     <string name="use_these_options_to_adjust_your_password_to_your_account_requirements">Tieto možnosti môžete použiť na úpravu hesla, aby spĺňalo požiadavky webovej stránky.</string>
-    <string name="after_you_save_your_new_password_to_bitwarden_don_t_forget_to_update_it_on_your_account_website">Po uložení nového hesla do Bitwardenu ho nezabudnite aktualizovať na webovej stránke účtu.</string>
+    <string name="after_you_save_your_new_password_to_bitwarden_don_t_forget_to_update_it_on_your_account_website">Po uložení nového hesla do Edge IT Vault ho nezabudnite aktualizovať na webovej stránke účtu.</string>
     <string name="verify_your_identity">Overte svoju totožnosť</string>
     <string name="error_loading_certificate">Chyba pri načítaní certifikátu</string>
     <string name="certificate_alias">Alias certifikátu</string>
@@ -978,7 +978,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="unsupported_certificate_type">Nepodporovaný typ certifikátu</string>
     <string name="certificate_password_incorrect">Nesprávne heslo certifikátu</string>
     <string name="invalid_certificate_chain">Neplatný reťazec certifikátu</string>
-    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">Použitie systémového certifikátu je menej bezpečné ako uloženie certifikátu v Bitwardene. Pokračovaním sa zobrazí zoznam dostupných systémových certifikátov, ak je už nejaký nainštalovaný.</string>
+    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">Použitie systémového certifikátu je menej bezpečné ako uloženie certifikátu v Edge IT Vault. Pokračovaním sa zobrazí zoznam dostupných systémových certifikátov, ak je už nejaký nainštalovaný.</string>
     <string name="link">Odkaz</string>
     <string name="passkey_operation_failed_because_host_url_is_not_present_in_request">Operácia prístupového kľúča zlyhala, pretože v požiadavke nie je uvedená adresa URL hostiteľa.</string>
     <string name="passkey_operation_failed_because_app_signature_is_invalid">Operácia prístupového kľúča zlyhala, pretože podpis aplikácia je neplatný.</string>
@@ -1065,12 +1065,12 @@ Chcete prepnúť na tento účet?</string>
     <string name="trusted_by_you">Dôveryhodné podľa vás</string>
     <string name="trusted_by_the_community">Dôveryhodné podľa komunity</string>
     <string name="trusted_by_google">Dôveryhodné podľa Googlu</string>
-    <string name="privileged_apps_description">Na ochranu používateľov pred pokusmi o phishing vykonáva Edge IT Vault v predvolenom nastavení operácie s prístupovými kľúčmi len prostredníctvom webových prehliadačov, ktorým dôveruje Google alebo komunita Bitwardenu.</string>
+    <string name="privileged_apps_description">Na ochranu používateľov pred pokusmi o phishing vykonáva Edge IT Vault v predvolenom nastavení operácie s prístupovými kľúčmi len prostredníctvom webových prehliadačov, ktorým dôveruje Google alebo komunita Edge IT Vault.</string>
     <string name="about_privileged_applications">O privilegovaných aplikáciách</string>
     <string name="learn_more_about_privileged_apps">Viac informácií o privilegovaných aplikáciách</string>
     <string name="privileged_apps">Privilegované aplikácie</string>
     <string name="unrecognized_browser">Neznámy prehliadač</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Ďalšie informácie o používaní prístupových kľúčov s Bitwardenom.</string>
+    <string name="learn_more_about_using_passkeys_with_bitwarden">Ďalšie informácie o používaní prístupových kľúčov s Edge IT Vault.</string>
     <string name="all_trusted_apps">Všetky dôveryhodné aplikácie</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Naozaj už nechcete dôverovať %s?</string>
     <string name="installed_apps">Nainštalované aplikácie</string>
@@ -1134,13 +1134,13 @@ Chcete prepnúť na tento účet?</string>
     <string name="data_backup_title">Záloha údajov</string>
     <string name="data_backup_message">Údaje Bitwarden Authenticator sú zálohované a môžu byť obnovené pomocou pravidelných záloh zariadenia.</string>
     <string name="import_2fas_password_protected_not_supported">Importovanie súborov chránených heslom z 2FAS nie je podporované. Skúste to znova so súborom bez hesla.</string>
-    <string name="import_bitwarden_unsupported_format">Importovanie súborov CSV z Bitwardenu nie je podporované. Skúste to znova s exportovaným súborom JSON.</string>
+    <string name="import_bitwarden_unsupported_format">Importovanie súborov CSV z Edge IT Vault nie je podporované. Skúste to znova s exportovaným súborom JSON.</string>
     <string name="download_bitwarden_card_title">Stiahnuť apku Edge IT Vault</string>
     <string name="download_bitwarden_card_message">Ukladajte všetky svoje prihlasovacie údaje a synchronizujte overovacie kódy priamo s aplikáciou Authenticator.</string>
     <string name="download_now">Stiahnuť teraz</string>
     <string name="sync_with_bitwarden_app">Synchronizovať s apkou Edge IT Vault</string>
     <string name="learn_more_link"><annotation link="learnMore">Viac informácií</annotation></string>
-    <string name="shared_codes_error">Nie je možné synchronizovať kódy z Bitwardenu. Skontrolujte, či sú obe aplikácie aktuálne. K existujúcim kódom máte stále prístup v Bitwardene.</string>
+    <string name="shared_codes_error">Nie je možné synchronizovať kódy z Edge IT Vault. Skontrolujte, či sú obe aplikácie aktuálne. K existujúcim kódom máte stále prístup v Edge IT Vault.</string>
     <string name="sync_with_the_bitwarden_app">Synchronizovať s apkou Edge IT Vault</string>
     <string name="sync_with_bitwarden_action_card_message">Ak chcete zobraziť všetky svoje overovacie kódy, povoľte v nastaveniach synchronizáciu aplikácie Authenticator.</string>
     <string name="take_me_to_app_settings">Prejsť do nastavení apky</string>
@@ -1148,12 +1148,12 @@ Chcete prepnúť na tento účet?</string>
     <string name="please_try_again">Prosím, skúste to znova</string>
     <string name="copy_to_bitwarden_vault">Kopírovať do trezora Edge IT Vault</string>
     <string name="default_save_option">Predvolená možnosť uloženia</string>
-    <string name="save_to_bitwarden">Uložiť do Bitwardenu</string>
+    <string name="save_to_bitwarden">Uložiť do Edge IT Vault</string>
     <string name="save_here">Uložiť sem</string>
     <string name="none">Žiadne</string>
     <string name="default_save_options_subtitle">Vyberte, kam chcete uložiť nové overovacie kódy.</string>
     <string name="verification_code_created">Overovací kód bol vytvorený</string>
-    <string name="choose_save_location_message">Uložte tento kľúč overovacej aplikácie sem, alebo ho pridajte do prihlasovacích údajov Bitwardenu.</string>
+    <string name="choose_save_location_message">Uložte tento kľúč overovacej aplikácie sem, alebo ho pridajte do prihlasovacích údajov Edge IT Vault.</string>
     <string name="save_option_as_default">Uložiť voľbu ako predvolenú</string>
     <string name="account_synced_from_bitwarden_app">Účet je synchronizovaný s apkou Edge IT Vault</string>
     <string name="local_codes">Miestne kódy (%1$d)</string>
@@ -1209,7 +1209,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="enable_browser_autofill_to_keep_filling_passwords">Povolenie funkcie automatického vypĺňania v prehliadači na ponechanie vypĺňania hesiel</string>
     <string name="your_browser_recently_updated_how_autofill_works_singular">Váš prehliadač bol nedávno aktualizovaný, čo vyplo funkciu automatického vypĺňania. Ak chcete naďalej vypĺňať heslá pomocou Edge IT Vault, povoľte automatické vypĺňanie v prehliadači v nastaveniach automatického vypĺňania.</string>
     <string name="not_now">Teraz nie</string>
-    <string name="import_from_bitwarden">Importovať z Bitwardenu</string>
+    <string name="import_from_bitwarden">Importovať z Edge IT Vault</string>
     <string name="select_account">Vyberte účet</string>
     <string name="no_accounts_available">Žiadne účty nie sú k dispozícii</string>
     <string name="you_dont_have_any_accounts_you_can_import_from">Nemáte žiadne účty, z ktorých by ste mohli importovať. Bezpečnostné zásady vašej organizácie môžu obmedzovať importovanie položiek z Edge IT Vault do inej aplikácie.</string>
@@ -1465,7 +1465,7 @@ Chcete prepnúť na tento účet?</string>
     <string name="use_this_username">Použiť toto používateľské meno</string>
     <string name="create_login">Vytvoriť prihlasovacie údaje</string>
     <string name="keep_unlocking_with_biometrics">Naďalej odomykať pomocou biometrie</string>
-    <string name="weve_made_a_security_update">Vykonali sme bezpečnostnú aktualizáciu. Potvrďte svoje biometrické údaje ešte raz, aby ste ich mohli naďalej používať na odomknutie Bitwardenu.</string>
+    <string name="weve_made_a_security_update">Vykonali sme bezpečnostnú aktualizáciu. Potvrďte svoje biometrické údaje ešte raz, aby ste ich mohli naďalej používať na odomknutie Edge IT Vault.</string>
     <string name="turn_off">Vypnúť</string>
     <string name="turn_off_biometric_question">Vypnúť biometriu?</string>
     <string name="unlocking_will_require_your_master_password">Odomknutie bude vyžadovať vaše hlavné heslo. Biometriu môžete znova zapnúť v nastaveniach.</string>

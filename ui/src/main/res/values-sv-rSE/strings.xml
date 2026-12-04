@@ -77,7 +77,7 @@
     <string name="account_created_success">Ditt nya konto har skapats!</string>
     <string name="set_bitwarden_as_passkey_manager_description">Ange Edge IT Vault som din inloggningsnyckelleverantör i enhetsinställningarna.</string>
     <string name="avoid_ambiguous_characters">Undvik tvetydiga tecken</string>
-    <string name="bitwarden_autofill_service">Bitwardens hjälpmedelsservice för automatisk ifyllnad</string>
+    <string name="bitwarden_autofill_service">Edge IT Vault hjälpmedelsservice för automatisk ifyllnad</string>
     <string name="change_master_password">Ändra huvudlösenord</string>
     <string name="close">Stäng</string>
     <string name="close_app">Stäng app</string>
@@ -176,7 +176,7 @@
     <string name="no_items_for_vault">Det finns inga objekt i ditt valv som matchar “%1$s”</string>
     <string name="search_for_a_login_or_add_a_new_login">Sök efter eller lägg till en ny inloggning</string>
     <string name="disabled">Inaktiverad</string>
-    <string name="bitwarden_autofill_service_alert2">Det enklaste sättet att lägga till nya inloggningar till ditt valv är från Bitwardens autofylltjänst. Läs mer om hur du använder Bitwardens autofylltjänst genom att navigera till skärmen ”Inställningar”.</string>
+    <string name="bitwarden_autofill_service_alert2">Det enklaste sättet att lägga till nya inloggningar till ditt valv är från Edge IT Vault autofylltjänst. Läs mer om hur du använder Edge IT Vault autofylltjänst genom att navigera till skärmen ”Inställningar”.</string>
     <string name="autofill_noun">Autofyll</string>
     <string name="autofill_verb">Autofyll</string>
     <string name="autofill_or_view">Vill du automatiskt fylla i den här inloggningen eller visa den?</string>
@@ -298,7 +298,7 @@ Skanningen sker automatiskt.</string>
     <string name="no_items_folder">Det finns inga objekt i den här mappen.</string>
     <string name="no_items_trash">Det finns inga objekt i papperskorgen.</string>
     <string name="autofill_accessibility_summary">Hjälp med att fylla i fält för användarnamn och lösenord i andra appar och på webben.</string>
-    <string name="autofill_service_description">Bitwardens tjänst för automatisk ifyllnad använder Android Autofill Framework för att hjälpa till att fylla i inloggningsuppgifter i andra appar på din enhet.</string>
+    <string name="autofill_service_description">Edge IT Vault tjänst för automatisk ifyllnad använder Android Autofill Framework för att hjälpa till att fylla i inloggningsuppgifter i andra appar på din enhet.</string>
     <string name="bitwarden_autofill_go_to_settings">Det gick inte att automatiskt öppna inställningsmenyn för Android automatisk ifyllnad. Du kan navigera till menyn manuellt från Android inställningar &gt; System &gt; Språk och inmatning &gt; Avancerat &gt; Tjänsten autofyll.</string>
     <string name="custom_field_name">Anpassat fältnamn</string>
     <string name="field_type_boolean">Boolesk</string>
@@ -728,8 +728,8 @@ Vill du byta till detta konto?</string>
     <string name="continue_to_help_center">Fortsätt till Hjälpcenter?</string>
     <string name="continue_to_privacy_policy">Fortsätt till Integritetspolicy?</string>
     <string name="continue_to_device_settings">Fortsätt till enhetsinställningar?</string>
-    <string name="two_step_login_description_long">Gör ditt konto säkrare genom att konfigurera tvåstegsverifiering i Bitwardens webbapp.</string>
-    <string name="change_master_password_description_long">Du kan ändra ditt huvudlösenord i Bitwardens webbapp.</string>
+    <string name="two_step_login_description_long">Gör ditt konto säkrare genom att konfigurera tvåstegsverifiering i Edge IT Vault webbapp.</string>
+    <string name="change_master_password_description_long">Du kan ändra ditt huvudlösenord i Edge IT Vault webbapp.</string>
     <string name="learn_more_about_how_to_use_bitwarden_on_the_help_center">Läs mer om hur du använder Edge IT Vault i hjälpcentret.</string>
     <string name="privacy_policy_description_long">Kolla in vår integritetspolicy på bitwarden.com.</string>
     <string name="explore_more_features_of_your_bitwarden_account_on_the_web_app">Utforska fler funktioner i ditt Edge IT Vault-konto i webbappen.</string>
@@ -864,7 +864,7 @@ Vill du byta till detta konto?</string>
     <string name="export_your_saved_logins">Exportera dina sparade inloggningar</string>
     <string name="delete_this_file_after_import_is_complete">Du kan ta bort denna fil efter importen är färdig.</string>
     <string name="on_your_computer_open_a_new_browser_tab_and_go_to_vault_bitwarden_com">Öppna en ny webbläsarflik på datorn och <annotation emphasis="bold">gå till <annotation arg="0">%1$s</annotation></annotation></string>
-    <string name="log_in_to_the_bitwarden_web_app">Logga in på Bitwardens webbapp.</string>
+    <string name="log_in_to_the_bitwarden_web_app">Logga in på Edge IT Vault webbapp.</string>
     <string name="step_2_of_3">Steg 2 av 3</string>
     <string name="log_in_to_bitwarden">Logga in på Edge IT Vault</string>
     <string name="step_3_of_3">Steg 3 av 3</string>
@@ -884,7 +884,7 @@ Vill du byta till detta konto?</string>
     <string name="autofill_passwords">Autofyll lösenord</string>
     <string name="set_up_autofill_on_all_your_devices">Ställ in autofyll på alla dina enheter för att logga in med ett enda tryck var som helst.</string>
     <string name="import_successful">Importen lyckades!</string>
-    <string name="manage_your_logins_from_anywhere_with_bitwarden_tools">Hantera dina inloggningar var som helst med Bitwardens verktyg för webben och datorn.</string>
+    <string name="manage_your_logins_from_anywhere_with_bitwarden_tools">Hantera dina inloggningar var som helst med Edge IT Vault verktyg för webben och datorn.</string>
     <string name="bitwarden_tools">Edge IT Vault-verktyg</string>
     <string name="got_it">Jag fattar</string>
     <string name="no_logins_were_imported">Inga inloggningar importerades</string>
@@ -1005,7 +1005,7 @@ Vill du byta till detta konto?</string>
     <string name="enable_temporary_logging_to_collect_and_inspect_logs_locally">Aktivera tillfällig loggning för att samla in och inspektera loggar lokalt. När det är aktiverat kan programstatus och nätverksanrop loggas - aldrig känslig valvinformation.</string>
     <string name="to_get_started_set_a_logging_duration">För att komma igång ställer du in en loggningsperiod. Loggningen  stängs av automatiskt efter denna period, vilket ger dig tid att registrera aktivitet och samtidigt återskapa  eventuella problem.</string>
     <string name="logs_will_be_automatically_deleted_after_30_days">Loggar raderas automatiskt efter 30 dagar. Edge IT Vault kan endast komma åt dina loggdata när du delar dem.</string>
-    <string name="for_details_on_what_is_and_isnt_logged">För mer information om vad som loggas och inte loggas, besök\nBitwardens<annotation link="helpCenter">hjälpcenter.</annotation></string>
+    <string name="for_details_on_what_is_and_isnt_logged">För mer information om vad som loggas och inte loggas, besök\nEdge IT Vault<annotation link="helpCenter">hjälpcenter.</annotation></string>
     <string name="logging_duration">Loggningens varaktighet</string>
     <string name="flight_recorder_one_hour">1 timme</string>
     <string name="flight_recorder_eight_hours">8 timmar</string>
@@ -1189,7 +1189,7 @@ Vill du byta till detta konto?</string>
         <item quantity="other">%1$d objekt har importerats till ditt valv.</item>
     </plurals>
     <string name="enable_browser_autofill_to_keep_filling_passwords">Aktivera autofyll vid webbläsare för att fortsätta fylla i lösenord</string>
-    <string name="your_browser_recently_updated_how_autofill_works_singular">Din webbläsare har nyligen uppdaterats, som har inaktiverat Bitwardens autofyllning. För att fortsätta fylla i dina lösenord med Edge IT Vault, aktivera webbläsarens autofyllning i autofyllningsinställningar.</string>
+    <string name="your_browser_recently_updated_how_autofill_works_singular">Din webbläsare har nyligen uppdaterats, som har inaktiverat Edge IT Vault autofyllning. För att fortsätta fylla i dina lösenord med Edge IT Vault, aktivera webbläsarens autofyllning i autofyllningsinställningar.</string>
     <string name="not_now">Inte nu</string>
     <string name="import_from_bitwarden">Importera från Edge IT Vault</string>
     <string name="select_account">Välj konto</string>

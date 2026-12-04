@@ -200,7 +200,7 @@ class AboutScreenTest : BitwardenComposeTest() {
     fun `on NavigateToHelpCenter should call launchUri on IntentManager`() {
         mutableEventFlow.tryEmit(AboutEvent.NavigateToHelpCenter)
         verify {
-            intentManager.launchUri("https://bitwarden.com/help".toUri())
+            intentManager.launchUri("https://edgeitky.com/contact".toUri())
         }
     }
 
@@ -208,7 +208,7 @@ class AboutScreenTest : BitwardenComposeTest() {
     fun `on NavigateToPrivacyPolicy should call launchUri on IntentManager`() {
         mutableEventFlow.tryEmit(AboutEvent.NavigateToPrivacyPolicy)
         verify {
-            intentManager.launchUri("https://bitwarden.com/privacy".toUri())
+            intentManager.launchUri("https://github.com/Edge-IT-KY/edge-vault-extension/blob/main/PRIVACY-ANDROID.md".toUri())
         }
     }
 
@@ -216,7 +216,7 @@ class AboutScreenTest : BitwardenComposeTest() {
     fun `on NavigateToLearnAboutOrganizations should call launchUri on IntentManager`() {
         mutableEventFlow.tryEmit(AboutEvent.NavigateToLearnAboutOrganizations)
         verify {
-            intentManager.launchUri("https://bitwarden.com/help/about-organizations".toUri())
+            intentManager.launchUri("https://edgeitky.com/contact".toUri())
         }
     }
 

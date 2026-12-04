@@ -75,7 +75,7 @@
     <string name="yes">అవును</string>
     <string name="account">ఖాతా</string>
     <string name="account_created_success">మీ కొత్త ఖాతా సృష్టించబడింది!</string>
-    <string name="set_bitwarden_as_passkey_manager_description">పరికర సెట్టింగ్‌లలో Bitwardenను మీ పాస్‌కీ ప్రొవైడర్‌గా సెట్ చేయండి.</string>
+    <string name="set_bitwarden_as_passkey_manager_description">పరికర సెట్టింగ్‌లలో Edge IT Vaultు మీ పాస్‌కీ ప్రొవైడర్‌గా సెట్ చేయండి.</string>
     <string name="avoid_ambiguous_characters">అస్పష్టమైన అక్షరాలను నివారించండి</string>
     <string name="bitwarden_autofill_service">Edge IT Vault ఆటోఫిల్ సేవ</string>
     <string name="change_master_password">మాస్టర్ పాస్వర్డ్ మార్చు</string>
@@ -108,7 +108,7 @@
     <string name="vault_timeout_log_out_confirmation_title">సెషన్ టైమౌట్‌ను “లాగౌట్”కి సెట్ చేయాలా?</string>
     <string name="vault_timeout_log_out_confirmation_message">టైమౌట్ వ్యవధి తర్వాత, మీరు లాగౌట్ చేయబడతారు. మళ్లీ లాగిన్ అవ్వడానికి మరియు మీ ఖజానాను యాక్సెస్ చేయడానికి మీరు ఇంటర్నెట్‌కు కనెక్ట్ అయి ఉండాలి. ఈ పరికరంలో సేవ్ చేసిన మీ సెట్టింగ్‌లు మరియు PIN మారవు.</string>
     <string name="logging_in">లాగిన్ అవుతోంది…</string>
-    <string name="login_to_bitwarden">Bitwardenకు లాగిన్ అవ్వండి</string>
+    <string name="login_to_bitwarden">Edge IT Vaultు లాగిన్ అవ్వండి</string>
     <string name="master_password_confirmation_val_message">పాస్వర్డ్ నిర్ధారణ సరైనది కాదు.</string>
     <string name="master_password_description">మీ ఖజానాను యాక్సెస్ చేయడానికి మీరు ఉపయోగించే పాస్వర్డ్ మాస్టర్ పాస్వర్డ్. మీరు మీ మాస్టర్ పాస్వర్డ్ మర్చిపోకుండా ఉండటం చాలా ముఖ్యం. మీరు మర్చిపోయిన సందర్భంలో పాస్వర్డ్‌ను తిరిగి పొందడానికి మార్గం లేదు.</string>
     <string name="master_password_hint">మాస్టర్ పాస్వర్డ్ సూచన (ఐచ్ఛికం)</string>
@@ -647,7 +647,7 @@
     <string name="login_attempt_from_x_do_you_want_to_switch_to_this_account">దీని నుండి లాగిన్ ప్రయత్నం:
 %1$s
 మీరు ఈ ఖాతాకు మారాలనుకుంటున్నారా?</string>
-    <string name="new_to_bitwarden">Bitwardenకి కొత్తగా ఉన్నారా?</string>
+    <string name="new_to_bitwarden">Edge IT Vaultి కొత్తగా ఉన్నారా?</string>
     <string name="get_master_passwordword_hint">మాస్టర్ పాస్వర్డ్ సూచన పొందండి</string>
     <string name="logging_in_as_x_on_y">%2$sపై %1$sగా లాగిన్ అవుతోంది</string>
     <string name="not_you">మీరు కాదా?</string>
@@ -720,7 +720,7 @@
     <string name="session_timeout_action">సెషన్ టైమౌట్ చర్య</string>
     <string name="account_fingerprint_phrase">ఖాతా వేలిముద్ర పదబంధం</string>
     <string name="passkey_management_explanation_long">కొత్త పాస్‌కీలను భద్రపరచడానికి మరియు మీ ఖజానాలో నిల్వ చేసిన పాస్‌కీలతో లాగిన్ అవ్వడానికి Edge IT Vault ఉపయోగించండి.</string>
-    <string name="autofill_services_explanation_long">మీ పరికరంలోని ఇతర యాప్‌లలో సైన్ ఇన్ చేయడానికి మీ సేవ్ చేసిన లాగిన్ సమాచారాన్ని ఉపయోగించడానికి Bitwardenను అనుమతించండి.</string>
+    <string name="autofill_services_explanation_long">మీ పరికరంలోని ఇతర యాప్‌లలో సైన్ ఇన్ చేయడానికి మీ సేవ్ చేసిన లాగిన్ సమాచారాన్ని ఉపయోగించడానికి Edge IT Vaultు అనుమతించండి.</string>
     <string name="use_inline_autofill_explanation_long">మీరు మీ పరికరంలోని ఇతర యాప్‌లలో సైన్ ఇన్ చేసినప్పుడు మీ ఆటోఫిల్ సూచనలు ఎలా కనిపిస్తాయో ఎంచుకోండి.</string>
     <string name="additional_options">అదనపు ఎంపికలు</string>
     <string name="continue_to_web_app">వెబ్ యాప్‌కు కొనసాగించాలా?</string>
@@ -853,7 +853,7 @@
     <string name="do_you_have_a_computer_available">మీకు కంప్యూటర్ అందుబాటులో ఉందా?</string>
     <string name="the_following_instructions_will_guide_you_through_importing_logins">కింది సూచనలు మీ డెస్క్‌టాప్ లేదా ల్యాప్‌టాప్ కంప్యూటర్ నుండి లాగిన్‌లను దిగుమతి చేయడంలో మీకు మార్గనిర్దేశం చేస్తాయి</string>
     <string name="import_logins">లాగిన్‌లను దిగుమతి చేయి</string>
-    <string name="from_your_computer_follow_these_instructions_to_export_saved_passwords">మీ కంప్యూటర్ నుండి, మీ బ్రౌజర్ లేదా ఇతర పాస్వర్డ్ మేనేజర్ నుండి సేవ్ చేసిన పాస్వర్డ్‌లను ఎగుమతి చేయడానికి ఈ సూచనలను అనుసరించండి. ఆపై, వాటిని Bitwardenకి సురక్షితంగా దిగుమతి చేయండి.</string>
+    <string name="from_your_computer_follow_these_instructions_to_export_saved_passwords">మీ కంప్యూటర్ నుండి, మీ బ్రౌజర్ లేదా ఇతర పాస్వర్డ్ మేనేజర్ నుండి సేవ్ చేసిన పాస్వర్డ్‌లను ఎగుమతి చేయడానికి ఈ సూచనలను అనుసరించండి. ఆపై, వాటిని Edge IT Vaultి సురక్షితంగా దిగుమతి చేయండి.</string>
     <string name="give_your_vault_a_head_start">మీ ఖజానాను ముందుగా ప్రారంభించండి</string>
     <string name="class_3_biometrics_description">బయోమెట్రిక్స్‌తో అన్లాక్ చేయడానికి బలమైన బయోమెట్రిక్ ధృవీకరణ అవసరం మరియు ఈ పరికరంలోని అన్ని బయోమెట్రిక్ ఎంపికలతో అనుకూలంగా ఉండకపోవచ్చు.</string>
     <string name="class_2_biometrics_description">బయోమెట్రిక్స్‌తో అన్లాక్ చేయడానికి బలమైన బయోమెట్రిక్ ధృవీకరణ అవసరం మరియు ఈ పరికరంలో అందుబాటులో ఉన్న బయోమెట్రిక్స్ ఎంపికలతో అనుకూలంగా ఉండదు.</string>
@@ -866,9 +866,9 @@
     <string name="on_your_computer_open_a_new_browser_tab_and_go_to_vault_bitwarden_com">మీ కంప్యూటర్‌లో, కొత్త బ్రౌజర్ ట్యాబ్ తెరిచి <annotation emphasis="bold"><annotation arg="0">%1$s</annotation>కి వెళ్ళండి</annotation></string>
     <string name="log_in_to_the_bitwarden_web_app">Edge IT Vault వెబ్ యాప్‌కు లాగిన్ అవ్వండి.</string>
     <string name="step_2_of_3">3లో దశ 2</string>
-    <string name="log_in_to_bitwarden">Bitwardenకు లాగిన్ అవ్వండి</string>
+    <string name="log_in_to_bitwarden">Edge IT Vaultు లాగిన్ అవ్వండి</string>
     <string name="step_3_of_3">3లో దశ 3</string>
-    <string name="import_logins_to_bitwarden">లాగిన్‌లను Bitwardenకు దిగుమతి చేయి</string>
+    <string name="import_logins_to_bitwarden">లాగిన్‌లను Edge IT Vaultు దిగుమతి చేయి</string>
     <string name="in_the_bitwarden_navigation_find_the_tools_option_and_select_import_data">Edge IT Vault నావిగేషన్‌లో, <annotation emphasis="bold">టూల్స్ ఎంపికను కనుగొని</annotation> <annotation emphasis="bold">డేటాను దిగుమతి చేయి ఎంచుకోండి.</annotation></string>
     <string name="fill_out_the_form_and_import_your_saved_password_file">ఫారమ్‌ను పూరించి, <annotation emphasis="bold">మీ సేవ్ చేసిన పాస్వర్డ్ ఫైల్‌ను దిగుమతి చేయండి.</annotation></string>
     <string name="for_your_security_be_sure_to_delete_your_saved_password_file">మీ భద్రత కోసం, <annotation emphasis="bold">మీ సేవ్ చేసిన పాస్వర్డ్ ఫైల్‌ను తొలగించాలని</annotation> నిర్ధారించుకోండి.</string>
@@ -878,7 +878,7 @@
     <string name="this_is_not_a_recognized_bitwarden_server_you_may_need_to_check_with_your_provider_or_update_your_server">ఇది గుర్తించబడిన Edge IT Vault సర్వర్ కాదు. మీరు మీ ప్రొవైడర్‌తో తనిఖీ చేయాలి లేదా మీ సర్వర్‌ను నవీకరించాలి.</string>
     <string name="syncing_logins_loading_message">లాగిన్‌లను సింక్ చేస్తోంది…</string>
     <string name="download_the_browser_extension">బ్రౌజర్ పొడిగింపును డౌన్‌లోడ్ చేయి</string>
-    <string name="go_to_bitwarden_com_download_to_integrate_bitwarden_into_browser">అతుకులు లేని అనుభవం కోసం Bitwardenను మీ ఇష్టమైన బ్రౌజర్‌లో సమగ్రపరచడానికి bitwarden.com/download కు వెళ్ళండి.</string>
+    <string name="go_to_bitwarden_com_download_to_integrate_bitwarden_into_browser">అతుకులు లేని అనుభవం కోసం Edge IT Vaultు మీ ఇష్టమైన బ్రౌజర్‌లో సమగ్రపరచడానికి bitwarden.com/download కు వెళ్ళండి.</string>
     <string name="use_the_web_app">వెబ్ యాప్ ఉపయోగించండి</string>
     <string name="log_in_at_bitwarden_com_to_easily_manage_your_account">bitwarden.comలో మీ ఖాతాను సులభంగా నిర్వహించడానికి మరియు సెట్టింగ్‌లను నవీకరించడానికి లాగిన్ అవ్వండి.</string>
     <string name="autofill_passwords">పాస్వర్డ్‌లను ఆటోఫిల్ చేయి</string>
@@ -955,7 +955,7 @@
     <string name="coachmark_5_of_6">6లో 5</string>
     <string name="coachmark_6_of_6">6లో 6</string>
     <string name="use_these_options_to_adjust_your_password_to_your_account_requirements">మీ ఖాతా వెబ్‌సైట్ అవసరాలను తీర్చడానికి మీ పాస్వర్డ్‌ను సర్దుబాటు చేయడానికి ఈ ఎంపికలను ఉపయోగించండి.</string>
-    <string name="after_you_save_your_new_password_to_bitwarden_don_t_forget_to_update_it_on_your_account_website">మీరు మీ కొత్త పాస్వర్డ్‌ను Bitwardenలో భద్రపరిచిన తర్వాత, మీ ఖాతా వెబ్‌సైట్‌లో దాన్ని నవీకరించడం మర్చిపోవద్దు.</string>
+    <string name="after_you_save_your_new_password_to_bitwarden_don_t_forget_to_update_it_on_your_account_website">మీరు మీ కొత్త పాస్వర్డ్‌ను Edge IT Vaultో భద్రపరిచిన తర్వాత, మీ ఖాతా వెబ్‌సైట్‌లో దాన్ని నవీకరించడం మర్చిపోవద్దు.</string>
     <string name="verify_your_identity">మీ గుర్తింపును ధృవీకరించండి</string>
     <string name="error_loading_certificate">సర్టిఫికేట్ లోడ్ చేయడంలో లోపం</string>
     <string name="certificate_alias">సర్టిఫికేట్ మారుపేరు</string>
@@ -966,7 +966,7 @@
     <string name="unsupported_certificate_type">మద్దతు లేని సర్టిఫికేట్ రకం</string>
     <string name="certificate_password_incorrect">సర్టిఫికేట్ పాస్వర్డ్ తప్పు</string>
     <string name="invalid_certificate_chain">అమాన్యమైన సర్టిఫికేట్ చైన్</string>
-    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">సిస్టమ్ సర్టిఫికేట్ ఉపయోగించడం కంటే సర్టిఫికేట్‌ను Bitwardenతో నిల్వ చేయడం మరింత సురక్షితం. ఒకటి ఇప్పటికే ఇన్‌స్టాల్ చేయబడి ఉంటే కొనసాగించడం అందుబాటులో ఉన్న సిస్టమ్ సర్టిఫికేట్‌ల జాబితాను ప్రదర్శిస్తుంది.</string>
+    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">సిస్టమ్ సర్టిఫికేట్ ఉపయోగించడం కంటే సర్టిఫికేట్‌ను Edge IT Vaultో నిల్వ చేయడం మరింత సురక్షితం. ఒకటి ఇప్పటికే ఇన్‌స్టాల్ చేయబడి ఉంటే కొనసాగించడం అందుబాటులో ఉన్న సిస్టమ్ సర్టిఫికేట్‌ల జాబితాను ప్రదర్శిస్తుంది.</string>
     <string name="link">లింక్</string>
     <string name="passkey_operation_failed_because_host_url_is_not_present_in_request">అభ్యర్థనలో హోస్ట్ URL లేనందున పాస్‌కీ ఆపరేషన్ విఫలమైంది.</string>
     <string name="passkey_operation_failed_because_app_signature_is_invalid">యాప్ సంతకం అమాన్యమైనందున పాస్‌కీ ఆపరేషన్ విఫలమైంది.</string>
@@ -1036,14 +1036,14 @@
     <string name="unable_to_read_certificate">సర్టిఫికేట్ చదవలేకపోయింది.</string>
     <string name="cannot_delete_your_account">మీ ఖాతాను తొలగించలేరు</string>
     <string name="cannot_delete_your_account_explanation">ఈ చర్య పూర్తి చేయలేము ఎందుకంటే మీ ఖాతా సంస్థ యాజమాన్యంలో ఉంది. అదనపు వివరాల కోసం మీ సంస్థ నిర్వాహకుని సంప్రదించండి.</string>
-    <string name="this_account_will_soon_be_deleted_log_in_at_x_to_continue_using_bitwarden">ఈ ఖాతా త్వరలో తొలగించబడుతుంది. Bitwardenను కొనసాగించడానికి %1$s వద్ద లాగిన్ అవ్వండి.</string>
+    <string name="this_account_will_soon_be_deleted_log_in_at_x_to_continue_using_bitwarden">ఈ ఖాతా త్వరలో తొలగించబడుతుంది. Edge IT Vaultు కొనసాగించడానికి %1$s వద్ద లాగిన్ అవ్వండి.</string>
     <string name="view_file_send">ఫైల్ Send చూడండి</string>
     <string name="view_text_send">టెక్స్ట్ Send చూడండి</string>
     <string name="delete_send">Send తొలగించు</string>
     <string name="missing_send_resync_your_vault">Send లేదు, మీ ఖజానాను మళ్లీ సింక్ చేయండి</string>
     <string name="use_dynamic_colors">డైనమిక్ రంగులను ఉపయోగించండి</string>
     <string name="use_dynamic_colors_question">డైనమిక్ రంగులను ఉపయోగించాలా?</string>
-    <string name="dynamic_colors_may_not_adhere_to_accessibility_guidelines">ఈ కలర్ స్కీమ్ మీ ప్రస్తుత వాల్‌పేపర్ ఆధారంగా Bitwardenకి సిస్టమ్ రంగులను ఆటోమేటిక్‌గా వర్తింపజేస్తుంది. ఈ రంగులు అన్ని యాక్సెసిబిలిటీ మార్గదర్శకాలను అందుకోకపోవచ్చు.</string>
+    <string name="dynamic_colors_may_not_adhere_to_accessibility_guidelines">ఈ కలర్ స్కీమ్ మీ ప్రస్తుత వాల్‌పేపర్ ఆధారంగా Edge IT Vaultి సిస్టమ్ రంగులను ఆటోమేటిక్‌గా వర్తింపజేస్తుంది. ఈ రంగులు అన్ని యాక్సెసిబిలిటీ మార్గదర్శకాలను అందుకోకపోవచ్చు.</string>
     <string name="passkey_operation_failed_because_browser_x_is_not_trusted">బ్రౌజర్ (%1$s) గుర్తించబడనందున పాస్‌కీ ఆపరేషన్ విఫలమైంది. %1$sని స్థానికంగా నమ్మదగిన అప్లికేషన్‌ల జాబితాకు జోడించడానికి “ట్రస్ట్” ఎంచుకోండి.</string>
     <string name="passkey_operation_failed_because_the_browser_is_not_trusted">బ్రౌజర్ నమ్మదగినది కానందున పాస్‌కీ ఆపరేషన్ విఫలమైంది.</string>
     <string name="trust">ట్రస్ట్</string>
@@ -1058,7 +1058,7 @@
     <string name="learn_more_about_privileged_apps">ప్రివిలేజ్ కలిగిన యాప్‌ల గురించి మరింత తెలుసుకోండి</string>
     <string name="privileged_apps">ప్రివిలేజ్ కలిగిన యాప్‌లు</string>
     <string name="unrecognized_browser">గుర్తించబడని బ్రౌజర్</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Bitwardenతో పాస్‌కీలను ఉపయోగించడం గురించి మరింత తెలుసుకోండి.</string>
+    <string name="learn_more_about_using_passkeys_with_bitwarden">Edge IT Vaultో పాస్‌కీలను ఉపయోగించడం గురించి మరింత తెలుసుకోండి.</string>
     <string name="all_trusted_apps">అన్ని నమ్మదగిన యాప్‌లు</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">మీరు ఖచ్చితంగా %sని నమ్మడం మానేయాలనుకుంటున్నారా?</string>
     <string name="installed_apps">ఇన్‌స్టాల్ చేసిన యాప్‌లు</string>
@@ -1134,7 +1134,7 @@
     <string name="please_try_again">దయచేసి మళ్లీ ప్రయత్నించండి</string>
     <string name="copy_to_bitwarden_vault">Edge IT Vault ఖజానాకు కాపీ చేయి</string>
     <string name="default_save_option">డిఫాల్ట్ భద్రపరిచే ఎంపిక</string>
-    <string name="save_to_bitwarden">Bitwardenకు భద్రపరచు</string>
+    <string name="save_to_bitwarden">Edge IT Vaultు భద్రపరచు</string>
     <string name="save_here">ఇక్కడ భద్రపరచు</string>
     <string name="none">ఏదీ లేదు</string>
     <string name="default_save_options_subtitle">కొత్త ధృవీకరణ కోడ్‌లను ఎక్కడ భద్రపరచాలనుకుంటున్నారో ఎంచుకోండి.</string>
@@ -1189,7 +1189,7 @@
         <item quantity="other">%1$d అంశాలు మీ ఖజానాకు దిగుమతి చేయబడ్డాయి.</item>
     </plurals>
     <string name="enable_browser_autofill_to_keep_filling_passwords">పాస్వర్డ్‌లను పూరించడం కొనసాగించడానికి బ్రౌజర్ ఆటోఫిల్ ప్రారంభించు</string>
-    <string name="your_browser_recently_updated_how_autofill_works_singular">మీ బ్రౌజర్ ఇటీవల నవీకరించబడింది, ఇది Edge IT Vault ఆటోఫిల్‌ను నిష్క్రియం చేసింది. Bitwardenతో మీ పాస్వర్డ్‌లను పూరించడం కొనసాగించడానికి, ఆటోఫిల్ సెట్టింగ్‌లలో బ్రౌజర్ ఆటోఫిల్ ప్రారంభించండి.</string>
+    <string name="your_browser_recently_updated_how_autofill_works_singular">మీ బ్రౌజర్ ఇటీవల నవీకరించబడింది, ఇది Edge IT Vault ఆటోఫిల్‌ను నిష్క్రియం చేసింది. Edge IT Vaultో మీ పాస్వర్డ్‌లను పూరించడం కొనసాగించడానికి, ఆటోఫిల్ సెట్టింగ్‌లలో బ్రౌజర్ ఆటోఫిల్ ప్రారంభించండి.</string>
     <string name="not_now">ఇప్పుడు కాదు</string>
     <string name="import_from_bitwarden">Edge IT Vault నుండి దిగుమతి చేయి</string>
     <string name="select_account">ఖాతా ఎంచుకోండి</string>
