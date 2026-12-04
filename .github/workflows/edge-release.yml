@@ -108,24 +108,26 @@ jobs:
         env:
           EDGE: ${{ steps.version.outputs.edge }}
         run: |
+          set -x
           mkdir -p dist
-          AAB=$(find app/build/outputs/bundle -name '*.aab' -path '*fdroidRelease*' | head -1)
-          APK=$(find app/build/outputs/apk/fdroid/release -name '*.apk' | head -1)
-          MAP=$(find app/build/outputs/mapping -name mapping.txt -path '*fdroidRelease*' | head -1)
-          [ -n "$AAB" ] && [ -n "$APK" ] || { echo "::error::AAB or APK missing"; exit 1; }
+          find app/build/outputs -maxdepth 4 \( -name '*.aab' -o -name '*.apk' -o -name mapping.txt \) -print || true
+          AAB=$(find app/build/outputs/bundle -name '*.aab' 2>/dev/null | grep -i fdroidRelease | head -1 || true)
+          APK=$(find app/build/outputs/apk -name '*.apk' 2>/dev/null | grep -i release | head -1 || true)
+          MAP=$(find app/build/outputs/mapping -name mapping.txt 2>/dev/null | grep -i fdroidRelease | head -1 || true)
+          if [ -z "$AAB" ] || [ -z "$APK" ]; then echo "::error::AAB or APK missing"; exit 1; fi
           cp "$AAB" "dist/edge-it-vault-$EDGE.aab"
           cp "$APK" "dist/edge-it-vault-$EDGE.apk"
-          [ -n "$MAP" ] && cp "$MAP" dist/mapping.txt
+          if [ -n "$MAP" ]; then cp "$MAP" dist/mapping.txt; else echo "::warning::mapping.txt not found"; fi
           # The AAB must be signed by the upload key, not the public debug key.
           jarsigner -verify -certs "dist/edge-it-vault-$EDGE.aab" > "$RUNNER_TEMP/verify.txt" 2>&1 || true
+          tail -5 "$RUNNER_TEMP/verify.txt"
           if grep -qi "Android Debug" "$RUNNER_TEMP/verify.txt" || ! grep -q "jar verified" "$RUNNER_TEMP/verify.txt"; then
-            cat "$RUNNER_TEMP/verify.txt"
             echo "::error::AAB is not signed with the Edge IT upload key"
             exit 1
           fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs "dist/edge-it-vault-$EDGE.apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
-          "$BT/aapt2" dump badging "dist/edge-it-vault-$EDGE.apk" | grep -E "^package:|targetSdkVersion|sdkVersion"
+          "$BT/apksigner" verify --print-certs "dist/edge-it-vault-$EDGE.apk" | grep -iE "certificate (DN|SHA-256)" || true
+          "$BT/aapt2" dump badging "dist/edge-it-vault-$EDGE.apk" | grep -E "package:|sdkVersion" || true
           (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Remove key file

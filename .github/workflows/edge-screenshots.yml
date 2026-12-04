@@ -47,6 +47,12 @@ jobs:
             -Pandroid.injected.signing.key.alias=androiddebugkey \
             -Pandroid.injected.signing.key.password=android
           cp "$(ls app/build/outputs/apk/fdroid/release/*.apk | head -1)" "$RUNNER_TEMP/app.apk"
+          # Free the Gradle daemon's memory before the emulator starts (7 GB runner).
+          ./gradlew --stop
+          # The emulator needs several GB for its data partition; the build leaves the disk nearly full.
+          rm -rf app/build */build
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h "$HOME"
 
       - name: Enable KVM
         run: |
@@ -61,6 +67,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          emulator-boot-timeout: 900
+          disk-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash .github/scripts/edge-screenshots.sh "$RUNNER_TEMP/app.apk" "$GITHUB_WORKSPACE/screenshots"
