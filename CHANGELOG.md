@@ -5,6 +5,19 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.6 (2026-12-04), based on upstream v2026.11.1-bwpm
+
+- Changed: every remaining "Bitwarden" in the app's text now says "Edge IT Vault", in English and all 60+ other
+  languages (including inflected forms such as Czech "Bitwardenu"). The rebrand script handles these on future merges.
+- Changed: About > Help center and Learn about organizations now open edgeitky.com/contact; Privacy policy opens the
+  Edge IT Vault Android privacy policy. Messages that said "contact Bitwarden" or "go to bitwarden.com" now point to
+  Edge IT and vault.edgeitky.com.
+- Changed: the "Bitwarden Bridge" permission label is now "Edge IT Vault Bridge"; the export format reads
+  "Edge IT Vault (.json)".
+- Kept on purpose: the "Based on Bitwarden" copyright credit (GPL), the name of Bitwarden's separate Authenticator app,
+  and in-app "learn more" links to individual Bitwarden help articles.
+- Changed: versionCode 206.
+
 ## 0.2.5 (2026-12-04), based on upstream v2026.11.1-bwpm
 
 - Changed: signing in with your work account no longer shows the "organization identifier" box. The app gets it from

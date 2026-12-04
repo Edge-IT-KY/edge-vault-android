@@ -825,7 +825,7 @@
     <string name="change_email_address">تغيير عنوان البريد الإلكتروني</string>
     <string name="next">التالي</string>
     <string name="bitwarden_cannot_recover_a_lost_or_forgotten_master_password">لا يمكن لـ Edge IT Vault أن تستعيد كلمة المرور الرئيسية المفقودة أو المنسية.</string>
-    <string name="bitwarden_cannot_reset_a_lost_or_forgotten_master_password">لا يمكن لBitwarden إعادة تعيين كلمة مرور رئيسية مفقودة أو منسية.</string>
+    <string name="bitwarden_cannot_reset_a_lost_or_forgotten_master_password">لا يمكن لEdge IT Vault إعادة تعيين كلمة مرور رئيسية مفقودة أو منسية.</string>
     <string name="choose_your_master_password">اختر كلمة المرور الرئيسية</string>
     <string name="choose_a_unique_and_strong_password_to_keep_your_information_safe">اختر كلمة مرور فريدة وقوية للحفاظ على سلامة معلوماتك.</string>
     <plurals name="minimum_characters">

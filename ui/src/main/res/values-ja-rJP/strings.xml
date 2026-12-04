@@ -643,7 +643,7 @@
     <string name="login_attempt_from_x_do_you_want_to_switch_to_this_account">ログイン試行がありました:
 %1$s
 このアカウントに切り替えますか？</string>
-    <string name="new_to_bitwarden">初めてBitwardenをご利用ですか？</string>
+    <string name="new_to_bitwarden">初めてEdge IT Vault？</string>
     <string name="get_master_passwordword_hint">マスターパスワードのヒントを取得する</string>
     <string name="logging_in_as_x_on_y">%2$s で %1$s としてログイン</string>
     <string name="not_you">あなたではないですか？</string>
@@ -700,7 +700,7 @@
     <string name="invalid_uri">不正な URI です</string>
     <string name="the_urix_is_already_blocked">URI %1$s は既にブロックしています</string>
     <string name="login_approved">ログインの承認</string>
-    <string name="log_in_with_device_must_be_set_up_in_the_settings_of_the_bitwarden_app">「デバイスでログイン」はBitwardenアプリの設定で設定する必要があります。</string>
+    <string name="log_in_with_device_must_be_set_up_in_the_settings_of_the_bitwarden_app">「デバイスでログイン」はEdge IT Vault。</string>
     <string name="need_another_option_view_all_login_options">別のオプションが必要ですか？ <annotation link="viewAll">すべてのログインオプションを表示</annotation></string>
     <string name="log_in_with_device">デバイスでログイン</string>
     <string name="logging_in_on">ログイン先</string>
@@ -820,10 +820,10 @@
     <string name="turn_on_autofill">自動入力をオンにする</string>
     <string name="autofill_setup">自動入力のセットアップ</string>
     <string name="turn_on_browser_autofill_integration">ブラウザオートフィル連携を有効にする</string>
-    <string name="browser_requires_special_permissions_for_bitwarden_singular">Bitwardenがパスワードをオートフィルするために特別な権限を必要とするブラウザを使用しています。</string>
-    <string name="browser_requires_special_permissions_for_bitwarden_plural">Bitwardenがパスワードをオートフィルするために特別な権限を必要とするブラウザを使用しています。</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_singular">Bitwardenがパスワードをオートフィルするために特別な権限を必要とするブラウザを使用しています。以下で希望のオートフィル連携を有効にしてください。</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Bitwardenがパスワードをオートフィルするために特別な権限を必要とするブラウザを使用しています。続行するには、インストールされているすべてのブラウザでオートフィルを有効にしてください。</string>
+    <string name="browser_requires_special_permissions_for_bitwarden_singular">Edge IT Vault。</string>
+    <string name="browser_requires_special_permissions_for_bitwarden_plural">Edge IT Vault。</string>
+    <string name="youre_using_a_browser_that_requires_special_permissions_singular">Edge IT Vault。以下で希望のオートフィル連携を有効にしてください。</string>
+    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Edge IT Vault。続行するには、インストールされているすべてのブラウザでオートフィルを有効にしてください。</string>
     <string name="use_autofill_to_log_into_your_accounts">自動入力を使用するとワンタップでアカウントにログインできます。</string>
     <string name="turn_on_later">後でオンにする</string>
     <string name="turn_on_autofill_later">後で自動入力をオンにしますか？</string>
@@ -864,7 +864,7 @@
     <string name="log_in_to_bitwarden">Edge IT Vault にログイン</string>
     <string name="step_3_of_3">手順 3/3</string>
     <string name="import_logins_to_bitwarden">Edge IT Vault にログイン情報をインポート</string>
-    <string name="in_the_bitwarden_navigation_find_the_tools_option_and_select_import_data">Bitwardenのナビゲーションで、<annotation emphasis="bold">「ツール」オプションを見つけ</annotation>、<annotation emphasis="bold">「データをインポート」を選択します。</annotation></string>
+    <string name="in_the_bitwarden_navigation_find_the_tools_option_and_select_import_data">Edge IT Vault、<annotation emphasis="bold">「ツール」オプションを見つけ</annotation>、<annotation emphasis="bold">「データをインポート」を選択します。</annotation></string>
     <string name="fill_out_the_form_and_import_your_saved_password_file">フォームに入力し、<annotation emphasis="bold">保存したパスワードファイルをインポートします。</annotation></string>
     <string name="for_your_security_be_sure_to_delete_your_saved_password_file">セキュリティのため、必ず<annotation emphasis="bold">保存したパスワード ファイル</annotation>を削除してください。</string>
     <string name="need_help_check_out_import_help">ヘルプが必要ですか？ <annotation link="importHelp">インポートのヘルプ</annotation>をご覧ください。</string>
@@ -897,7 +897,7 @@
         <item quantity="other">%d 件の通知</item>
     </plurals>
     <string name="log_in_quickly_and_easily_across_devices">デバイス間で迅速かつ簡単にログイン</string>
-    <string name="bitwarden_can_notify_you_each_time_you_receive_a_new_login_request_from_another_device">Bitwardenは、別のデバイスから新しいログインリクエストを受け取るたびに通知できます。</string>
+    <string name="bitwarden_can_notify_you_each_time_you_receive_a_new_login_request_from_another_device">Edge IT Vault、別のデバイスから新しいログインリクエストを受け取るたびに通知できます。</string>
     <string name="skip_for_now">今はスキップ</string>
     <string name="done_text">完了</string>
     <string name="page_number_x_of_y">%1$s/%2$s</string>
@@ -922,7 +922,7 @@
     <string name="add_a_number_or_symbol_to_make_it_even_stronger"><annotation emphasis="bold">数字や記号を追加して</annotation>、さらに強力にします。これで、一意で安全、かつ覚えやすいパスフレーズが完成です！</string>
     <string name="need_some_inspiration">インスピレーションが必要ですか？</string>
     <string name="check_out_the_passphrase_generator">パスフレーズジェネレーターをチェックしてください</string>
-    <string name="we_couldnt_verify_the_servers_certificate">サーバーの証明書を検証できませんでした。デバイスまたはBitwardenサーバー上の証明書チェーンまたはプロキシ設定が正しく設定されていない可能性があります。</string>
+    <string name="we_couldnt_verify_the_servers_certificate">サーバーの証明書を検証できませんでした。デバイスまたはEdge IT Vault。</string>
     <string name="copy_private_key">秘密鍵をコピー</string>
     <string name="login_credentials">ログイン情報</string>
     <string name="autofill_options">自動入力オプション</string>
@@ -960,7 +960,7 @@
     <string name="unsupported_certificate_type">サポートされていない証明書タイプ</string>
     <string name="certificate_password_incorrect">証明書のパスワードが正しくありません</string>
     <string name="invalid_certificate_chain">無効な証明書チェーンです</string>
-    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">システム証明書を使用することは、Bitwardenに証明書を保存するよりも安全性が低くなります。続行すると、インストールされている場合は利用可能なシステム証明書のリストが表示されます。</string>
+    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">システム証明書を使用することは、Edge IT Vault。続行すると、インストールされている場合は利用可能なシステム証明書のリストが表示されます。</string>
     <string name="link">リンク</string>
     <string name="passkey_operation_failed_because_host_url_is_not_present_in_request">リクエストにホスト URL が含まれていないため、パスキー操作に失敗しました。</string>
     <string name="passkey_operation_failed_because_app_signature_is_invalid">アプリの署名が無効なため、パスキー操作に失敗しました。</string>
@@ -998,8 +998,8 @@
     <string name="experiencing_an_issue">問題が発生していますか？</string>
     <string name="enable_temporary_logging_to_collect_and_inspect_logs_locally">一時的なロギングを有効にして、ログをローカルに収集・検査します。有効にすると、アプリケーションの状態やネットワークコールがログに記録される場合がありますが、機密性の高いボールト情報が記録されることはありません。</string>
     <string name="to_get_started_set_a_logging_duration">開始するには、ロギング時間を設定します。この期間が経過するとロギングは自動的にオフになり、問題を再現しながらアクティビティをキャプチャする時間を確保できます。</string>
-    <string name="logs_will_be_automatically_deleted_after_30_days">ログは30日後に自動的に削除されます。Bitwardenがログデータにアクセスできるのは、あなたが共有した場合のみです。</string>
-    <string name="for_details_on_what_is_and_isnt_logged">何がログに記録され、何が記録されないかの詳細については、\n<annotation link="helpCenter">Bitwardenヘルプセンター</annotation>をご覧ください。</string>
+    <string name="logs_will_be_automatically_deleted_after_30_days">ログは30日後に自動的に削除されます。Edge IT Vault、あなたが共有した場合のみです。</string>
+    <string name="for_details_on_what_is_and_isnt_logged">何がログに記録され、何が記録されないかの詳細については、\n<annotation link="helpCenter">Edge IT Vault</annotation>をご覧ください。</string>
     <string name="logging_duration">ロギング時間</string>
     <string name="flight_recorder_one_hour">1時間</string>
     <string name="flight_recorder_eight_hours">8 時間</string>
@@ -1030,14 +1030,14 @@
     <string name="unable_to_read_certificate">証明書を読み込めません。</string>
     <string name="cannot_delete_your_account">アカウントを削除できません</string>
     <string name="cannot_delete_your_account_explanation">このアカウントは組織が所有しているため、操作を完了できません。詳しくは組織の管理者へご確認ください。</string>
-    <string name="this_account_will_soon_be_deleted_log_in_at_x_to_continue_using_bitwarden">このアカウントはまもなく削除されます。Bitwardenを引き続き使用するには、%1$s にログインしてください。</string>
+    <string name="this_account_will_soon_be_deleted_log_in_at_x_to_continue_using_bitwarden">このアカウントはまもなく削除されます。Edge IT Vault、%1$s にログインしてください。</string>
     <string name="view_file_send">ファイルSendを表示</string>
     <string name="view_text_send">テキストSendを表示</string>
     <string name="delete_send">Send を削除</string>
     <string name="missing_send_resync_your_vault">Send が見つかりません。保管庫を再同期してください</string>
     <string name="use_dynamic_colors">ダイナミックカラーを使用</string>
     <string name="use_dynamic_colors_question">ダイナミックカラーを使用しますか?</string>
-    <string name="dynamic_colors_may_not_adhere_to_accessibility_guidelines">このカラースキームは、現在の壁紙に基づいてシステムカラーをBitwardenに自動的に適用します。これらの色はすべてのアクセシビリティガイドラインを満たしていない場合があります。</string>
+    <string name="dynamic_colors_may_not_adhere_to_accessibility_guidelines">このカラースキームは、現在の壁紙に基づいてシステムカラーをEdge IT Vault。これらの色はすべてのアクセシビリティガイドラインを満たしていない場合があります。</string>
     <string name="passkey_operation_failed_because_browser_x_is_not_trusted">ブラウザ (%1$s) が認識されないため、パスキー操作に失敗しました。「信頼」を選択して %1$s をローカルで信頼するアプリケーションのリストに追加してください。</string>
     <string name="passkey_operation_failed_because_the_browser_is_not_trusted">ブラウザが信頼されていないため、パスキー操作に失敗しました。</string>
     <string name="trust">信頼</string>
@@ -1144,9 +1144,9 @@
     <string name="get_help">ヘルプを参照する</string>
     <string name="error_cannot_decrypt">[エラー: 復号できません]</string>
     <string name="copy_error_report">エラーレポートをコピー</string>
-    <string name="bitwarden_could_not_decrypt_this_vault_item_description_long">Bitwardenはこのボールトアイテムを復号化できませんでした。このエラーレポートをコピーしてカスタマーサクセスと共有し、さらなるデータ損失を防いでください。</string>
+    <string name="bitwarden_could_not_decrypt_this_vault_item_description_long">Edge IT Vault。このエラーレポートをコピーしてカスタマーサクセスと共有し、さらなるデータ損失を防いでください。</string>
     <plurals name="bitwarden_could_not_decrypt_x_vault_item_copy_and_share_description_long">
-        <item quantity="other">Bitwardenは %1$d 個のボールトアイテムを復号化できませんでした。このエラーレポートをコピーしてカスタマーサクセスと共有し、さらなるデータ損失を防いでください。</item>
+        <item quantity="other">Edge IT Vault %1$d 個のボールトアイテムを復号化できませんでした。このエラーレポートをコピーしてカスタマーサクセスと共有し、さらなるデータ損失を防いでください。</item>
     </plurals>
     <string name="select_a_card_for_x">%s のカードを選択</string>
     <string name="choose_an_identity">ID を選択してください</string>
@@ -1180,7 +1180,7 @@
         <item quantity="other">%1$d 個のアイテムが保管庫にインポートされました。</item>
     </plurals>
     <string name="enable_browser_autofill_to_keep_filling_passwords">パスワード入力を続けるためにブラウザのオートフィルを有効にする</string>
-    <string name="your_browser_recently_updated_how_autofill_works_singular">ブラウザが最近更新され、Bitwardenのオートフィルが無効になりました。Bitwardenでパスワード入力を続けるには、オートフィル設定でブラウザのオートフィルを有効にしてください。</string>
+    <string name="your_browser_recently_updated_how_autofill_works_singular">ブラウザが最近更新され、Edge IT Vault。Edge IT Vault、オートフィル設定でブラウザのオートフィルを有効にしてください。</string>
     <string name="not_now">後で</string>
     <string name="import_from_bitwarden">Edge IT Vault からインポート</string>
     <string name="select_account">アカウントを選択</string>
@@ -1254,7 +1254,7 @@
     <string name="only_include_the_following_domains_x_please_review_and_try_again">以下のドメインのみを含めてください: %1$s 修正し、もう一度やり直してください。</string>
     <string name="enter_at_least_one_valid_email_address_to_share_this_send">このSendを共有するには、有効なメールアドレスを少なくとも1つ入力してください。</string>
     <string name="sync_with_browser">ブラウザーと同期</string>
-    <string name="sync_with_browser_description">%1$s に接続するには、デフォルトのブラウザをBitwardenモバイルアプリと同期します。ブラウザが開いたら、プロンプトが表示されたらサインインを完了してください。\n同期が完了すると、このアプリに戻ります。</string>
+    <string name="sync_with_browser_description">%1$s に接続するには、デフォルトのブラウザをEdge IT Vault。ブラウザが開いたら、プロンプトが表示されたらサインインを完了してください。\n同期が完了すると、このアプリに戻ります。</string>
     <string name="launch_browser">ブラウザーを起動</string>
     <string name="continue_without_syncing">同期せずに続行</string>
     <string name="external_link">外部リンク</string>

@@ -168,7 +168,7 @@
     <string name="view_identity">Lihat indentitas</string>
     <string name="view_note">Lihat catatan</string>
     <string name="view_ssh_key">Lihat kunci SSH</string>
-    <string name="web_vault">Brankas Web bitwarden</string>
+    <string name="web_vault">Brankas Web Edge IT Vault</string>
     <string name="items">Item</string>
     <string name="items_for_uri">Item untuk %1$s</string>
     <string name="no_items_for_uri">Tidak ada item di brankas Anda untuk %1$s.</string>
@@ -227,7 +227,7 @@ Proses pindai akan terjadi secara otomatis.</string>
     <string name="environment_saved">URL dari lingkungan sudah tersimpan.</string>
     <string name="identity_url">URL Server Identitas</string>
     <string name="self_hosted_environment">Lingkungan Host-Mandiri</string>
-    <string name="self_hosted_environment_footer">Specify the base URL of your on-premise hosted bitwarden installation.</string>
+    <string name="self_hosted_environment_footer">Specify the base URL of your on-premise hosted Edge IT Vault installation.</string>
     <string name="server_url">URL Server</string>
     <string name="web_vault_url">URL Server Brankas Web</string>
     <string name="custom_fields">Kolom ubahsuai</string>

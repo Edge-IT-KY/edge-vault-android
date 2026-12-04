@@ -75,15 +75,18 @@ fun AboutScreen(
             }
 
             AboutEvent.NavigateToHelpCenter -> {
-                intentManager.launchUri("https://bitwarden.com/help".toUri())
+                intentManager.launchUri("https://edgeitky.com/contact".toUri())
             }
 
             AboutEvent.NavigateToPrivacyPolicy -> {
-                intentManager.launchUri("https://bitwarden.com/privacy".toUri())
+                // Edge IT Vault: our own privacy policy.
+                intentManager.launchUri(
+                    "https://github.com/Edge-IT-KY/edge-vault-extension/blob/main/PRIVACY-ANDROID.md".toUri(),
+                )
             }
 
             AboutEvent.NavigateToLearnAboutOrganizations -> {
-                intentManager.launchUri("https://bitwarden.com/help/about-organizations".toUri())
+                intentManager.launchUri("https://edgeitky.com/contact".toUri())
             }
         }
     }
@@ -206,7 +209,7 @@ private fun AboutScreenContent(
         BitwardenExternalLinkRow(
             text = stringResource(id = BitwardenString.learn_org),
             onConfirmClick = onLearnAboutOrgsClick,
-            dialogTitle = stringResource(id = BitwardenString.continue_to_x, "bitwarden.com"),
+            dialogTitle = stringResource(id = BitwardenString.continue_to_x, "edgeitky.com"),
             dialogMessage = stringResource(
                 id = BitwardenString.learn_about_organizations_description_long,
             ),

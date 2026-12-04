@@ -29,6 +29,10 @@ RULES = [
     (re.compile(r"\bBitwarden Send\b"), "Send"),
     (re.compile(r"\bBitwarden\b"), BRAND),
     (re.compile(r"\bBITWARDEN\b"), BRAND.upper()),
+    # Inflected forms in other languages (Czech "Bitwardenu", Polish "Bitwardena", ...).
+    (re.compile(r"Bitwarden[^\W\d_]+"), BRAND),
+    (re.compile(r"(?<![\w.])bitwarden(?!\w)"), BRAND),
+    (re.compile(r"Bitwarden"), BRAND),
 ]
 
 STRING_RE = re.compile(r"(<(string|item)\b[^>]*>)(.*?)(</\2>)", re.S)

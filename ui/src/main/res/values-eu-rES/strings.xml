@@ -77,7 +77,7 @@
     <string name="account_created_success">Zure kontu berria sortu da!</string>
     <string name="set_bitwarden_as_passkey_manager_description">Ezarri Edge IT Vault zure pasagiltza-hornitzaile gisa gailuaren ezarpenetan.</string>
     <string name="avoid_ambiguous_characters">Saihestu karaktere anbiguoak</string>
-    <string name="bitwarden_autofill_service">Bitwardenen automatikoki betetzeko zerbitzua</string>
+    <string name="bitwarden_autofill_service">Edge IT Vault automatikoki betetzeko zerbitzua</string>
     <string name="change_master_password">Aldatu pasahitz nagusia</string>
     <string name="close">Itxi</string>
     <string name="close_app">Itxi aplikazioa</string>
@@ -297,7 +297,7 @@
     <string name="no_items_folder">Karpeta honetan ez dago elementurik.</string>
     <string name="no_items_trash">Zakarrontzian ez dago elementurik.</string>
     <string name="autofill_accessibility_summary">Lagundu erabiltzaile-izen eta pasahitz eremuak betetzen beste aplikazioetan eta webgunean.</string>
-    <string name="autofill_service_description">Bitwardenen automatikoki betetzeko zerbitzuak Android Autofill Framework erabiltzen du zure gailuko beste aplikazio batzuetan saio-hasierako informazioa betetzen laguntzeko.</string>
+    <string name="autofill_service_description">Edge IT Vault automatikoki betetzeko zerbitzuak Android Autofill Framework erabiltzen du zure gailuko beste aplikazio batzuetan saio-hasierako informazioa betetzen laguntzeko.</string>
     <string name="bitwarden_autofill_go_to_settings">Ezin izan dugu automatikoki ireki Android-en auto-betetzerako ezarpenen menua. Auto-betetzerako ezarpenen menura eskuz nabiga dezakezu, Android-en Ezarpenak &gt; Sistema &gt; Hizkuntzak eta idazketa &gt; Hobespen aurreratuak &gt; Betetze automatikoaren zerbitzutik.</string>
     <string name="custom_field_name">Eremu pertsonalizatuaren izena</string>
     <string name="field_type_boolean">Boolearra</string>
@@ -634,7 +634,7 @@
     <string name="catch_all_email_description">Erabili zure domeinuak konfiguratutako \"catch-all\" sarrera-ontzia.</string>
     <string name="forwarded_email_description">Emaileko ezizen bat sortu kanpoko bidalketa zerbitzu batekin.</string>
     <string name="accessibility_service_disclosure">Zabaldu irisgarritasun zerbitzua</string>
-    <string name="accessibility_disclosure_text">Bitwardenek irisgarritasun zerbitzua erabiltzen du aplikazioetan eta webguneetan sarbide-eremuak bilatzeko; ondoren, eremu-ID egokiak ezartzen ditu, aplikaziorako edo gunerako eremu bat aurkitzen denean erabiltzaile-izena eta pasahitza sartzeko. Zerbitzuak ematen digun informazioa ez dugu gordeko, eta ez gara saiatuko pantailan kredentzialen testutik haratagoko elementurik zelatatzen.</string>
+    <string name="accessibility_disclosure_text">Edge IT Vault irisgarritasun zerbitzua erabiltzen du aplikazioetan eta webguneetan sarbide-eremuak bilatzeko; ondoren, eremu-ID egokiak ezartzen ditu, aplikaziorako edo gunerako eremu bat aurkitzen denean erabiltzaile-izena eta pasahitza sartzeko. Zerbitzuak ematen digun informazioa ez dugu gordeko, eta ez gara saiatuko pantailan kredentzialen testutik haratagoko elementurik zelatatzen.</string>
     <string name="accessibility_disclosure_start_up_text_1">Abisu hau beharrezkoa da Edge IT Vault-ek irisgarritasunean oinarritutako autobeteketa eskaini aurretik.</string>
     <string name="accessibility_disclosure_start_up_text_2">Edge IT Vault-ek autobeteketa-metodo aukerako bat eskaintzen du, Android-en Irisgarritasun Zerbitzua erabiltzen duena saio-eremuak detektatzeko. Gaituz gero, Edge IT Vault-ek eremu egokiak identifikatuko ditu eta zure kredentzialak beteko ditu bat datorrenean.</string>
     <string name="accessibility_disclosure_start_up_text_3">Ez dugu gordetzen pantailan dagoenari buruzko informaziorik Irisgarritasun Zerbitzua erabiltzen duzun bitartean, eta ez ditugu kontrolatzen kredentzialak sartzeaz gaindiko pantaila-elementurik.</string>

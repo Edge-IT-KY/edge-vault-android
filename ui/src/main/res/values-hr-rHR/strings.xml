@@ -374,7 +374,7 @@
     <string name="pin">PIN</string>
     <string name="unlock">Otključaj</string>
     <string name="thirty_minutes">30 minuta</string>
-    <string name="set_pin_description">Postavi svoj PIN kôd za otključavanje Bitwardena. Postavke PIN-a se resetiraju ako se potpuno odjaviš iz aplikacije.</string>
+    <string name="set_pin_description">Postavi svoj PIN kôd za otključavanje Edge IT Vault. Postavke PIN-a se resetiraju ako se potpuno odjaviš iz aplikacije.</string>
     <string name="logged_in_as_on">Prijavljen/a kao %1$s na %2$s.</string>
     <string name="vault_locked_master_password">Tvoj trezor je zaključan. Potvrdi glavnu lozinku za nastavak.</string>
     <string name="vault_locked_pin">Tvoj trezor je zaključan. Potvrdi PIN-om za nastavak.</string>
@@ -649,7 +649,7 @@
     <string name="login_attempt_from_x_do_you_want_to_switch_to_this_account">Zahtjev za prijavu od:
 %1$s
 Želiš li se prebaciti na ovaj račun?</string>
-    <string name="new_to_bitwarden">Novi u Bitwardenu?</string>
+    <string name="new_to_bitwarden">Novi u Edge IT Vault?</string>
     <string name="get_master_passwordword_hint">Slanje podsjetnika glavne lozinke</string>
     <string name="logging_in_as_x_on_y">Prijava kao %1$s na %2$s</string>
     <string name="not_you">Nisi ti?</string>
@@ -732,7 +732,7 @@
     <string name="continue_to_device_settings">Nastavi na postavke uređaja?</string>
     <string name="two_step_login_description_long">Učini svoj račun sigurnijim uključivanjem prijave dvofaktorskom autentifikacijom u Edge IT Vault web aplikaciji.</string>
     <string name="change_master_password_description_long">Svoju lozinku možeš promijeniti u Edge IT Vault web aplikaciji.</string>
-    <string name="learn_more_about_how_to_use_bitwarden_on_the_help_center">Za pomoć oko korištenja Bitwardena posjeti centar za pomoć.</string>
+    <string name="learn_more_about_how_to_use_bitwarden_on_the_help_center">Za pomoć oko korištenja Edge IT Vault posjeti centar za pomoć.</string>
     <string name="privacy_policy_description_long">Pogledaj našu politiku privatnosti na bitwarden.com.</string>
     <string name="explore_more_features_of_your_bitwarden_account_on_the_web_app">Pronađi viđe značajki svojeg Edge IT Vault računa u web aplikaciji.</string>
     <string name="learn_about_organizations_description_long">Edge IT Vault omogućuje dijeljenje trezora s drugima pomoću organizacijskog računa. Za više informacija posjeti bitwarden.com.</string>
@@ -772,7 +772,7 @@
     <string name="check_your_email">Provjeri svoju e-poštu</string>
     <string name="open_email_app">Otvori aplikaciju za e-poštu</string>
     <string name="email_verified">e-pošta potvrđena</string>
-    <string name="get_emails_from_bitwarden_for_announcements_advices_and_research_opportunities_unsubscribe_any_time">Primaj e-poštu od Bitwardena s najavamam savjetima i mogućnostima istraživanja. <annotation link="unsubscribe">Otkaži pretplatu</annotation> u bilo kojem trenutku.</string>
+    <string name="get_emails_from_bitwarden_for_announcements_advices_and_research_opportunities_unsubscribe_any_time">Primaj e-poštu od Edge IT Vault s najavamam savjetima i mogućnostima istraživanja. <annotation link="unsubscribe">Otkaži pretplatu</annotation> u bilo kojem trenutku.</string>
     <string name="security_prioritized">Sigurnost je imperativ</string>
     <string name="welcome_message_1">Spremi prijave, kartice i identitete u svoj sigurni trezor. Edge IT Vault koristi end-to-end enkripciju bez znanja kako bi zaštitio ono što ti je važno.</string>
     <string name="welcome_message_2">Uključi biometrijsko otključavanje i auto-ispunu za prijavu bez utipkavanja ijednog slova.</string>
@@ -828,10 +828,10 @@
     <string name="turn_on_autofill">Uključi auto-ispunu</string>
     <string name="autofill_setup">Postavke auto-ispune</string>
     <string name="turn_on_browser_autofill_integration">Uključi integraciju auto-ispune preglednika</string>
-    <string name="browser_requires_special_permissions_for_bitwarden_singular">Koristiš preglednik koji zahtijeva posebno dopuštenje za automatsku ispunu lozinki putem Bitwardena.</string>
-    <string name="browser_requires_special_permissions_for_bitwarden_plural">Koristiš preglednike koji zahtijevaju posebna dopuštenja za automatsku ispunu lozinki putem Bitwardena.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_singular">Koristiš preglednik koji zahtijeva posebna dopuštenja za automatsku ispunu lozinki putem Bitwardena. Omogući željenu integraciju automatske ispune u nastavku.</string>
-    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Koristiš preglednike koji zahtijevaju posebna dopuštenja za automatsku ispunu lozinki putem Bitwardena. Omogući željenu integraciju automatske ispune u nastavku.</string>
+    <string name="browser_requires_special_permissions_for_bitwarden_singular">Koristiš preglednik koji zahtijeva posebno dopuštenje za automatsku ispunu lozinki putem Edge IT Vault.</string>
+    <string name="browser_requires_special_permissions_for_bitwarden_plural">Koristiš preglednike koji zahtijevaju posebna dopuštenja za automatsku ispunu lozinki putem Edge IT Vault.</string>
+    <string name="youre_using_a_browser_that_requires_special_permissions_singular">Koristiš preglednik koji zahtijeva posebna dopuštenja za automatsku ispunu lozinki putem Edge IT Vault. Omogući željenu integraciju automatske ispune u nastavku.</string>
+    <string name="youre_using_a_browser_that_requires_special_permissions_plural">Koristiš preglednike koji zahtijevaju posebna dopuštenja za automatsku ispunu lozinki putem Edge IT Vault. Omogući željenu integraciju automatske ispune u nastavku.</string>
     <string name="use_autofill_to_log_into_your_accounts">Koristi auto-ispunu za prijavu u svoje račune jednim dodirom.</string>
     <string name="turn_on_later">Uključi kasnije</string>
     <string name="turn_on_autofill_later">Kasnije uključi auto-ispunu?</string>
@@ -881,7 +881,7 @@
     <string name="this_is_not_a_recognized_bitwarden_server_you_may_need_to_check_with_your_provider_or_update_your_server">Ovo nije prepoznati Edge IT Vault poslužitelj. Možda ćeš morati provjeriti kod svog davatelja usluga ili ažurirati svoj poslužitelj.</string>
     <string name="syncing_logins_loading_message">Sinkronizacija prijava…</string>
     <string name="download_the_browser_extension">Preuzmi proširenje za preglednik</string>
-    <string name="go_to_bitwarden_com_download_to_integrate_bitwarden_into_browser">Posjeti bitwarden.com/download za integraciju Bitwardena u svoj omiljeni preglednik za besprijekorno iskustvo.</string>
+    <string name="go_to_bitwarden_com_download_to_integrate_bitwarden_into_browser">Posjeti bitwarden.com/download za integraciju Edge IT Vault u svoj omiljeni preglednik za besprijekorno iskustvo.</string>
     <string name="use_the_web_app">Koristi web aplikaciju</string>
     <string name="log_in_at_bitwarden_com_to_easily_manage_your_account">Prijavi se na bitwarden.com za jednostavno upravljanje svojim računom i ažuriranjem postavki.</string>
     <string name="autofill_passwords">Auto-ispuna lozinki</string>
@@ -971,7 +971,7 @@
     <string name="unsupported_certificate_type">Nepodržana vrsta certifikata</string>
     <string name="certificate_password_incorrect">Neispravna lozinka certifikata</string>
     <string name="invalid_certificate_chain">Nevažeći lanac certifikata</string>
-    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">Korištenje certifikata sustava manje je sigurno od pohrane certifikata s Bitwardenom. U nastavku će se prikazati popis dostupnih certifikata sustava (ako su instalirani).</string>
+    <string name="system_certificates_are_not_as_secure_as_importing_certificates_to_bitwarden">Korištenje certifikata sustava manje je sigurno od pohrane certifikata s Edge IT Vault. U nastavku će se prikazati popis dostupnih certifikata sustava (ako su instalirani).</string>
     <string name="link">Veza</string>
     <string name="passkey_operation_failed_because_host_url_is_not_present_in_request">Operacija pristupnog ključa nije uspjela jer je URL domaćina nije prisutan u zahtjevu.</string>
     <string name="passkey_operation_failed_because_app_signature_is_invalid">Operacija pristupnog ključa nije uspjela jer je potpis aplikacije nevažeći.</string>
@@ -1042,7 +1042,7 @@ bilo kakav problem.</string>
     <string name="unable_to_read_certificate">Nije moguće učitati certifikat.</string>
     <string name="cannot_delete_your_account">Nije moguće obrisati svoj račun</string>
     <string name="cannot_delete_your_account_explanation">Ovu radnju nije moguće dovršiti jer je tvoj račun u vlasništvu organizacije. Za dodatne informacije obrati se administratoru organizacije.</string>
-    <string name="this_account_will_soon_be_deleted_log_in_at_x_to_continue_using_bitwarden">Ovaj će račun uskoro biti izbrisan. Za nastavak korištenja Bitwardena, prijavi se na %1$s.</string>
+    <string name="this_account_will_soon_be_deleted_log_in_at_x_to_continue_using_bitwarden">Ovaj će račun uskoro biti izbrisan. Za nastavak korištenja Edge IT Vault, prijavi se na %1$s.</string>
     <string name="view_file_send">Pogledaj datotečni Send</string>
     <string name="view_text_send">Pogledaj tekstualni Send</string>
     <string name="delete_send">Izbirši Send</string>
@@ -1064,7 +1064,7 @@ bilo kakav problem.</string>
     <string name="learn_more_about_privileged_apps">Više o povlaštenim aplikacijama</string>
     <string name="privileged_apps">Povlaštene aplikacije</string>
     <string name="unrecognized_browser">Neprepoznati preglednik</string>
-    <string name="learn_more_about_using_passkeys_with_bitwarden">Više o korištenju pristupnih ključeva s Bitwardenom.</string>
+    <string name="learn_more_about_using_passkeys_with_bitwarden">Više o korištenju pristupnih ključeva s Edge IT Vault.</string>
     <string name="all_trusted_apps">Sve pouzdane aplikacije</string>
     <string name="are_you_sure_you_want_to_stop_trusting_x">Sigurno želiš prestati vjerojavti %s?</string>
     <string name="installed_apps">Instalirane aplikacje</string>
@@ -1134,7 +1134,7 @@ bilo kakav problem.</string>
     <string name="sync_with_bitwarden_app">Sinkroniziraj s Edge IT Vault aplikacijom</string>
     <string name="learn_more_link"><annotation link="learnMore">Saznaj više</annotation></string>
     <string name="shared_codes_error">Nije moguće sinkronizirati kodove iz aplikacije Edge IT Vault. Provjeri jesu li obje aplikacije ažurirane. I dalje možeš pristupiti svojim postojećim kodovima u aplikaciji Edge IT Vault.</string>
-    <string name="sync_with_the_bitwarden_app">Sinkroniziraj s Bitwardenom</string>
+    <string name="sync_with_the_bitwarden_app">Sinkroniziraj s Edge IT Vault</string>
     <string name="sync_with_bitwarden_action_card_message">Za pregled svih svojih kodova za provjeru, treba odobriti sinkronizaciju na svim tvojim računima.</string>
     <string name="take_me_to_app_settings">U postavke aplikacije</string>
     <string name="something_went_wrong">Dogodila se greška</string>
@@ -1198,12 +1198,12 @@ bilo kakav problem.</string>
         <item quantity="other">U tvoj je trezor uvezeno %1$d stavki.</item>
     </plurals>
     <string name="enable_browser_autofill_to_keep_filling_passwords">Za nastavk korištenja auto-ispune lozinki, omogući ovu postavku u svom pregledniku</string>
-    <string name="your_browser_recently_updated_how_autofill_works_singular">Tvoj je preglednik nedavno ažurirao način rada automatskog ispunjavanja. Za nastavak korištenja auto-ispune s Bitwardenom, omogući automatsko ispunjavanje u postavkama tvog preglednika.</string>
+    <string name="your_browser_recently_updated_how_autofill_works_singular">Tvoj je preglednik nedavno ažurirao način rada automatskog ispunjavanja. Za nastavak korištenja auto-ispune s Edge IT Vault, omogući automatsko ispunjavanje u postavkama tvog preglednika.</string>
     <string name="not_now">Ne sada</string>
-    <string name="import_from_bitwarden">Uvezi iz Bitwardena</string>
+    <string name="import_from_bitwarden">Uvezi iz Edge IT Vault</string>
     <string name="select_account">Odaberi račun</string>
     <string name="no_accounts_available">Nema dostupnih računa</string>
-    <string name="you_dont_have_any_accounts_you_can_import_from">Nemaš niti jedan račun s kojeg možeš uvesti stavke. Sigurnosna politika tvoje organizacije može ograničiti uvoz stavki iz Bitwardena u drugu aplikaciju.</string>
+    <string name="you_dont_have_any_accounts_you_can_import_from">Nemaš niti jedan račun s kojeg možeš uvesti stavke. Sigurnosna politika tvoje organizacije može ograničiti uvoz stavki iz Edge IT Vault u drugu aplikaciju.</string>
     <string name="import_restricted_unable_to_import_credit_cards">Uvoz je ograničen, nije moguće uvesti platne kartice s ovog računa.</string>
     <string name="verify_your_master_password">Potvrdi glavnu lozinku</string>
     <string name="having_trouble_with_autofill">Imaš problema s auto-ispunom?</string>

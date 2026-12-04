@@ -227,7 +227,7 @@
     <string name="environment_saved">มีการบันทึก URL ของสภาพแวดล้อมแล้ว</string>
     <string name="identity_url">URL เซิร์ฟเวอร์ข้อมูลประจำตัว</string>
     <string name="self_hosted_environment">จัดสภาพแวดล้อมโฮสต์ด้วยตนเอง</string>
-    <string name="self_hosted_environment_footer">Specify the base URL of your on-premise hosted bitwarden installation.</string>
+    <string name="self_hosted_environment_footer">Specify the base URL of your on-premise hosted Edge IT Vault installation.</string>
     <string name="server_url">URL ของเซิร์ฟเวอร์</string>
     <string name="web_vault_url">URL เซิร์ฟเวอร์ของเว็บนิรภัย</string>
     <string name="custom_fields">เขตข้อมูลแบบระบุเอง</string>
@@ -297,7 +297,7 @@
     <string name="no_items_folder">ไม่มีรายการในโฟลเดอร์นี้</string>
     <string name="no_items_trash">ไม่มีรายการในถังขยะ</string>
     <string name="autofill_accessibility_summary">ช่วยกรอกชื่อผู้ใช้และรหัสผ่านในแอปอื่นและบนเว็บ</string>
-    <string name="autofill_service_description">The bitwarden auto-fill service uses the Android Autofill Framework to assist in filling logins, credit cards, and identity information into other apps on your device.</string>
+    <string name="autofill_service_description">The Edge IT Vault auto-fill service uses the Android Autofill Framework to assist in filling logins, credit cards, and identity information into other apps on your device.</string>
     <string name="bitwarden_autofill_go_to_settings">เราไม่สามารถเปิดเมนูการตั้งค่าการป้อนข้อมูลอัตโนมัติของ Android ให้คุณโดยอัตโนมัติ คุณสามารถไปที่เมนูการตั้งค่าได้ด้วยตัวเองจาก การตั้งค่า Android &gt; ระบบ &gt; ภาษาและการป้อนข้อมูล &gt; ขั้นสูง &gt; บริการป้อนข้อมูลอัตโนมัติ</string>
     <string name="custom_field_name">ชื่อเขตข้อมูล ที่กำหนดเอง</string>
     <string name="field_type_boolean">ค่าบูลีน</string>
