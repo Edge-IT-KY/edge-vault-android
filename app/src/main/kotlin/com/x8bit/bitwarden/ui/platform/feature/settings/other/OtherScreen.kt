@@ -42,6 +42,7 @@ import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
 import com.bitwarden.ui.platform.components.snackbar.BitwardenSnackbarHost
 import com.bitwarden.ui.platform.components.snackbar.model.rememberBitwardenSnackbarHostState
+import com.bitwarden.ui.platform.components.support.BitwardenSupportingText
 import com.bitwarden.ui.platform.components.toggle.BitwardenSwitch
 import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
@@ -173,24 +174,39 @@ private fun OtherContent(
 
             Spacer(modifier = Modifier.height(height = 16.dp))
 
-            ClearClipboardFrequencyRow(
-                currentSelection = state.clearClipboardFrequency,
-                onFrequencySelection = onClipboardFrequencyChange,
-                modifier = Modifier
-                    .testTag(tag = "ClearClipboardChooser")
-                    .fillMaxWidth()
-                    .standardHorizontalMargin(),
-            )
+            @Suppress("SimplifyBooleanWithConstants", "KotlinConstantConditions")
+            if (EDGE_SHOW_LOCKED_SETTINGS) {
+                ClearClipboardFrequencyRow(
+                    currentSelection = state.clearClipboardFrequency,
+                    onFrequencySelection = onClipboardFrequencyChange,
+                    modifier = Modifier
+                        .testTag(tag = "ClearClipboardChooser")
+                        .fillMaxWidth()
+                        .standardHorizontalMargin(),
+                )
+            }
 
             Spacer(modifier = Modifier.height(height = 8.dp))
         }
 
-        ScreenCaptureRow(
-            currentValue = state.allowScreenCapture,
-            onValueChange = onScreenCaptureChange,
+        @Suppress("SimplifyBooleanWithConstants", "KotlinConstantConditions")
+        if (EDGE_SHOW_LOCKED_SETTINGS) {
+            ScreenCaptureRow(
+                currentValue = state.allowScreenCapture,
+                onValueChange = onScreenCaptureChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(tag = "AllowScreenCaptureSwitch")
+                    .standardHorizontalMargin(),
+            )
+        }
+        // Edge IT Vault: clipboard clearing and screen capture are set by Edge IT.
+        BitwardenSupportingText(
+            text = stringResource(id = BitwardenString.edge_other_settings_locked),
+            cardStyle = CardStyle.Full,
             modifier = Modifier
+                .testTag(tag = "EdgeLockedOtherSettings")
                 .fillMaxWidth()
-                .testTag(tag = "AllowScreenCaptureSwitch")
                 .standardHorizontalMargin(),
         )
 
@@ -283,3 +299,6 @@ private fun OtherDialogs(
         null -> Unit
     }
 }
+
+/** Edge IT Vault: clipboard clearing and screen capture are set by Edge IT and hidden. */
+private const val EDGE_SHOW_LOCKED_SETTINGS = false

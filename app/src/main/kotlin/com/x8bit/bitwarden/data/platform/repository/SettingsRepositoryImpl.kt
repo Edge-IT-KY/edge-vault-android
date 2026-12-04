@@ -46,6 +46,14 @@ import javax.crypto.Cipher
 private val DEFAULT_IS_SCREEN_CAPTURE_ALLOWED = BuildConfig.DEBUG
 
 /**
+ * Edge IT Vault: settings that Edge IT sets for every user and that cannot be changed in the app.
+ * Auto-lock after 15 minutes, screen capture blocked, copied values cleared after 1 minute.
+ */
+internal val EDGE_LOCKED_VAULT_TIMEOUT: VaultTimeout = VaultTimeout.FifteenMinutes
+internal val EDGE_LOCKED_CLEAR_CLIPBOARD: ClearClipboardFrequency = ClearClipboardFrequency.ONE_MINUTE
+internal const val EDGE_LOCKED_SCREEN_CAPTURE_ALLOWED: Boolean = false
+
+/**
  * Primary implementation of [SettingsRepository].
  */
 @Suppress("LargeClass", "LongParameterList", "TooManyFunctions")
@@ -187,16 +195,14 @@ class SettingsRepositoryImpl(
                     ?: false,
             )
     override var clearClipboardFrequency: ClearClipboardFrequency
-        get() = activeUserId
-            ?.let { userId ->
-                settingsDiskSource
-                    .getClearClipboardFrequencySeconds(userId)
-                    .toClearClipboardFrequency()
-            }
-            ?: ClearClipboardFrequency.NEVER
-        set(value) {
+        // Edge IT Vault: always 1 minute, whatever was stored before.
+        get() = EDGE_LOCKED_CLEAR_CLIPBOARD
+        set(@Suppress("UNUSED_PARAMETER") value) {
             val userId = activeUserId ?: return
-            settingsDiskSource.storeClearClipboardFrequencySeconds(userId, value.frequencySeconds)
+            settingsDiskSource.storeClearClipboardFrequencySeconds(
+                userId,
+                EDGE_LOCKED_CLEAR_CLIPBOARD.frequencySeconds,
+            )
         }
 
     override var isCrashLoggingEnabled: Boolean
@@ -388,15 +394,16 @@ class SettingsRepositoryImpl(
         autofillEnabledManager.isAutofillEnabledStateFlow
 
     override var isScreenCaptureAllowed: Boolean
-        get() = settingsDiskSource.screenCaptureAllowed ?: DEFAULT_IS_SCREEN_CAPTURE_ALLOWED
-        set(value) {
-            settingsDiskSource.screenCaptureAllowed = value
+        // Edge IT Vault: screen capture is always blocked.
+        get() = EDGE_LOCKED_SCREEN_CAPTURE_ALLOWED
+        set(@Suppress("UNUSED_PARAMETER") value) {
+            settingsDiskSource.screenCaptureAllowed = EDGE_LOCKED_SCREEN_CAPTURE_ALLOWED
         }
 
     override val isScreenCaptureAllowedStateFlow: StateFlow<Boolean>
         get() = settingsDiskSource
             .screenCaptureAllowedFlow
-            .map { isAllowed -> isAllowed ?: DEFAULT_IS_SCREEN_CAPTURE_ALLOWED }
+            .map { EDGE_LOCKED_SCREEN_CAPTURE_ALLOWED }
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Lazily,
@@ -462,8 +469,14 @@ class SettingsRepositoryImpl(
             !hasPin &&
             !hasBiometrics &&
             !hasMasterPassword
+        // Edge IT Vault: the locked settings are written for every user, every time.
+        storeVaultTimeout(userId, EDGE_LOCKED_VAULT_TIMEOUT)
+        settingsDiskSource.storeClearClipboardFrequencySeconds(
+            userId,
+            EDGE_LOCKED_CLEAR_CLIPBOARD.frequencySeconds,
+        )
+        settingsDiskSource.screenCaptureAllowed = EDGE_LOCKED_SCREEN_CAPTURE_ALLOWED
         if (!isVaultTimeoutActionSet(userId = userId) || hasInvalidTimeoutAction) {
-            storeVaultTimeout(userId, VaultTimeout.FifteenMinutes)
             storeVaultTimeoutAction(
                 userId = userId,
                 vaultTimeoutAction = if (!hasMasterPassword) {
@@ -479,19 +492,18 @@ class SettingsRepositoryImpl(
     override fun getVaultTimeoutStateFlow(userId: String): StateFlow<VaultTimeout> =
         settingsDiskSource
             .getVaultTimeoutInMinutesFlow(userId = userId)
-            .map { it.toVaultTimeout() }
+            .map { EDGE_LOCKED_VAULT_TIMEOUT }
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
-                initialValue = settingsDiskSource
-                    .getVaultTimeoutInMinutes(userId = userId)
-                    .toVaultTimeout(),
+                initialValue = EDGE_LOCKED_VAULT_TIMEOUT,
             )
 
     override fun storeVaultTimeout(userId: String, vaultTimeout: VaultTimeout) {
+        // Edge IT Vault: auto-lock is always 15 minutes.
         settingsDiskSource.storeVaultTimeoutInMinutes(
             userId = userId,
-            vaultTimeoutInMinutes = vaultTimeout.vaultTimeoutInMinutes,
+            vaultTimeoutInMinutes = EDGE_LOCKED_VAULT_TIMEOUT.vaultTimeoutInMinutes,
         )
     }
 

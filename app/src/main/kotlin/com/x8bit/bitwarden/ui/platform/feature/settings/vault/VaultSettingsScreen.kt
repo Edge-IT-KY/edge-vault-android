@@ -136,16 +136,20 @@ fun VaultSettingsScreen(
                     .fillMaxWidth(),
             )
 
-            BitwardenTextRow(
-                text = stringResource(BitwardenString.export_vault),
-                onClick = { viewModel.trySendAction(VaultSettingsAction.ExportVaultClick) },
-                withDivider = false,
-                cardStyle = CardStyle.Middle(),
-                modifier = Modifier
-                    .testTag("ExportVaultLabel")
-                    .standardHorizontalMargin()
-                    .fillMaxWidth(),
-            )
+            // Edge IT Vault: business passwords can't be exported to a file.
+            @Suppress("SimplifyBooleanWithConstants", "KotlinConstantConditions")
+            if (EDGE_SHOW_EXPORT_VAULT) {
+                BitwardenTextRow(
+                    text = stringResource(BitwardenString.export_vault),
+                    onClick = { viewModel.trySendAction(VaultSettingsAction.ExportVaultClick) },
+                    withDivider = false,
+                    cardStyle = CardStyle.Middle(),
+                    modifier = Modifier
+                        .testTag("ExportVaultLabel")
+                        .standardHorizontalMargin()
+                        .fillMaxWidth(),
+                )
+            }
 
             BitwardenTextRow(
                 text = stringResource(BitwardenString.import_items),
@@ -173,3 +177,6 @@ fun VaultSettingsScreen(
         }
     }
 }
+
+/** Edge IT Vault: Export vault is removed. */
+private const val EDGE_SHOW_EXPORT_VAULT = false

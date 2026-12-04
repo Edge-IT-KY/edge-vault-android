@@ -157,13 +157,17 @@ private fun AboutScreenContent(
             isEnabled = state.isSubmitCrashLogsEnabled,
             onSubmitCrashLogsCheckedChange = onSubmitCrashLogsCheckedChange,
         )
-        FlightRecorderCard(
-            isFlightRecorderEnabled = state.isFlightRecorderEnabled,
-            logExpiration = state.flightRecorderSubtext,
-            onFlightRecorderCheckedChange = onFlightRecorderCheckedChange,
-            onFlightRecorderTooltipClick = onFlightRecorderTooltipClick,
-            onViewRecordedLogsClick = onViewRecordedLogsClick,
-        )
+        // Edge IT Vault: the flight recorder (debug logs) is removed.
+        @Suppress("SimplifyBooleanWithConstants", "KotlinConstantConditions")
+        if (EDGE_SHOW_FLIGHT_RECORDER) {
+            FlightRecorderCard(
+                isFlightRecorderEnabled = state.isFlightRecorderEnabled,
+                logExpiration = state.flightRecorderSubtext,
+                onFlightRecorderCheckedChange = onFlightRecorderCheckedChange,
+                onFlightRecorderTooltipClick = onFlightRecorderTooltipClick,
+                onViewRecordedLogsClick = onViewRecordedLogsClick,
+            )
+        }
         BitwardenExternalLinkRow(
             text = stringResource(id = BitwardenString.bitwarden_help_center),
             onConfirmClick = onHelpCenterClick,
@@ -355,3 +359,6 @@ private fun AboutScreenContent_preview() {
         )
     }
 }
+
+/** Edge IT Vault: the flight recorder is removed. */
+private const val EDGE_SHOW_FLIGHT_RECORDER = false

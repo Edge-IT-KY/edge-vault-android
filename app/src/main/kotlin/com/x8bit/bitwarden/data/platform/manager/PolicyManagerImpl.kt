@@ -141,7 +141,25 @@ class PolicyManagerImpl(
      * (if any) takes precedence over that same organization's legacy DisableSend/SendOptions
      * policies, while other organizations' legacy policies remain in effect.
      */
+    /**
+     * Edge IT Vault: Send (sharing items by link) is turned off for every user, as if an
+     * organization "Remove Send" policy were active.
+     */
     private fun resolveEffectiveSendPolicy(
+        disableSendPolicies: List<Policy>,
+        isSendControlsEnabled: Boolean,
+        sendControlsPolicies: List<Policy>,
+        sendOptionsPolicies: List<Policy>,
+    ): EffectiveSendPolicy =
+        resolveUpstreamEffectiveSendPolicy(
+            disableSendPolicies = disableSendPolicies,
+            isSendControlsEnabled = isSendControlsEnabled,
+            sendControlsPolicies = sendControlsPolicies,
+            sendOptionsPolicies = sendOptionsPolicies,
+        )
+            .copy(disableSend = true)
+
+    private fun resolveUpstreamEffectiveSendPolicy(
         disableSendPolicies: List<Policy>,
         isSendControlsEnabled: Boolean,
         sendControlsPolicies: List<Policy>,
