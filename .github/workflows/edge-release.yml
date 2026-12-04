@@ -10,13 +10,23 @@
 #
 # Needs these repository secrets (scripts/edge/New-UploadKey.ps1 creates the key and sets them):
 #   EDGE_UPLOAD_KEYSTORE_B64, EDGE_UPLOAD_KEYSTORE_PASSWORD, EDGE_UPLOAD_KEY_ALIAS, EDGE_UPLOAD_KEY_PASSWORD
-# This workflow never uploads anything to Google Play. That is a manual step for Jeff.
+# Google Play: after the build it uploads the AAB to the INTERNAL testing track and sets the store listing
+# (text, icon, feature graphic, phone screenshots) from fastlane/metadata/android/en-US/, through the shared
+# Edge IT service account play-publisher@direct-album-514414-j6.iam.gserviceaccount.com (testing tracks only,
+# never production). Its JSON key is read from R2 edge-app-keys/android/play-service-account.json with the
+# CLOUDFLARE_API_TOKEN secret; without that secret both Play steps say so and pass. Production stays a manual
+# step in Play Console.
 name: Release build
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      play:
+        description: "Upload to Google Play internal testing and update the store listing"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -140,3 +150,41 @@ jobs:
           name: edge-it-vault-${{ steps.version.outputs.edge }}-release
           path: dist/
           retention-days: 90
+
+      - name: Get the Play service-account key
+        id: playkey
+        if: github.event_name == 'push' || inputs.play
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::No CLOUDFLARE_API_TOKEN secret in this repo: skipping the Google Play upload."; exit 0
+          fi
+          KEY="$RUNNER_TEMP/play-sa.json"
+          if ! npx --yes wrangler@4 r2 object get edge-app-keys/android/play-service-account.json --remote --file "$KEY" > /dev/null 2>&1; then
+            echo "::warning::Could not read the Play service-account key from R2: skipping the Google Play upload."; exit 0
+          fi
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Google Play (internal testing)
+        if: steps.playkey.outputs.key != ''
+        env:
+          EDGE: ${{ steps.version.outputs.edge }}
+          KEY: ${{ steps.playkey.outputs.key }}
+          RELEASE_NAME: ${{ steps.version.outputs.edge }}
+        run: node scripts/edge/play/play-upload.mjs "$KEY" com.edgeitky.vault "dist/edge-it-vault-$EDGE.aab" internal completed
+
+      - name: Update the Google Play store listing
+        if: steps.playkey.outputs.key != ''
+        # Play refuses listing changes through the API on some apps that are still drafts; the release is not blocked by it.
+        continue-on-error: true
+        run: |
+          M=fastlane/metadata/android/en-US
+          node -e 'const fs=require("fs"),r=f=>fs.readFileSync(process.argv[1]+"/"+f,"utf8").trim();fs.writeFileSync(process.env.RUNNER_TEMP+"/listing.json",JSON.stringify({language:"en-US",title:r("title.txt"),shortDescription:r("short_description.txt"),fullDescription:r("full_description.txt")}))' "$M"
+          SHOTS=""
+          if [ "$(ls "$M/images/phoneScreenshots" 2>/dev/null | grep -ciE '\.(png|jpe?g)$')" -ge 2 ]; then SHOTS="$M/images/phoneScreenshots"; fi
+          node scripts/edge/play/play-listing.mjs "${{ steps.playkey.outputs.key }}" com.edgeitky.vault "$RUNNER_TEMP/listing.json" "$M/images/icon.png" "$M/images/featureGraphic.png" $SHOTS
+
+      - name: Remove the Play key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play-sa.json" "$RUNNER_TEMP/listing.json"
