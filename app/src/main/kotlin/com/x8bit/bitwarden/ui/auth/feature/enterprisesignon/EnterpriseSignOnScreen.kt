@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.ui.auth.feature.enterprisesignon
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,12 +27,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bitwarden.ui.platform.base.util.EventsEffect
 import com.bitwarden.ui.platform.base.util.standardHorizontalMargin
 import com.bitwarden.ui.platform.components.appbar.BitwardenTopAppBar
+import com.bitwarden.ui.platform.components.button.BitwardenFilledButton
 import com.bitwarden.ui.platform.components.button.BitwardenTextButton
 import com.bitwarden.ui.platform.components.dialog.BitwardenBasicDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenLoadingDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
-import com.bitwarden.ui.platform.components.field.BitwardenTextField
-import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
 import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.composition.LocalIntentManager
@@ -117,8 +117,8 @@ fun EnterpriseSignOnScreen(
     ) {
         EnterpriseSignOnScreenContent(
             state = state,
-            onOrgIdentifierInputChange = {
-                viewModel.trySendAction(EnterpriseSignOnAction.OrgIdentifierInputChange(it))
+            onContinueClick = {
+                viewModel.trySendAction(EnterpriseSignOnAction.LogInClick)
             },
             modifier = Modifier.fillMaxSize(),
         )
@@ -128,39 +128,46 @@ fun EnterpriseSignOnScreen(
 @Composable
 private fun EnterpriseSignOnScreenContent(
     state: EnterpriseSignOnState,
-    onOrgIdentifierInputChange: (String) -> Unit,
+    onContinueClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Edge IT Vault: the organization identifier comes from the vault server, so the field is
+    // hidden. The screen only shows while the Microsoft sign-in opens, with a way to retry.
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .fillMaxWidth(),
     ) {
-        Spacer(modifier = Modifier.height(height = 12.dp))
+        Spacer(modifier = Modifier.height(height = 24.dp))
+        Image(
+            painter = rememberVectorPainter(id = BitwardenDrawable.logo_bitwarden),
+            contentDescription = null,
+            modifier = Modifier
+                .standardHorizontalMargin()
+                .fillMaxWidth()
+                .height(120.dp),
+        )
+        Spacer(modifier = Modifier.height(height = 24.dp))
         Text(
-            text = stringResource(id = BitwardenString.log_in_sso_summary),
-            textAlign = TextAlign.Start,
+            text = stringResource(id = BitwardenString.edge_sso_continue_summary),
+            textAlign = TextAlign.Center,
             style = BitwardenTheme.typography.bodyMedium,
             color = BitwardenTheme.colorScheme.text.primary,
             modifier = Modifier
                 .standardHorizontalMargin()
                 .fillMaxWidth(),
         )
-
-        Spacer(modifier = Modifier.height(height = 8.dp))
-
-        BitwardenTextField(
+        Spacer(modifier = Modifier.height(height = 24.dp))
+        BitwardenFilledButton(
+            label = stringResource(id = BitwardenString.edge_sso_continue),
+            onClick = onContinueClick,
+            isEnabled = state.orgIdentifierInput.isNotBlank(),
             modifier = Modifier
+                .testTag("EdgeSsoContinueButton")
                 .standardHorizontalMargin()
                 .fillMaxWidth(),
-            value = state.orgIdentifierInput,
-            onValueChange = onOrgIdentifierInputChange,
-            label = stringResource(id = BitwardenString.org_identifier),
-            textFieldTestTag = "OrgSSOIdentifierEntry",
-            cardStyle = CardStyle.Full,
         )
-
         Spacer(modifier = Modifier.height(16.dp))
         Spacer(modifier = Modifier.navigationBarsPadding())
     }

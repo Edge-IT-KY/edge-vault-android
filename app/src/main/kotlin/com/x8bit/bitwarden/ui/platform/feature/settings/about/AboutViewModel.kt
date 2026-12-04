@@ -69,7 +69,8 @@ class AboutViewModel @Inject constructor(
             flightRecorderSubtext = settingsRepository
                 .flightRecorderData
                 .getStopsLoggingStringForActiveLog(clock = clock),
-            copyrightInfo = "© Bitwarden Inc. 2015-${Year.now(clock).value}".asText(),
+            // Edge IT Vault: GPL fork; keep the upstream copyright alongside ours.
+            copyrightInfo = "© Edge IT, LLC ${Year.now(clock).value}. Based on Bitwarden, © Bitwarden Inc. 2015-${Year.now(clock).value}".asText(),
         )
     },
 ) {
