@@ -5,6 +5,18 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.5 (2026-12-04), based on upstream v2026.11.1-bwpm
+
+- Changed: signing in with your work account no longer shows the "organization identifier" box. The app gets it from
+  the vault server (or uses a fixed one, which Vaultwarden accepts) and goes straight to the Microsoft sign-in. The
+  screen now shows the Edge IT Vault logo, a short note and a Continue button in case the sign-in window was closed.
+- Changed: the master password unlock screen (shown after work-account sign-in, and when the app is locked) now shows
+  the Edge IT Vault logo.
+- Changed: "Bitwarden" is replaced with "Edge IT Vault" in the passkey/password provider name in Android settings and in
+  the fingerprint prompt title. About shows Edge IT's copyright next to Bitwarden's (GPL).
+- New: the Store screenshots workflow also renders the sign-in and unlock screens for review.
+- Changed: versionCode 205.
+
 ## 0.2.4 (2026-12-04), based on upstream v2026.11.1-bwpm
 
 - Removed: the legacy accessibility autofill service, and its switch in Settings > Auto-fill. Android's own autofill

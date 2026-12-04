@@ -225,12 +225,7 @@ class EnterpriseSignOnViewModel @Inject constructor(
     ) {
         when (val orgDetails = action.verifiedOrgDomainSsoDetailsResult) {
             is VerifiedOrganizationDomainSsoDetailsResult.Failure -> {
-                mutableStateFlow.update {
-                    it.copy(
-                        dialogState = null,
-                        orgIdentifierInput = authRepository.rememberedOrgIdentifier.orEmpty(),
-                    )
-                }
+                edgeContinueWithFallbackIdentifier()
             }
 
             is VerifiedOrganizationDomainSsoDetailsResult.Success -> {
@@ -243,12 +238,7 @@ class EnterpriseSignOnViewModel @Inject constructor(
         orgDetails: VerifiedOrganizationDomainSsoDetailsResult.Success,
     ) {
         if (orgDetails.verifiedOrganizationDomainSsoDetails.isEmpty()) {
-            mutableStateFlow.update {
-                it.copy(
-                    dialogState = null,
-                    orgIdentifierInput = authRepository.rememberedOrgIdentifier.orEmpty(),
-                )
-            }
+            edgeContinueWithFallbackIdentifier()
             return
         }
 
@@ -354,6 +344,21 @@ class EnterpriseSignOnViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Edge IT Vault: the vault server accepts any organization identifier, so the user is never
+     * asked for one. Use the remembered one, or a fixed value, and go straight to sign-in.
+     */
+    private fun edgeContinueWithFallbackIdentifier() {
+        mutableStateFlow.update {
+            it.copy(
+                orgIdentifierInput = authRepository.rememberedOrgIdentifier
+                    ?.takeUnless { id -> id.isBlank() }
+                    ?: EDGE_FALLBACK_ORG_IDENTIFIER,
+            )
+        }
+        prevalidateSso()
     }
 
     private fun checkOrganizationDomainSsoDetails() {
@@ -632,3 +637,6 @@ data class SsoResponseData(
     val state: String,
     val codeVerifier: String,
 ) : Parcelable
+
+/** Edge IT Vault: used when the server does not return an organization identifier. */
+private const val EDGE_FALLBACK_ORG_IDENTIFIER: String = "edge-it-vault"

@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.ui.auth.feature.vaultunlock
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +50,8 @@ import com.bitwarden.ui.platform.components.field.BitwardenPasswordField
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
 import com.bitwarden.ui.platform.components.support.BitwardenSupportingContent
+import com.bitwarden.ui.platform.components.util.rememberVectorPainter
+import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.ui.auth.feature.vaultunlock.util.inputFieldVisibilityToggleTestTag
@@ -63,10 +66,10 @@ import com.x8bit.bitwarden.ui.credentials.manager.model.GetCredentialsResult
 import com.x8bit.bitwarden.ui.platform.composition.LocalBiometricsManager
 import com.x8bit.bitwarden.ui.platform.composition.LocalCredentialProviderCompletionManager
 import com.x8bit.bitwarden.ui.platform.manager.biometrics.BiometricsManager
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.delay
 import javax.crypto.Cipher
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.delay
 
 /**
  * Time slice to delay auto-focusing on the password/pin field. Because of the refresh that
@@ -245,6 +248,16 @@ fun VaultUnlockScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             Spacer(modifier = Modifier.height(12.dp))
+            // Edge IT Vault: show the brand logo above the unlock field.
+            Image(
+                painter = rememberVectorPainter(id = BitwardenDrawable.logo_bitwarden),
+                contentDescription = null,
+                modifier = Modifier
+                    .standardHorizontalMargin()
+                    .fillMaxWidth()
+                    .height(120.dp),
+            )
+            Spacer(modifier = Modifier.height(24.dp))
             if (!state.hideInput) {
                 // When switching from an unlocked account to a locked account, the
                 // current activity is recreated and therefore the composition takes place

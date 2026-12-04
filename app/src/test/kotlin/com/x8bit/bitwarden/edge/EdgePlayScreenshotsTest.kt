@@ -1,6 +1,8 @@
 package com.x8bit.bitwarden.edge
 
+import android.content.Intent
 import android.graphics.Bitmap
+import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
@@ -11,13 +13,24 @@ import com.bitwarden.ui.platform.components.account.model.AccountSummary
 import com.bitwarden.ui.platform.manager.IntentManager
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.util.asText
+import com.x8bit.bitwarden.data.auth.repository.model.VaultUnlockType
 import com.x8bit.bitwarden.data.platform.manager.util.AppResumeStateManager
+import com.x8bit.bitwarden.ui.auth.feature.enterprisesignon.EnterpriseSignOnEvent
+import com.x8bit.bitwarden.ui.auth.feature.enterprisesignon.EnterpriseSignOnScreen
+import com.x8bit.bitwarden.ui.auth.feature.enterprisesignon.EnterpriseSignOnState
+import com.x8bit.bitwarden.ui.auth.feature.enterprisesignon.EnterpriseSignOnViewModel
 import com.x8bit.bitwarden.ui.auth.feature.landing.LandingEvent
 import com.x8bit.bitwarden.ui.auth.feature.landing.LandingScreen
 import com.x8bit.bitwarden.ui.auth.feature.landing.LandingState
 import com.x8bit.bitwarden.ui.auth.feature.landing.LandingViewModel
+import com.x8bit.bitwarden.ui.auth.feature.vaultunlock.VaultUnlockEvent
+import com.x8bit.bitwarden.ui.auth.feature.vaultunlock.VaultUnlockScreen
+import com.x8bit.bitwarden.ui.auth.feature.vaultunlock.VaultUnlockState
+import com.x8bit.bitwarden.ui.auth.feature.vaultunlock.VaultUnlockViewModel
 import com.x8bit.bitwarden.ui.platform.base.BitwardenComposeTest
+import com.x8bit.bitwarden.ui.platform.manager.biometrics.BiometricsManager
 import com.x8bit.bitwarden.ui.platform.manager.review.AppReviewManager
+import com.x8bit.bitwarden.ui.platform.model.AuthTabLaunchers
 import com.x8bit.bitwarden.ui.platform.model.FeatureFlagsState
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorEvent
 import com.x8bit.bitwarden.ui.tools.feature.generator.GeneratorScreen
@@ -31,6 +44,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import java.io.File
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +53,6 @@ import org.junit.Before
 import org.junit.Test
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /**
  * Edge IT: renders real app screens with sample data and saves them as PNG files for the
@@ -163,6 +176,75 @@ class EdgePlayScreenshotsTest : BitwardenComposeTest() {
             )
         }
         save("3-sign-in")
+    }
+
+    @Test
+    fun `review sso continue`() {
+        val state = MutableStateFlow(
+            EnterpriseSignOnState(
+                dialogState = null,
+                orgIdentifierInput = "edge-it-vault",
+                emailAddress = "you@yourcompany.com",
+            ),
+        )
+        val viewModel = mockk<EnterpriseSignOnViewModel>(relaxed = true) {
+            every { eventFlow } returns bufferedMutableSharedFlow<EnterpriseSignOnEvent>()
+            every { stateFlow } returns state
+        }
+        setContent(
+            authTabLaunchers = AuthTabLaunchers(
+                duo = mockk(),
+                sso = mockk<ActivityResultLauncher<Intent>>(),
+                webAuthn = mockk(),
+                cookie = mockk(),
+                premiumCheckout = mockk(),
+                stripePortal = mockk(),
+            ),
+            intentManager = mockk<IntentManager>(relaxed = true),
+        ) {
+            EnterpriseSignOnScreen(
+                onNavigateBack = {},
+                onNavigateToSetPassword = {},
+                onNavigateToTwoFactorLogin = { _, _ -> },
+                viewModel = viewModel,
+            )
+        }
+        save("review-sso-continue")
+    }
+
+    @Test
+    fun `review unlock`() {
+        val state = MutableStateFlow(
+            VaultUnlockState(
+                accountSummaries = persistentListOf(),
+                avatarColorString = "#1565c0",
+                dialog = null,
+                email = "you@yourcompany.com",
+                environmentUrl = "vault.edgeitky.com",
+                hideInput = false,
+                initials = "EI",
+                input = "",
+                isBiometricsValid = false,
+                isBiometricEnabled = false,
+                showAccountMenu = false,
+                showBiometricInvalidatedMessage = false,
+                userId = "edge",
+                vaultUnlockType = VaultUnlockType.MASTER_PASSWORD,
+                hasMasterPassword = true,
+                isFromLockFlow = false,
+            ),
+        )
+        val viewModel = mockk<VaultUnlockViewModel>(relaxed = true) {
+            every { eventFlow } returns bufferedMutableSharedFlow<VaultUnlockEvent>()
+            every { stateFlow } returns state
+        }
+        val biometricsManager: BiometricsManager = mockk(relaxed = true) {
+            every { isBiometricsSupported } returns false
+        }
+        setContent(biometricsManager = biometricsManager) {
+            VaultUnlockScreen(viewModel = viewModel)
+        }
+        save("review-unlock")
     }
 }
 

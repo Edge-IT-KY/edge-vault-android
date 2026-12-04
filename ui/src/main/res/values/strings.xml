@@ -655,6 +655,8 @@ Do you want to switch to this account?</string>
     <string name="not_you">Not you?</string>
     <string name="log_in_with_master_password">Log in with master password</string>
     <string name="log_in_with_your_work_account">Log in with your work account</string>
+    <string name="edge_sso_continue_summary">We\'re opening your Microsoft work account sign-in. If the sign-in window closed before you finished, tap Continue.</string>
+    <string name="edge_sso_continue">Continue</string>
     <string name="log_in_initiated">Login initiated</string>
     <string name="request_sent_to_your_device">Request sent to your device</string>
     <string name="approve_this_request_in_your_bitwarden_account_on_another_unlocked_device_or_in_the_web_app">Approve this request in your Edge IT Vault account on another unlocked device or in the web app. Account access requests must be turned on in Settings.</string>
