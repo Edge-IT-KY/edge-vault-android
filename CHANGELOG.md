@@ -5,6 +5,14 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.7 (2026-12-04), based on upstream v2026.11.1-bwpm
+
+- Changed: settings Edge IT sets for every user, which can't be changed in the app: the vault auto-locks after
+  15 minutes, screen capture is blocked, and copied passwords are cleared from the clipboard after 1 minute. The
+  settings screens show a short note instead of the choices.
+- Removed: Delete account, Export vault, Send (sharing items by link) and the flight recorder (debug logs).
+- Changed: versionCode 207.
+
 ## 0.2.6 (2026-12-04), based on upstream v2026.11.1-bwpm
 
 - Changed: every remaining "Bitwarden" in the app's text now says "Edge IT Vault", in English and all 60+ other

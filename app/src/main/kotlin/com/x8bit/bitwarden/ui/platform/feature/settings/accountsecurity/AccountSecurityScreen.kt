@@ -285,56 +285,76 @@ fun AccountSecurityScreen(
                     .padding(horizontal = 16.dp),
             )
             Spacer(modifier = Modifier.height(height = 8.dp))
-            SessionTimeoutRow(
-                vaultTimeoutPolicy = state.vaultTimeoutPolicy,
-                selectedVaultTimeoutType = state.vaultTimeout.type,
-                onVaultTimeoutTypeSelect = {
-                    viewModel.trySendAction(AccountSecurityAction.VaultTimeoutTypeSelect(it))
-                },
+            // Edge IT Vault: auto-lock is fixed at 15 minutes, so the choosers are hidden.
+            BitwardenSupportingText(
+                text = stringResource(id = BitwardenString.edge_session_timeout_locked),
+                cardStyle = CardStyle.Full,
                 modifier = Modifier
-                    .testTag("VaultTimeoutChooser")
+                    .testTag("EdgeLockedVaultTimeout")
                     .fillMaxWidth()
                     .standardHorizontalMargin(),
             )
-            (state.vaultTimeout as? VaultTimeout.Custom)?.let { customTimeout ->
-                SessionCustomTimeoutRow(
-                    vaultTimeoutPolicy = state.vaultTimeoutPolicy,
-                    customVaultTimeout = customTimeout,
-                    onCustomVaultTimeoutSelect = {
-                        viewModel.trySendAction(AccountSecurityAction.CustomVaultTimeoutSelect(it))
-                    },
+            @Suppress("SimplifyBooleanWithConstants", "KotlinConstantConditions")
+            if (EDGE_SHOW_TIMEOUT_SETTINGS) {
+                BitwardenListHeaderText(
+                    label = stringResource(id = BitwardenString.session_timeout),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .standardHorizontalMargin(),
-                )
-            }
-            state.sessionTimeoutSupportText?.let { text ->
-                BitwardenSupportingText(
-                    text = text(),
-                    cardStyle = CardStyle.Bottom,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .standardHorizontalMargin(),
+                        .standardHorizontalMargin()
+                        .padding(horizontal = 16.dp),
                 )
                 Spacer(modifier = Modifier.height(height = 8.dp))
+                SessionTimeoutRow(
+                    vaultTimeoutPolicy = state.vaultTimeoutPolicy,
+                    selectedVaultTimeoutType = state.vaultTimeout.type,
+                    onVaultTimeoutTypeSelect = {
+                        viewModel.trySendAction(AccountSecurityAction.VaultTimeoutTypeSelect(it))
+                    },
+                    modifier = Modifier
+                        .testTag("VaultTimeoutChooser")
+                        .fillMaxWidth()
+                        .standardHorizontalMargin(),
+                )
+                (state.vaultTimeout as? VaultTimeout.Custom)?.let { customTimeout ->
+                    SessionCustomTimeoutRow(
+                        vaultTimeoutPolicy = state.vaultTimeoutPolicy,
+                        customVaultTimeout = customTimeout,
+                        onCustomVaultTimeoutSelect = {
+                            viewModel.trySendAction(AccountSecurityAction.CustomVaultTimeoutSelect(it))
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .standardHorizontalMargin(),
+                    )
+                }
+                state.sessionTimeoutSupportText?.let { text ->
+                    BitwardenSupportingText(
+                        text = text(),
+                        cardStyle = CardStyle.Bottom,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .standardHorizontalMargin(),
+                    )
+                    Spacer(modifier = Modifier.height(height = 8.dp))
+                }
+                SessionTimeoutActionRow(
+                    isEnabled = state.isSessionTimeoutActionEnabled,
+                    selectedVaultTimeoutAction = state.vaultTimeoutAction,
+                    onVaultTimeoutActionSelect = {
+                        viewModel.trySendAction(AccountSecurityAction.VaultTimeoutActionSelect(it))
+                    },
+                    supportingText = state.sessionTimeoutActionSupportingText?.invoke(),
+                    cardStyle = if (state.sessionTimeoutSupportText == null) {
+                        CardStyle.Bottom
+                    } else {
+                        CardStyle.Full
+                    },
+                    modifier = Modifier
+                        .testTag("VaultTimeoutActionChooser")
+                        .fillMaxWidth()
+                        .standardHorizontalMargin(),
+                )
             }
-            SessionTimeoutActionRow(
-                isEnabled = state.isSessionTimeoutActionEnabled,
-                selectedVaultTimeoutAction = state.vaultTimeoutAction,
-                onVaultTimeoutActionSelect = {
-                    viewModel.trySendAction(AccountSecurityAction.VaultTimeoutActionSelect(it))
-                },
-                supportingText = state.sessionTimeoutActionSupportingText?.invoke(),
-                cardStyle = if (state.sessionTimeoutSupportText == null) {
-                    CardStyle.Bottom
-                } else {
-                    CardStyle.Full
-                },
-                modifier = Modifier
-                    .testTag("VaultTimeoutActionChooser")
-                    .fillMaxWidth()
-                    .standardHorizontalMargin(),
-            )
 
             Spacer(Modifier.height(16.dp))
             BitwardenListHeaderText(
@@ -416,21 +436,25 @@ fun AccountSecurityScreen(
             BitwardenTextRow(
                 text = stringResource(id = BitwardenString.log_out),
                 onClick = { viewModel.trySendAction(AccountSecurityAction.LogoutClick) },
-                cardStyle = CardStyle.Middle(),
+                cardStyle = if (EDGE_SHOW_DELETE_ACCOUNT) CardStyle.Middle() else CardStyle.Bottom,
                 modifier = Modifier
                     .testTag("LogOutLabel")
                     .standardHorizontalMargin()
                     .fillMaxWidth(),
             )
-            BitwardenTextRow(
-                text = stringResource(id = BitwardenString.delete_account),
-                onClick = { viewModel.trySendAction(AccountSecurityAction.DeleteAccountClick) },
-                cardStyle = CardStyle.Bottom,
-                modifier = Modifier
-                    .testTag("DeleteAccountLabel")
-                    .standardHorizontalMargin()
-                    .fillMaxWidth(),
-            )
+            // Edge IT Vault: accounts are deleted by Edge IT, not from the app.
+            @Suppress("SimplifyBooleanWithConstants", "KotlinConstantConditions")
+            if (EDGE_SHOW_DELETE_ACCOUNT) {
+                BitwardenTextRow(
+                    text = stringResource(id = BitwardenString.delete_account),
+                    onClick = { viewModel.trySendAction(AccountSecurityAction.DeleteAccountClick) },
+                    cardStyle = CardStyle.Bottom,
+                    modifier = Modifier
+                        .testTag("DeleteAccountLabel")
+                        .standardHorizontalMargin()
+                        .fillMaxWidth(),
+                )
+            }
             Spacer(modifier = Modifier.height(height = 16.dp))
             Spacer(modifier = Modifier.navigationBarsPadding())
         }
@@ -702,3 +726,9 @@ private fun rememberSessionTimeoutOptions(
         }
         .toImmutableList()
 }
+
+/** Edge IT Vault: the session timeout settings are set by Edge IT and hidden. */
+private const val EDGE_SHOW_TIMEOUT_SETTINGS = false
+
+/** Edge IT Vault: users can't delete their account from the app. */
+private const val EDGE_SHOW_DELETE_ACCOUNT = false

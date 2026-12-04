@@ -1453,4 +1453,6 @@ Do you want to switch to this account?</string>
     <string name="turn_off">Turn off</string>
     <string name="turn_off_biometric_question">Turn off biometrics?</string>
     <string name="unlocking_will_require_your_master_password">Unlocking will require your master password. You can turn biometrics back on in Settings.</string>
+    <string name="edge_session_timeout_locked">Your vault locks after 15 minutes. Edge IT manages this setting.</string>
+    <string name="edge_other_settings_locked">Copied passwords are cleared after 1 minute and screenshots are blocked. Edge IT manages these settings.</string>
 </resources>
