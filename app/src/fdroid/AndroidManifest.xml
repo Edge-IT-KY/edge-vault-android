@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Edge IT Vault: removes the legacy accessibility autofill service from the Play/F-Droid build.
+Android's own autofill framework (supported by Chrome and most apps) does the job, and keeping the
+AccessibilityService would need a Google Play Accessibility API declaration and demo video.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <service
+            android:name="com.x8bit.bitwarden.Accessibility.AccessibilityService"
+            tools:node="remove" />
+    </application>
+</manifest>

@@ -123,16 +123,8 @@ Answer each section:
 - **News app:** No. **Health apps:** none. **Financial features:** none. **Government app:** No.
 - **Data safety:** see the next section.
 - **Advertising ID:** No (the app does not use it).
-- **Sensitive permissions and APIs > Accessibility API:** the app includes an optional accessibility service for
-  autofill in apps that don't support Android Autofill. Play requires a declaration:
-  - Purpose: "Autofill: fill usernames and passwords into login fields of other apps when the user asks."
-  - The app shows a prominent disclosure and asks for consent before the user turns it on (Settings > Autofill >
-    Use accessibility).
-  - Play asks for a short video (YouTube link, can be unlisted) showing the disclosure, the consent and the feature.
-    Record it on a test phone with the test account: Settings > Autofill > Use accessibility > disclosure > Accept >
-    Android accessibility settings > turn on Edge IT Vault > fill a login in another app.
-  - If you would rather skip this, we can remove the accessibility fallback in a later version; Android Autofill and
-    the inline keyboard suggestions still work without it.
+- **Sensitive permissions and APIs > Accessibility API:** not needed since 0.2.4. The accessibility autofill
+  service was removed from the build (app/src/fdroid/AndroidManifest.xml), so Play asks for no declaration.
 - **Account deletion:** Yes, users can delete their account. In-app: Settings > Account security > Delete account.
   Web link: https://github.com/Edge-IT-KY/edge-vault-extension/blob/main/PRIVACY-ANDROID.md#keeping-and-deleting-data
 

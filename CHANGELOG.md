@@ -5,6 +5,13 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.4 (2026-12-04), based on upstream v2026.11.1-bwpm
+
+- Removed: the legacy accessibility autofill service, and its switch in Settings > Auto-fill. Android's own autofill
+  framework (which Chrome and most apps support) keeps filling logins. Keeping the service would have needed a Google
+  Play Accessibility API declaration with a demo video (Jeff decided 2026-12-04).
+- Changed: versionCode 204.
+
 ## 0.2.3 (2026-12-04), based on upstream v2026.11.1-bwpm
 
 - New: the **Store screenshots** workflow now renders the phone screenshots for Google Play from the real app screens
