@@ -1,7 +1,6 @@
 package com.x8bit.bitwarden.ui.auth.feature.landing
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,6 +42,7 @@ import com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton
 import com.bitwarden.ui.platform.components.button.BitwardenTextButton
 import com.bitwarden.ui.platform.components.dialog.BitwardenBasicDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
+import com.bitwarden.ui.platform.components.edge.EdgeBrandHero
 import com.bitwarden.ui.platform.components.field.BitwardenTextField
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
@@ -200,9 +200,8 @@ private fun LandingScreenContent(
         Spacer(modifier = Modifier.height(height = 12.dp))
         Spacer(modifier = Modifier.weight(1f))
 
-        Image(
-            painter = rememberVectorPainter(id = BitwardenDrawable.logo_bitwarden),
-            contentDescription = null,
+        // Edge IT Vault: branded header card with the padlock logo.
+        EdgeBrandHero(
             modifier = Modifier
                 .standardHorizontalMargin()
                 .fillMaxWidth(),

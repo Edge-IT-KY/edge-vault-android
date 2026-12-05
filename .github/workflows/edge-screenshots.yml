@@ -9,6 +9,9 @@ on:
   pull_request:
     paths:
       - app/src/test/kotlin/com/x8bit/bitwarden/edge/**
+      - ui/src/main/kotlin/com/bitwarden/ui/platform/theme/**
+      - ui/src/main/kotlin/com/bitwarden/ui/platform/components/edge/**
+      - ui/src/main/kotlin/com/bitwarden/ui/platform/base/util/ModifierExtensions.kt
       - .github/workflows/edge-screenshots.yml
 
 permissions:

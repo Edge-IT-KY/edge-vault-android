@@ -5,6 +5,21 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.3.0 (2026-12-05), based on upstream v2026.11.1-bwpm
+
+- Changed: new Edge IT look across the whole app, matching the vault.edgeitky.com sign-in page and the browser
+  extension. Buttons, links, switches and highlights use Edge IT royal blue (#0707A8) and brand blue (#436BE2)
+  instead of Bitwarden blue; backgrounds have a light Edge IT blue tint; dark mode uses deep Edge IT navy.
+- Changed: softer, rounder cards, menus, info boxes and pop-up messages.
+- New: the sign-in, work-account sign-in and unlock screens open with a branded header card: a navy-to-blue
+  gradient with soft glows, the padlock logo in a frosted circle, and "Edge IT Vault".
+- Changed: the old "E with swoosh" header logo is gone; the padlock is now the only Edge IT logo in the app.
+- Unchanged: the locked settings from 0.2.7 (auto-lock 15 minutes, screen capture blocked, clipboard cleared after
+  1 minute) and the removed features.
+- The Store screenshots workflow now also runs when the theme changes, and draws the rounded card corners
+  (Robolectric normally squares them off for click tests).
+- Changed: versionCode 300.
+
 ## 0.2.10 (2026-12-05), based on upstream v2026.11.1-bwpm
 
 - Changed: the Google Play store icon and feature graphic (fastlane/metadata) now show the padlock logo. The release
