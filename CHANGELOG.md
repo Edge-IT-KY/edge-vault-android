@@ -5,6 +5,14 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.9 (2026-12-05), based on upstream v2026.11.1-bwpm
+
+- Changed: new Edge IT Vault logo, a padlock carrying the Edge IT "E" on navy (picked by Jeff). It replaces the
+  plain "E" tile on the home screen (launcher icon, including themed/monochrome icons), the splash screen, the
+  "Edge IT Vault" item in autofill suggestions, notifications and the Quick Settings tiles.
+- Changed: launcher and splash background is now Edge IT navy (#06004F).
+- Changed: versionCode 209.
+
 ## 0.2.8 (2026-12-04), based on upstream v2026.11.1-bwpm
 
 - Changed: the last Bitwarden shield icon is replaced with the Edge IT "E". It showed in notifications (such as
