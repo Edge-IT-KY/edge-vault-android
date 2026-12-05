@@ -16,7 +16,8 @@ client compatibility.
 - Changed: the old "E with swoosh" header logo is gone; the padlock is now the only Edge IT logo in the app.
 - Unchanged: the locked settings from 0.2.7 (auto-lock 15 minutes, screen capture blocked, clipboard cleared after
   1 minute) and the removed features.
-- The Store screenshots workflow now also runs when the theme changes.
+- The Store screenshots workflow now also runs when the theme changes, and draws the rounded card corners
+  (Robolectric normally squares them off for click tests).
 - Changed: versionCode 300.
 
 ## 0.2.10 (2026-12-05), based on upstream v2026.11.1-bwpm

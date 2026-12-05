@@ -550,7 +550,9 @@ fun Modifier.cardBackground(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ): Modifier {
     cardStyle ?: return this
-    val shape = if ("robolectric" == Build.FINGERPRINT) {
+    // Edge IT Vault: the Store screenshots run (EDGE_SCREENSHOTS=1) draws the real rounded corners.
+    val isScreenshotRun = System.getenv("EDGE_SCREENSHOTS") == "1"
+    val shape = if ("robolectric" == Build.FINGERPRINT && !isScreenshotRun) {
         // TODO: This is here to ensure our click events work in robolectric tests because of the
         //  uneven rounded corners that need to be clipped. This should be removed when the bug is
         //  resolved: https://issuetracker.google.com/issues/366255137
