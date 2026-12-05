@@ -5,6 +5,12 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.2.10 (2026-12-05), based on upstream v2026.11.1-bwpm
+
+- Changed: the Google Play store icon and feature graphic (fastlane/metadata) now show the padlock logo. The release
+  build pushes them to the Play listing, so the store matches the app. No app code changes.
+- Changed: versionCode 210.
+
 ## 0.2.9 (2026-12-05), based on upstream v2026.11.1-bwpm
 
 - Changed: new Edge IT Vault logo, a padlock carrying the Edge IT "E" on navy (picked by Jeff). It replaces the
