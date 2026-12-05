@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden.ui.auth.feature.vaultunlock
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -46,12 +45,11 @@ import com.bitwarden.ui.platform.components.button.BitwardenFilledButton
 import com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton
 import com.bitwarden.ui.platform.components.dialog.BitwardenBasicDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenLoadingDialog
+import com.bitwarden.ui.platform.components.edge.EdgeBrandHero
 import com.bitwarden.ui.platform.components.field.BitwardenPasswordField
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
 import com.bitwarden.ui.platform.components.support.BitwardenSupportingContent
-import com.bitwarden.ui.platform.components.util.rememberVectorPainter
-import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.ui.auth.feature.vaultunlock.util.inputFieldVisibilityToggleTestTag
@@ -248,14 +246,12 @@ fun VaultUnlockScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             Spacer(modifier = Modifier.height(12.dp))
-            // Edge IT Vault: show the brand logo above the unlock field.
-            Image(
-                painter = rememberVectorPainter(id = BitwardenDrawable.logo_bitwarden),
-                contentDescription = null,
+            // Edge IT Vault: branded header card with the padlock logo above the unlock field.
+            EdgeBrandHero(
+                showTagline = false,
                 modifier = Modifier
                     .standardHorizontalMargin()
-                    .fillMaxWidth()
-                    .height(120.dp),
+                    .fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(24.dp))
             if (!state.hideInput) {

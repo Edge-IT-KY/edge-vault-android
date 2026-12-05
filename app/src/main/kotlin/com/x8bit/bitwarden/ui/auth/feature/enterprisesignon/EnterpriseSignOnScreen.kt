@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden.ui.auth.feature.enterprisesignon
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +31,7 @@ import com.bitwarden.ui.platform.components.button.BitwardenTextButton
 import com.bitwarden.ui.platform.components.dialog.BitwardenBasicDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenLoadingDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
+import com.bitwarden.ui.platform.components.edge.EdgeBrandHero
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
 import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.composition.LocalIntentManager
@@ -140,13 +140,12 @@ private fun EnterpriseSignOnScreenContent(
             .fillMaxWidth(),
     ) {
         Spacer(modifier = Modifier.height(height = 24.dp))
-        Image(
-            painter = rememberVectorPainter(id = BitwardenDrawable.logo_bitwarden),
-            contentDescription = null,
+        // Edge IT Vault: branded header card with the padlock logo.
+        EdgeBrandHero(
+            showTagline = false,
             modifier = Modifier
                 .standardHorizontalMargin()
-                .fillMaxWidth()
-                .height(120.dp),
+                .fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(height = 24.dp))
         Text(

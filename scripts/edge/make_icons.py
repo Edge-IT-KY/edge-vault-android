@@ -6,7 +6,8 @@
 Writes Android vector drawables over the upstream file names, so no code changes are needed.
 Art is the Edge IT Vault padlock (same design as the browser extension, picked by Jeff 2026-12-05):
 a light-blue shackle over a blue #436BE2 padlock body carrying the white Edge IT "E", on navy #06004F.
-The full emblem (E plus swoosh) is still used for the wide header logo.
+The padlock is used everywhere the app shows the Edge IT logo (the old E-plus-swoosh header
+logo was replaced in 0.3.0).
 """
 from pathlib import Path
 
@@ -206,7 +207,8 @@ for flavour in ("main", "release", "beta"):
 write("ui/src/main/res/drawable/logo_shield_icon.xml", padlock_vector(108, 52))
 # Square app icon used inside the app and on the autofill suggestion ("Edge IT Vault" item).
 write("ui/src/main/res/drawable/logo_bitwarden_icon.xml", padlock_vector(1024, 760, tile=NAVY, tile_radius=187))
-# Login and onboarding header logo.
-write("ui/src/main/res/drawable/logo_bitwarden.xml", emblem_vector(64, BLUE))
+# Login and onboarding header logo: the padlock on its own (no tile). The sign-in, work-account
+# and unlock screens show it inside the navy EdgeBrandHero card.
+write("ui/src/main/res/drawable/logo_bitwarden.xml", padlock_vector(96, 92))
 # Small white icon for notifications and the Quick Settings tiles (Autofill, My vault).
 write("ui/src/main/res/drawable/ic_notification.xml", padlock_vector(24, 21, colors=False))

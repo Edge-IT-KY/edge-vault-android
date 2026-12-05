@@ -7,25 +7,27 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The default [BitwardenShapes] for the app.
+ *
+ * Edge IT Vault: softer, rounder corners on cards, callouts, menus and snackbars.
  */
 val bitwardenShapes: BitwardenShapes = BitwardenShapes(
-    actionCard = RoundedCornerShape(size = 12.dp),
+    actionCard = RoundedCornerShape(size = 20.dp),
     badge = RoundedCornerShape(size = 12.dp),
     bottomSheet = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     button = CircleShape,
-    coachmark = RoundedCornerShape(size = 8.dp),
-    content = RoundedCornerShape(size = 8.dp),
-    contentBottom = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp),
+    coachmark = RoundedCornerShape(size = 16.dp),
+    content = RoundedCornerShape(size = 18.dp),
+    contentBottom = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp),
     contentMiddle = RectangleShape,
-    contentTop = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
+    contentTop = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
     dialog = RoundedCornerShape(size = 28.dp),
     fab = CircleShape,
-    fabItem = RoundedCornerShape(size = 12.dp),
-    infoCallout = RoundedCornerShape(size = 8.dp),
-    menu = RoundedCornerShape(size = 4.dp),
+    fabItem = RoundedCornerShape(size = 16.dp),
+    infoCallout = RoundedCornerShape(size = 16.dp),
+    menu = RoundedCornerShape(size = 14.dp),
     progressIndicator = CircleShape,
     row = RectangleShape,
     segmentedControl = CircleShape,
-    snackbar = RoundedCornerShape(size = 8.dp),
+    snackbar = RoundedCornerShape(size = 16.dp),
     favicon = CircleShape,
 )
