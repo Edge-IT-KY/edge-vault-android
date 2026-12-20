@@ -12,6 +12,7 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.sdk.AuthSdkSource
 import com.x8bit.bitwarden.data.auth.manager.AuthRequestManager
 import com.x8bit.bitwarden.data.auth.manager.AuthStateManager
+import com.x8bit.bitwarden.data.auth.manager.EdgeRecoveryAutoEnrollManager
 import com.x8bit.bitwarden.data.auth.manager.KdfManager
 import com.x8bit.bitwarden.data.auth.manager.KeyConnectorManager
 import com.x8bit.bitwarden.data.auth.manager.OrganizationManager
@@ -76,6 +77,7 @@ object AuthRepositoryModule {
         featureFlagManager: FeatureFlagManager,
         organizationManager: OrganizationManager,
         authStateManager: AuthStateManager,
+        edgeRecoveryAutoEnrollManager: EdgeRecoveryAutoEnrollManager,
     ): AuthRepository = AuthRepositoryImpl(
         clock = clock,
         accountsService = accountsService,
@@ -106,5 +108,6 @@ object AuthRepositoryModule {
         featureFlagManager = featureFlagManager,
         organizationManager = organizationManager,
         authStateManager = authStateManager,
+        edgeRecoveryAutoEnrollManager = edgeRecoveryAutoEnrollManager,
     )
 }

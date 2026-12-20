@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.data.vault.repository.di
 
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
+import com.x8bit.bitwarden.data.auth.manager.EdgeRecoveryAutoEnrollManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.keyrotation.KeyRotationManager
 import com.x8bit.bitwarden.data.vault.datasource.disk.VaultDiskSource
@@ -46,6 +47,7 @@ object VaultRepositoryModule {
         pinProtectedUserKeyManager: PinProtectedUserKeyManager,
         keyRotationManager: KeyRotationManager,
         featureFlagManager: FeatureFlagManager,
+        edgeRecoveryAutoEnrollManager: EdgeRecoveryAutoEnrollManager,
     ): VaultRepository = VaultRepositoryImpl(
         vaultDiskSource = vaultDiskSource,
         vaultSdkSource = vaultSdkSource,
@@ -61,5 +63,6 @@ object VaultRepositoryModule {
         pinProtectedUserKeyManager = pinProtectedUserKeyManager,
         keyRotationManager = keyRotationManager,
         featureFlagManager = featureFlagManager,
+        edgeRecoveryAutoEnrollManager = edgeRecoveryAutoEnrollManager,
     )
 }
