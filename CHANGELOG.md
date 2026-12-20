@@ -5,6 +5,20 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.4.0 (2026-12-20), based on upstream v2026.11.1-bwpm
+
+- New: automatic account recovery enrollment, the same as the browser extension (0.11.0). Right after someone signs
+  in with their master password or unlocks with it, the app enrolls them in account recovery in every organization
+  whose "Account recovery administration" policy has automatic enrollment on, where they are a confirmed member and
+  not enrolled yet. Before this, people who only used the phone app were never enrolled, so Edge IT could not reset
+  their master password from the Commander. Nothing is shown; it runs in the background and never blocks sign-in or
+  unlock. Code: `EdgeRecoveryAutoEnrollManager` (`data/auth/manager`), called from the login and master password
+  unlock paths; tests in `EdgeRecoveryAutoEnrollManagerTest`.
+- New: Edge IT `CLAUDE.md` with the working rules for this repo (the upstream `.claude/CLAUDE.md` stays for code
+  conventions), **Back up to R2** workflow (source copy in `edge-code-backups`, `tools/backup-r2.mjs`) and
+  **Secret scan** workflow (gitleaks on new commits), like the other Edge IT repos.
+- Changed: versionCode 400.
+
 ## 0.3.1 (2026-12-20), based on upstream v2026.11.1-bwpm
 
 - CI: the Build workflow now runs every unit test of the app and the shared UI module (new "Unit tests" job), not

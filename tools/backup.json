@@ -1,0 +1,12 @@
+{
+  "account_id": "46437450e493a939a5a899d2e086cba4",
+  "repo": "Edge-IT-KY/edge-vault-android",
+  "version_file": "gradle/libs.versions.toml",
+  "version_regex": "edgeVersion = \"([0-9.]+)\"",
+  "app": {
+    "name": "edge-vault-android",
+    "type": "Android app",
+    "description": "Edge IT Vault for Android (GPL-3.0 fork of the upstream open-source Android app, for Vaultwarden)",
+    "url": "https://vault.edgeitky.com"
+  }
+}

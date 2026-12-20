@@ -23,6 +23,7 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.repository.util.toSdkParams
 import com.x8bit.bitwarden.data.autofill.util.login
 import com.x8bit.bitwarden.data.platform.error.NoActiveUserException
+import com.x8bit.bitwarden.data.auth.manager.EdgeRecoveryAutoEnrollManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.platform.manager.keyrotation.KeyRotationManager
 import com.x8bit.bitwarden.data.platform.util.isActive
@@ -89,6 +90,7 @@ internal class VaultRepositoryImpl(
     private val keyRotationManager: KeyRotationManager,
     private val featureFlagManager: FeatureFlagManager,
     dispatcherManager: DispatcherManager,
+    private val edgeRecoveryAutoEnrollManager: EdgeRecoveryAutoEnrollManager? = null,
 ) : VaultRepository,
     CipherManager by cipherManager,
     FolderManager by folderManager,
@@ -375,6 +377,11 @@ internal class VaultRepositoryImpl(
             .onVaultUnlockSuccess {
                 pinProtectedUserKeyManager.deriveTemporaryPinProtectedUserKeyIfNecessary(
                     userId = userId,
+                )
+                // Edge IT Vault: enroll in account recovery where the organization asks for it.
+                edgeRecoveryAutoEnrollManager?.enrollAfterPasswordEntry(
+                    userId = userId,
+                    masterPassword = masterPassword,
                 )
             }
     }

@@ -8,6 +8,7 @@ import com.bitwarden.network.service.AuthRequestsService
 import com.bitwarden.network.service.DevicesService
 import com.bitwarden.network.service.NewAuthRequestService
 import com.bitwarden.network.service.OrganizationService
+import com.bitwarden.network.service.SyncService
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.sdk.AuthSdkSource
 import com.x8bit.bitwarden.data.auth.manager.AddTotpItemFromAuthenticatorManager
@@ -20,6 +21,8 @@ import com.x8bit.bitwarden.data.auth.manager.AuthStateManager
 import com.x8bit.bitwarden.data.auth.manager.AuthStateManagerImpl
 import com.x8bit.bitwarden.data.auth.manager.AuthTokenManager
 import com.x8bit.bitwarden.data.auth.manager.AuthTokenManagerImpl
+import com.x8bit.bitwarden.data.auth.manager.EdgeRecoveryAutoEnrollManager
+import com.x8bit.bitwarden.data.auth.manager.EdgeRecoveryAutoEnrollManagerImpl
 import com.x8bit.bitwarden.data.auth.manager.KdfManager
 import com.x8bit.bitwarden.data.auth.manager.KdfManagerImpl
 import com.x8bit.bitwarden.data.auth.manager.KeyConnectorManager
@@ -211,6 +214,24 @@ object AuthManagerModule {
         firstTimeActionManager = firstTimeActionManager,
         vaultLockManager = vaultLockManager,
         policyManager = policyManager,
+        dispatcherManager = dispatcherManager,
+    )
+
+    @Provides
+    @Singleton
+    fun provideEdgeRecoveryAutoEnrollManager(
+        authDiskSource: AuthDiskSource,
+        authSdkSource: AuthSdkSource,
+        vaultSdkSource: VaultSdkSource,
+        organizationService: OrganizationService,
+        syncService: SyncService,
+        dispatcherManager: DispatcherManager,
+    ): EdgeRecoveryAutoEnrollManager = EdgeRecoveryAutoEnrollManagerImpl(
+        authDiskSource = authDiskSource,
+        authSdkSource = authSdkSource,
+        vaultSdkSource = vaultSdkSource,
+        organizationService = organizationService,
+        syncService = syncService,
         dispatcherManager = dispatcherManager,
     )
 }

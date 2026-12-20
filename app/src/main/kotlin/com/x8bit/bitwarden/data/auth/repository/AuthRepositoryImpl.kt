@@ -64,6 +64,7 @@ import com.x8bit.bitwarden.data.auth.datasource.sdk.util.toKdf
 import com.x8bit.bitwarden.data.auth.datasource.sdk.util.toKdfRequestModel
 import com.x8bit.bitwarden.data.auth.manager.AuthRequestManager
 import com.x8bit.bitwarden.data.auth.manager.AuthStateManager
+import com.x8bit.bitwarden.data.auth.manager.EdgeRecoveryAutoEnrollManager
 import com.x8bit.bitwarden.data.auth.manager.KdfManager
 import com.x8bit.bitwarden.data.auth.manager.KeyConnectorManager
 import com.x8bit.bitwarden.data.auth.manager.OrganizationManager
@@ -175,6 +176,7 @@ internal class AuthRepositoryImpl(
     logsManager: LogsManager,
     pushManager: PushManager,
     dispatcherManager: DispatcherManager,
+    private val edgeRecoveryAutoEnrollManager: EdgeRecoveryAutoEnrollManager? = null,
 ) : AuthRepository,
     AuthRequestManager by authRequestManager,
     AuthStateManager by authStateManager,
@@ -1728,6 +1730,13 @@ internal class AuthRepositoryImpl(
                         Timber.e(result.error, message = "Failed to silent update KDF settings.")
                     }
                 }
+        }
+        password?.let {
+            // Edge IT Vault: enroll in account recovery where the organization asks for it.
+            edgeRecoveryAutoEnrollManager?.enrollAfterPasswordEntry(
+                userId = userId,
+                masterPassword = it,
+            )
         }
 
         loginResponse.privateKeyOrNull()?.let { privateKey ->
