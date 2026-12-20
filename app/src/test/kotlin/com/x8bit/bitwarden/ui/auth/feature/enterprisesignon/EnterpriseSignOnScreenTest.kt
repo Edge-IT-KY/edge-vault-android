@@ -5,15 +5,16 @@ import android.net.Uri
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.ui.platform.manager.IntentManager
 import com.bitwarden.ui.platform.manager.intent.model.AuthTabData
@@ -88,25 +89,23 @@ class EnterpriseSignOnScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `organization identifier input change should send OrgIdentifierInputChange action`() {
-        val input = "input"
-        composeTestRule.onNodeWithText("Organization identifier").performTextInput(input)
+    fun `continue button click should send LogInClick action`() {
+        // Edge IT Vault: the organization identifier field is gone; a Continue button retries.
+        mutableStateFlow.update { it.copy(orgIdentifierInput = "test") }
+        composeTestRule.onNodeWithTag("EdgeSsoContinueButton").performClick()
         verify {
-            viewModel.trySendAction(EnterpriseSignOnAction.OrgIdentifierInputChange(input))
+            viewModel.trySendAction(EnterpriseSignOnAction.LogInClick)
         }
     }
 
     @Test
-    fun `organization identifier should change according to state`() {
-        composeTestRule
-            .onNodeWithText("Organization identifier")
-            .assertTextEquals("Organization identifier", "")
+    fun `continue button should be enabled only when there is an organization identifier`() {
+        composeTestRule.onNodeWithText("Organization identifier").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("EdgeSsoContinueButton").assertIsNotEnabled()
 
         mutableStateFlow.update { it.copy(orgIdentifierInput = "test") }
 
-        composeTestRule
-            .onNodeWithText("Organization identifier")
-            .assertTextEquals("Organization identifier", "test")
+        composeTestRule.onNodeWithTag("EdgeSsoContinueButton").assertIsEnabled()
     }
 
     @Test

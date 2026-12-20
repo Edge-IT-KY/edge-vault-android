@@ -44,12 +44,6 @@ jobs:
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
-      - name: Unit tests for the Edge IT changes
-        run: >
-          ./gradlew app:testFdroidDebugUnitTest
-          --tests "com.x8bit.bitwarden.ui.auth.feature.landing.*"
-          --tests "com.x8bit.bitwarden.data.platform.manager.restriction.*"
-
       - name: Decode upload key (if configured)
         id: key
         env:
@@ -91,3 +85,53 @@ jobs:
           name: edge-it-vault-apk
           path: dist/
           retention-days: 30
+
+  unit-tests:
+    # All unit tests of the app and the shared UI module, so a change that breaks upstream behaviour
+    # we rely on (or a test we forgot to update) fails the pull request.
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Android build
+        uses: ./.github/actions/setup-android-build
+
+      - name: Fit Gradle into the runner's memory
+        run: |
+          mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}"
+          cat >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" <<'PROPS'
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+          org.gradle.parallel=false
+          org.gradle.workers.max=2
+          kotlin.compiler.execution.strategy=in-process
+          PROPS
+
+      - name: Run unit tests
+        run: ./gradlew app:testFdroidDebugUnitTest ui:testDebugUnitTest --continue
+
+      - name: List failed tests
+        if: failure()
+        shell: python3 {0}
+        run: |
+          import glob, xml.etree.ElementTree as ET
+          for f in glob.glob("*/build/test-results/**/*.xml", recursive=True):
+              for case in ET.parse(f).getroot().iter("testcase"):
+                  if case.find("failure") is not None or case.find("error") is not None:
+                      print(f"FAILED {case.get('classname')} > {case.get('name')}")
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: |
+            */build/test-results/
+            */build/reports/tests/
+          retention-days: 14

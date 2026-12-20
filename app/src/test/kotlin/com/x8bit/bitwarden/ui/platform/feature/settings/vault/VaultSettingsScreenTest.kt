@@ -58,11 +58,9 @@ class VaultSettingsScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `export vault click should send ExportVaultClick`() {
-        composeTestRule.onNodeWithText("Export vault").performClick()
-        verify {
-            viewModel.trySendAction(VaultSettingsAction.ExportVaultClick)
-        }
+    fun `export vault row should not be shown`() {
+        // Edge IT Vault: vault export is turned off in this build.
+        composeTestRule.onNodeWithText("Export vault").assertDoesNotExist()
     }
 
     @Test

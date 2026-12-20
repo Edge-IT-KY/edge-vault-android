@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -70,44 +71,11 @@ class AboutScreenTest : BitwardenComposeTest() {
         verify { viewModel.trySendAction(AboutAction.BackClick) }
     }
 
-    @Test
-    fun `on flight recorder tooltip click should emit FlightRecorderTooltipClick`() {
-        composeTestRule
-            .onNodeWithContentDescription("Flight recorder help, External link")
-            .performScrollTo()
-            .performClick()
-        verify {
-            viewModel.trySendAction(AboutAction.FlightRecorderTooltipClick)
-        }
-    }
-
-    @Test
-    fun `on view recorded logs click should emit ViewRecordedLogsClick`() {
-        composeTestRule
-            .onNodeWithText("View recorded logs")
-            .performScrollTo()
-            .performClick()
-        verify {
-            viewModel.trySendAction(AboutAction.ViewRecordedLogsClick)
-        }
-    }
-
-    @Test
-    fun `on view recorded logs click should emit FlightRecorderCheckedChange`() {
-        composeTestRule
-            .onNodeWithText("Flight recorder")
-            .performScrollTo()
-            .performClick()
-        verify {
-            viewModel.trySendAction(AboutAction.FlightRecorderCheckedChange(isEnabled = true))
-        }
-    }
-
     @Suppress("MaxLineLength")
     @Test
     fun `on bitwarden help center click should display confirmation dialog and confirm click should emit HelpCenterClick`() {
         composeTestRule.onNode(isDialog()).assertDoesNotExist()
-        composeTestRule.onNodeWithText("Bitwarden help center").performClick()
+        composeTestRule.onNodeWithText("Edge IT Vault help center").performClick()
         composeTestRule.onNode(isDialog()).assertExists()
         composeTestRule
             .onAllNodesWithText("Continue")
@@ -117,6 +85,13 @@ class AboutScreenTest : BitwardenComposeTest() {
         verify {
             viewModel.trySendAction(AboutAction.HelpCenterClick)
         }
+    }
+
+    @Test
+    fun `flight recorder should not be shown`() {
+        // Edge IT Vault: the flight recorder (debug logs) is removed.
+        composeTestRule.onNodeWithText("Flight recorder").assertDoesNotExist()
+        composeTestRule.onNodeWithText("View recorded logs").assertDoesNotExist()
     }
 
     @Suppress("MaxLineLength")
@@ -139,7 +114,7 @@ class AboutScreenTest : BitwardenComposeTest() {
     @Test
     fun `on bitwarden web vault click should display confirmation dialog and confirm click should emit WebVaultClick`() {
         composeTestRule.onNode(isDialog()).assertDoesNotExist()
-        composeTestRule.onNodeWithText("Bitwarden web vault").performClick()
+        composeTestRule.onNodeWithTag("BitwardenWebVaultRow").performClick()
         composeTestRule.onNode(isDialog()).assertExists()
         composeTestRule
             .onAllNodesWithText("Continue")
@@ -292,33 +267,6 @@ class AboutScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithText("© Bitwarden Inc. 2015-$currentYear")
             .performScrollTo()
             .assertIsDisplayed()
-    }
-
-    @Test
-    fun `flight recorder info should update according to the state`() = runTest {
-        mutableStateFlow.update {
-            it.copy(flightRecorderSubtext = "Logging stops on 3/5/25 at 4:33 PM".asText())
-        }
-
-        composeTestRule
-            .onNodeWithText(text = "Logging stops on 3/5/25 at 4:33 PM")
-            .performScrollTo()
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun `flight recorder switch should update according to the state`() = runTest {
-        mutableStateFlow.update { it.copy(isFlightRecorderEnabled = false) }
-        composeTestRule
-            .onNodeWithText(text = "Flight recorder")
-            .performScrollTo()
-            .assertIsOff()
-
-        mutableStateFlow.update { it.copy(isFlightRecorderEnabled = true) }
-        composeTestRule
-            .onNodeWithText(text = "Flight recorder")
-            .performScrollTo()
-            .assertIsOn()
     }
 }
 

@@ -46,9 +46,10 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
         every { ssoCallbackResultFlow } returns mutableSsoCallbackResultFlow
         every { rememberedOrgIdentifier } returns null
         every { rememberedOrgIdentifier = "Bitwarden" } just runs
-        coEvery {
-            getVerifiedOrganizationDomainSsoDetails(any())
-        } returns VerifiedOrganizationDomainSsoDetailsResult.Success(emptyList())
+        // Edge IT Vault: when the server lookup finds no organization, the screen goes straight
+        // on to sign-in. Keep the lookup pending by default so each test starts from a quiet
+        // screen; the lookup tests below set their own result.
+        coEvery { getVerifiedOrganizationDomainSsoDetails(any()) } just awaits
         coEvery { prevalidateSso(any()) } returns PrevalidateSsoResult.Success(token = "mockToken")
     }
 
@@ -927,7 +928,7 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `OrganizationDomainSsoDetails failure should make a request, hide the dialog, and update the org input based on the remembered org`() =
+    fun `OrganizationDomainSsoDetails failure should make a request and sign in with the remembered org`() =
         runTest {
             coEvery {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(any())
@@ -937,21 +938,32 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
                 authRepository.rememberedOrgIdentifier
             } returns "Bitwarden"
 
+            // Just hang on this request; login is tested elsewhere
+            coEvery {
+                authRepository.prevalidateSso(any())
+            } just awaits
+
             val viewModel = createViewModel(dismissInitialDialog = false)
+            // Edge IT Vault: no organization field to fill in; sign-in starts straight away.
             assertEquals(
-                DEFAULT_STATE.copy(orgIdentifierInput = "Bitwarden"),
+                DEFAULT_STATE.copy(
+                    orgIdentifierInput = "Bitwarden",
+                    dialogState = EnterpriseSignOnState.DialogState.Loading(
+                        message = BitwardenString.logging_in.asText(),
+                    ),
+                ),
                 viewModel.stateFlow.value,
             )
 
             coVerify(exactly = 1) {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(DEFAULT_EMAIL)
-                authRepository.rememberedOrgIdentifier
+                authRepository.prevalidateSso("Bitwarden")
             }
         }
 
     @Suppress("MaxLineLength")
     @Test
-    fun `OrganizationDomainSsoDetails success with no SSO available should make a request, hide the dialog, and update the org input based on the remembered org`() =
+    fun `OrganizationDomainSsoDetails success with no SSO available should make a request and sign in with the remembered org`() =
         runTest {
             coEvery {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(any())
@@ -961,15 +973,26 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
                 authRepository.rememberedOrgIdentifier
             } returns "Bitwarden"
 
+            // Just hang on this request; login is tested elsewhere
+            coEvery {
+                authRepository.prevalidateSso(any())
+            } just awaits
+
             val viewModel = createViewModel(dismissInitialDialog = false)
+            // Edge IT Vault: no organization field to fill in; sign-in starts straight away.
             assertEquals(
-                DEFAULT_STATE.copy(orgIdentifierInput = "Bitwarden"),
+                DEFAULT_STATE.copy(
+                    orgIdentifierInput = "Bitwarden",
+                    dialogState = EnterpriseSignOnState.DialogState.Loading(
+                        message = BitwardenString.logging_in.asText(),
+                    ),
+                ),
                 viewModel.stateFlow.value,
             )
 
             coVerify(exactly = 1) {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(DEFAULT_EMAIL)
-                authRepository.rememberedOrgIdentifier
+                authRepository.prevalidateSso("Bitwarden")
             }
         }
 
@@ -1096,33 +1119,38 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `VerifiedOrganizationDomainSsoDetails success with no verified domains should make a request, hide the dialog, and update the org input based on the remembered org`() =
+    fun `VerifiedOrganizationDomainSsoDetails success with no verified domains should make a request and sign in with the Edge IT identifier`() =
         runTest {
-            val orgDetails = VerifiedOrganizationDomainSsoDetailsResult.Success(
-                verifiedOrganizationDomainSsoDetails = emptyList(),
-            )
-
             coEvery {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(any())
-            } returns orgDetails
+            } returns VerifiedOrganizationDomainSsoDetailsResult.Success(emptyList())
+
+            // Just hang on this request; login is tested elsewhere
+            coEvery {
+                authRepository.prevalidateSso(any())
+            } just awaits
 
             val viewModel = createViewModel(dismissInitialDialog = false)
+            // Edge IT Vault: no organization field to fill in; sign-in starts straight away.
             assertEquals(
                 DEFAULT_STATE.copy(
-                    orgIdentifierInput = "",
-                    dialogState = null,
+                    orgIdentifierInput = "edge-it-vault",
+                    dialogState = EnterpriseSignOnState.DialogState.Loading(
+                        message = BitwardenString.logging_in.asText(),
+                    ),
                 ),
                 viewModel.stateFlow.value,
             )
 
             coVerify(exactly = 1) {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(DEFAULT_EMAIL)
+                authRepository.prevalidateSso("edge-it-vault")
             }
         }
 
     @Suppress("MaxLineLength")
     @Test
-    fun `VerifiedOrganizationDomainSsoDetails failure should make a request, hide dialog, load from remembered org identifier`() =
+    fun `VerifiedOrganizationDomainSsoDetails failure should make a request and sign in with the remembered org`() =
         runTest {
             coEvery {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(any())
@@ -1132,17 +1160,26 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
                 authRepository.rememberedOrgIdentifier
             } returns "Bitwarden"
 
+            // Just hang on this request; login is tested elsewhere
+            coEvery {
+                authRepository.prevalidateSso(any())
+            } just awaits
+
             val viewModel = createViewModel(dismissInitialDialog = false)
+            // Edge IT Vault: no organization field to fill in; sign-in starts straight away.
             assertEquals(
                 DEFAULT_STATE.copy(
                     orgIdentifierInput = "Bitwarden",
-                    dialogState = null,
+                    dialogState = EnterpriseSignOnState.DialogState.Loading(
+                        message = BitwardenString.logging_in.asText(),
+                    ),
                 ),
                 viewModel.stateFlow.value,
             )
 
             coVerify(exactly = 1) {
                 authRepository.getVerifiedOrganizationDomainSsoDetails(DEFAULT_EMAIL)
+                authRepository.prevalidateSso("Bitwarden")
             }
         }
 

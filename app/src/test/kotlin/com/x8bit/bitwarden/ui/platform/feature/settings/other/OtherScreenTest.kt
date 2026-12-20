@@ -2,11 +2,10 @@ package com.x8bit.bitwarden.ui.platform.feature.settings.other
 
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -46,34 +45,6 @@ class OtherScreenTest : BitwardenComposeTest() {
     }
 
     @Test
-    fun `on allow screen capture confirm should send AllowScreenCaptureToggle`() {
-        composeTestRule.onNodeWithText("Allow screen capture").performScrollTo().performClick()
-        composeTestRule.onNodeWithText("Yes").performClick()
-        composeTestRule.assertNoDialogExists()
-
-        verify { viewModel.trySendAction(OtherAction.AllowScreenCaptureToggle(true)) }
-    }
-
-    @Test
-    fun `on allow screen capture cancel should dismiss dialog`() {
-        composeTestRule.onNodeWithText("Allow screen capture").performScrollTo().performClick()
-        composeTestRule
-            .onAllNodesWithText("Cancel")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .performClick()
-        composeTestRule.assertNoDialogExists()
-    }
-
-    @Test
-    fun `on allow screen capture row click should display confirm enable screen capture dialog`() {
-        composeTestRule.onNodeWithText("Allow screen capture").performScrollTo().performClick()
-        composeTestRule
-            .onAllNodesWithText("Allow screen capture")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-    }
-
-    @Test
     fun `on allow sync toggle should send AllowSyncToggle`() {
         composeTestRule.onNodeWithText("Allow sync on refresh").performClick()
         verify { viewModel.trySendAction(OtherAction.AllowSyncToggle(true)) }
@@ -92,49 +63,6 @@ class OtherScreenTest : BitwardenComposeTest() {
         composeTestRule.onNodeWithText(text = message).assertDoesNotExist()
         mutableEventFlow.tryEmit(OtherEvent.ShowSnackbar(data = data))
         composeTestRule.onNodeWithText(text = message).assertIsDisplayed()
-    }
-
-    @Test
-    fun `on clear clipboard row click should show show clipboard selection dialog`() {
-        composeTestRule
-            .onNodeWithContentDescription(label = "Never. Clear clipboard")
-            .performScrollTo()
-            .performClick()
-        composeTestRule
-            .onAllNodesWithText("Clear clipboard")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun `on clear clipboard dialog item click should send ClearClipboardFrequencyChange`() {
-        composeTestRule
-            .onNodeWithContentDescription(label = "Never. Clear clipboard")
-            .performScrollTo()
-            .performClick()
-        composeTestRule
-            .onAllNodesWithText("10 seconds")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .performClick()
-        composeTestRule.assertNoDialogExists()
-
-        verify {
-            viewModel.trySendAction(
-                OtherAction.ClearClipboardFrequencyChange(
-                    clearClipboardFrequency = ClearClipboardFrequency.TEN_SECONDS,
-                ),
-            )
-        }
-    }
-
-    @Test
-    fun `on clear clipboard dialog cancel should dismiss dialog`() {
-        composeTestRule
-            .onNodeWithContentDescription(label = "Never. Clear clipboard")
-            .performScrollTo()
-            .performClick()
-        composeTestRule.onNodeWithText("Cancel").performClick()
-        composeTestRule.assertNoDialogExists()
     }
 
     @Test
@@ -166,6 +94,20 @@ class OtherScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `clear clipboard and screen capture should be replaced by the locked setting text`() {
+        // Edge IT Vault: both settings are fixed by Edge IT, so only the explanation shows.
+        composeTestRule.onNodeWithTag("ClearClipboardChooser").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("AllowScreenCaptureSwitch").assertDoesNotExist()
+        composeTestRule
+            .onNodeWithText(
+                "Copied passwords are cleared after 1 minute and screenshots are blocked. " +
+                    "Edge IT manages these settings.",
+            )
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `should display correct items according to state`() {
         mutableStateFlow.update { it.copy(isPreAuth = false) }
         composeTestRule
@@ -175,10 +117,7 @@ class OtherScreenTest : BitwardenComposeTest() {
             .onNodeWithText(text = "Sync now")
             .assertExists()
         composeTestRule
-            .onNodeWithText(text = "Clear clipboard", useUnmergedTree = true)
-            .assertExists()
-        composeTestRule
-            .onNodeWithText(text = "Allow screen capture")
+            .onNodeWithTag("EdgeLockedOtherSettings")
             .assertExists()
 
         mutableStateFlow.update { it.copy(isPreAuth = true) }
@@ -189,10 +128,7 @@ class OtherScreenTest : BitwardenComposeTest() {
             .onNodeWithText(text = "Sync now")
             .assertDoesNotExist()
         composeTestRule
-            .onNodeWithText(text = "Clear clipboard", useUnmergedTree = true)
-            .assertDoesNotExist()
-        composeTestRule
-            .onNodeWithText(text = "Allow screen capture")
+            .onNodeWithTag("EdgeLockedOtherSettings")
             .assertExists()
     }
 }

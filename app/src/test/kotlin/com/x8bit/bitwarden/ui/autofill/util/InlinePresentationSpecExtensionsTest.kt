@@ -426,8 +426,9 @@ private const val LOGIN = "Login"
 private const val APP_NAME = "Bitwarden"
 private const val AUTOFILL_CIPHER_NAME = "Cipher1"
 private const val AUTOFILL_CIPHER_SUBTITLE = "Subtitle"
+// Edge IT Vault: the Edge IT palette (see PrimitiveColors in ColorScheme.kt).
 private const val COLOR_DARK_ICON_TINT: Int = -6904901
-private const val COLOR_LIGHT_ICON_TINT: Int = -10850927
+private const val COLOR_LIGHT_ICON_TINT: Int = -11181937
 private const val MY_VAULT = "My vault"
 private const val PENDING_INTENT_CODE: Int = 0
 private const val PENDING_INTENT_FLAGS: Int =

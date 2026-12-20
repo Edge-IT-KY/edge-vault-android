@@ -181,69 +181,10 @@ class AutoFillScreenTest : BitwardenComposeTest() {
         }
     }
 
-    @Suppress("MaxLineLength")
     @Test
-    fun `on use accessibility click with accessibility already enabled should emit UseAccessibilityAutofillClick`() {
-        mutableStateFlow.update { it.copy(isAccessibilityAutofillEnabled = true) }
-        composeTestRule
-            .onNodeWithText(text = "Use accessibility")
-            .performScrollTo()
-            .performClick()
-
-        composeTestRule.assertNoDialogExists()
-        verify(exactly = 1) {
-            viewModel.trySendAction(AutoFillAction.UseAccessibilityAutofillClick)
-        }
-    }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `on use accessibility click with accessibility already disabled should display disclosure dialog and declining closes the dialog`() {
-        mutableStateFlow.update { it.copy(isAccessibilityAutofillEnabled = false) }
-        composeTestRule
-            .onNodeWithText(text = "Use accessibility")
-            .performScrollTo()
-            .performClick()
-
-        composeTestRule
-            .onAllNodesWithText(text = "Accessibility Service Disclosure")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-        composeTestRule
-            .onAllNodesWithText(text = "Decline")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-            .performClick()
-        composeTestRule.assertNoDialogExists()
-
-        verify(exactly = 0) {
-            viewModel.trySendAction(AutoFillAction.UseAccessibilityAutofillClick)
-        }
-    }
-
-    @Suppress("MaxLineLength")
-    @Test
-    fun `on use accessibility click with accessibility already disabled should display disclosure dialog and accepting closes the dialog and emits UseAccessibilityAutofillClick`() {
-        mutableStateFlow.update { it.copy(isAccessibilityAutofillEnabled = false) }
-        composeTestRule
-            .onNodeWithText(text = "Use accessibility")
-            .performScrollTo()
-            .performClick()
-
-        composeTestRule
-            .onAllNodesWithText(text = "Accessibility Service Disclosure")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-        composeTestRule
-            .onAllNodesWithText(text = "Accept")
-            .filterToOne(hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
-            .performClick()
-        composeTestRule.assertNoDialogExists()
-
-        verify(exactly = 1) {
-            viewModel.trySendAction(AutoFillAction.UseAccessibilityAutofillClick)
-        }
+    fun `use accessibility switch should not be shown`() {
+        // Edge IT Vault: accessibility autofill is turned off in this build.
+        composeTestRule.onNodeWithText(text = "Use accessibility").assertDoesNotExist()
     }
 
     @Test

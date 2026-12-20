@@ -523,8 +523,10 @@ class VaultUnlockScreenTest : BitwardenComposeTest() {
                 showBiometricInvalidatedMessage = true,
             )
         }
+        // Edge IT Vault: the brand header card sits above, so scroll the message into view.
         composeTestRule
             .onNodeWithText("Biometric unlock for this account is disabled pending verification of master password.")
+            .performScrollTo()
             .assertIsDisplayed()
 
         mutableStateFlow.update { it.copy(showBiometricInvalidatedMessage = false) }
@@ -546,10 +548,12 @@ class VaultUnlockScreenTest : BitwardenComposeTest() {
     fun `input field and unlock button should update according to state`() {
         mutableStateFlow.update { it.copy(hideInput = false) }
         composeTestRule.onNodeWithText("Master password").assertIsDisplayed()
+        // Edge IT Vault: the brand header card sits above, so scroll each item into view.
         composeTestRule
             .onNodeWithText("Your vault is locked. Verify your master password to continue.")
+            .performScrollTo()
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText("Unlock").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Unlock").performScrollTo().assertIsDisplayed()
 
         mutableStateFlow.update { it.copy(hideInput = true) }
         composeTestRule.onNodeWithText("Master password").assertDoesNotExist()
