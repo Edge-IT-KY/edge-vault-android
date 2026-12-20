@@ -10,6 +10,8 @@ client compatibility.
 - CI: the Build workflow now runs every unit test of the app and the shared UI module (new "Unit tests" job), not
   only the landing and restriction tests. Upstream tests that still expected Bitwarden's behaviour where Edge IT
   changed it on purpose (locked settings, Send turned off, branding) are updated to expect the Edge IT behaviour.
+  Tests for rows Edge IT hides (session timeout, delete account, clipboard, screen capture, accessibility autofill,
+  export vault, flight recorder) are replaced by tests that check the row is not shown and the locked-setting text is.
 - No change to the app itself.
 
 ## 0.3.0 (2026-12-05), based on upstream v2026.11.1-bwpm

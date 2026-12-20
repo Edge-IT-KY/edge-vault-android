@@ -384,14 +384,15 @@ class BitwardenRemoteViewsTest {
 }
 
 private const val APP_NAME = "Bitwarden"
-private const val COLOR_DARK_BACKGROUND: Int = -15590873
+// Edge IT Vault: the Edge IT palette (see PrimitiveColors in ColorScheme.kt).
+private const val COLOR_DARK_BACKGROUND: Int = -16053714
 private const val COLOR_DARK_ICON_TINT: Int = -6904901
-private const val COLOR_DARK_TEXT_PRIMARY: Int = -788743
+private const val COLOR_DARK_TEXT_PRIMARY: Int = -854788
 private const val COLOR_DARK_TEXT_SECONDARY: Int = -6904901
-private const val COLOR_LIGHT_BACKGROUND: Int = -788743
-private const val COLOR_LIGHT_ICON_TINT: Int = -10850927
-private const val COLOR_LIGHT_TEXT_PRIMARY: Int = -14999511
-private const val COLOR_LIGHT_TEXT_SECONDARY: Int = -10850927
+private const val COLOR_LIGHT_BACKGROUND: Int = -854788
+private const val COLOR_LIGHT_ICON_TINT: Int = -11181937
+private const val COLOR_LIGHT_TEXT_PRIMARY: Int = -15723985
+private const val COLOR_LIGHT_TEXT_SECONDARY: Int = -11181937
 private const val GO_TO_MY_VAULT = "Go to my vault"
 private const val ICON_RES: Int = 41421421
 private const val NAME: String = "NAME"

@@ -648,7 +648,8 @@ class PolicyManagerTest {
                 allowedSendTypes = null,
                 deletionHours = null,
                 disableHideEmail = true,
-                disableSend = false,
+                // Edge IT Vault: Send is always off.
+                disableSend = true,
                 whoCanAccess = null,
             ),
             policyManager.getEffectiveSendPolicy(),
@@ -708,7 +709,8 @@ class PolicyManagerTest {
                 allowedSendTypes = null,
                 deletionHours = null,
                 disableHideEmail = false,
-                disableSend = false,
+                // Edge IT Vault: Send is always off.
+                disableSend = true,
                 whoCanAccess = null,
             ),
             policyManager.getEffectiveSendPolicy(),
@@ -777,7 +779,8 @@ class PolicyManagerTest {
                 allowedSendTypes = null,
                 deletionHours = null,
                 disableHideEmail = true,
-                disableSend = false,
+                // Edge IT Vault: Send is always off.
+                disableSend = true,
                 whoCanAccess = null,
             ),
             policyManager.getEffectiveSendPolicy(),
@@ -811,7 +814,8 @@ class PolicyManagerTest {
                 allowedSendTypes = null,
                 deletionHours = 24,
                 disableHideEmail = false,
-                disableSend = false,
+                // Edge IT Vault: Send is always off.
+                disableSend = true,
                 whoCanAccess = SendAccessTypeJson.SPECIFIC_PEOPLE,
             ),
             policyManager.getEffectiveSendPolicy(),
@@ -862,7 +866,8 @@ class PolicyManagerTest {
                 allowedSendTypes = null,
                 deletionHours = null,
                 disableHideEmail = false,
-                disableSend = false,
+                // Edge IT Vault: Send is always off.
+                disableSend = true,
                 whoCanAccess = null,
             ),
             policyManager.getEffectiveSendPolicy(),
@@ -887,24 +892,33 @@ class PolicyManagerTest {
                     policyType = PolicyType.SEND_CONTROLS,
                 )
             } returns emptyList<Policy>().asSuccess()
+            // Edge IT Vault: Send is always off, so a SendOptions change (not DisableSend) is what
+            // makes the effective policy change here.
             every {
                 authSdkSource.filterPolicies(
                     policies = any(),
                     organizations = any(),
                     policyType = PolicyType.SEND_OPTIONS,
                 )
-            } returns emptyList<Policy>().asSuccess()
+            } returnsMany listOf(
+                emptyList<Policy>().asSuccess(),
+                listOf(
+                    createMockSdkPolicy(
+                        organizationId = organizations.id,
+                        enabled = true,
+                        type = PolicyType.SEND_OPTIONS,
+                        data = """{"disableHideEmail":true}""",
+                    ),
+                )
+                    .asSuccess(),
+            )
             every {
                 authSdkSource.filterPolicies(
                     policies = any(),
                     organizations = any(),
                     policyType = PolicyType.DISABLE_SEND,
                 )
-            } returnsMany listOf(
-                emptyList<Policy>().asSuccess(),
-                listOf(createMockSdkPolicy(organizationId = organizations.id, enabled = true))
-                    .asSuccess(),
-            )
+            } returns emptyList<Policy>().asSuccess()
 
             mutableUserStateFlow.value = userStateJson
             mutableOrganizationsFlow.value = listOf(organizations)
@@ -917,7 +931,8 @@ class PolicyManagerTest {
                 allowedSendTypes = null,
                 deletionHours = null,
                 disableHideEmail = false,
-                disableSend = false,
+                // Edge IT Vault: Send is always off.
+                disableSend = true,
                 whoCanAccess = null,
             )
 
@@ -934,7 +949,7 @@ class PolicyManagerTest {
                         ),
                     )
 
-                    assertEquals(expectedPolicy.copy(disableSend = true), awaitItem())
+                    assertEquals(expectedPolicy.copy(disableHideEmail = true), awaitItem())
                 }
         }
 
@@ -960,7 +975,7 @@ class PolicyManagerTest {
                     organizationId = organizations.id,
                     enabled = true,
                     type = PolicyType.SEND_CONTROLS,
-                    data = """{"disableSend":false}""",
+                    data = """{"disableSend":false,"disableHideEmail":true}""",
                 ),
             )
                 .asSuccess()
@@ -1006,7 +1021,8 @@ class PolicyManagerTest {
                     mutableSendControlsFlagFlow.value = true
 
                     // Flag on, so the organization's SendControls policy supersedes its legacy one.
-                    assertEquals(expectedPolicy.copy(disableSend = false), awaitItem())
+                    // Edge IT Vault: Send stays off; the SendControls hide-email setting now applies.
+                    assertEquals(expectedPolicy.copy(disableHideEmail = true), awaitItem())
                 }
         }
 

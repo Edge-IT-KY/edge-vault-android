@@ -742,7 +742,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `vault load cipher decryption error dialog should be shown or hidden according to the state`() {
         val errorTitle = "Decryption error"
         val errorMessage =
-            "Bitwarden could not decrypt 1 vault item. Copy and share this error report with customer success to avoid additional data loss."
+            "Edge IT Vault could not decrypt 1 vault item. Copy and share this error report with customer success to avoid additional data loss."
         composeTestRule.assertNoDialogExists()
         composeTestRule
             .onNodeWithText(errorTitle)
@@ -775,7 +775,7 @@ class VaultScreenTest : BitwardenComposeTest() {
     fun `vault load cipher decryption error dialog should show plural when error is more than one`() {
         val errorTitle = "Decryption error"
         val errorMessage =
-            "Bitwarden could not decrypt 3 vault items. Copy and share this error report with customer success to avoid additional data loss."
+            "Edge IT Vault could not decrypt 3 vault items. Copy and share this error report with customer success to avoid additional data loss."
         composeTestRule.assertNoDialogExists()
         composeTestRule
             .onNodeWithText(errorTitle)
