@@ -35,6 +35,7 @@ import com.x8bit.bitwarden.data.autofill.manager.AutofillActivityManager
 import com.x8bit.bitwarden.data.autofill.manager.AutofillCompletionManager
 import com.x8bit.bitwarden.data.platform.manager.util.ObserveScreenDataEffect
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
+import com.x8bit.bitwarden.ui.platform.EdgeForceUpdateGate
 import com.x8bit.bitwarden.ui.platform.components.util.rememberBitwardenNavController
 import com.x8bit.bitwarden.ui.platform.composition.LocalManagerProvider
 import com.x8bit.bitwarden.ui.platform.feature.debugmenu.debugMenuDestination
@@ -275,18 +276,20 @@ private fun MainActivityContent(
             theme = state.theme,
             dynamicColor = state.isDynamicColorsEnabled,
         ) {
-            NavHost(
-                navController = navController,
-                startDestination = OverlayNavRoute,
-                modifier = Modifier.background(BitwardenTheme.colorScheme.background.primary),
-            ) {
-                // The OverlayNav and Debug destinations are the only UIs that can be
-                // displayed here, everything else should be inside the OverlayNav.
-                overlayNavDestination(onSplashScreenRemoved = onSplashScreenRemoved)
-                debugMenuDestination(
-                    onNavigateBack = { navController.popBackStack() },
-                    onSplashScreenRemoved = onSplashScreenRemoved,
-                )
+            EdgeForceUpdateGate {
+                NavHost(
+                    navController = navController,
+                    startDestination = OverlayNavRoute,
+                    modifier = Modifier.background(BitwardenTheme.colorScheme.background.primary),
+                ) {
+                    // The OverlayNav and Debug destinations are the only UIs that can be
+                    // displayed here, everything else should be inside the OverlayNav.
+                    overlayNavDestination(onSplashScreenRemoved = onSplashScreenRemoved)
+                    debugMenuDestination(
+                        onNavigateBack = { navController.popBackStack() },
+                        onSplashScreenRemoved = onSplashScreenRemoved,
+                    )
+                }
             }
         }
     }

@@ -1,0 +1,73 @@
+name: Force update
+
+# Edge IT Vault (Android): automatic force update. Every 30 minutes (and by hand) it asks Google Play which version code
+# is fully live on the PRODUCTION track and publishes it as the oldest allowed code in `min.json` on the branch
+# `app-min`. The app reads that file (raw.githubusercontent.com/Edge-IT-KY/edge-vault-android/app-min/min.json):
+# a build older than min_code shows only an "Update now" screen. Builds still in testing or review are newer than the
+# live one, so nobody testing is blocked.
+#
+# It is OFF until the repository variable EDGE_FORCE_UPDATE is set to `on` (Settings > Variables > Actions). While it
+# is not `on`, min_code is 0 (nobody is blocked) and the file only records the live code. If Play will not let the
+# service account read the production track, the live code is 0 and nothing is ever blocked.
+on:
+  schedule:
+    - cron: "22,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: force-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      SWITCH: ${{ vars.EDGE_FORCE_UPDATE }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Live version code on Google Play production
+        id: live
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 46437450e493a939a5a899d2e086cba4
+        run: |
+          LIVE=0
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            KEY="$RUNNER_TEMP/play-sa.json"
+            if npx --yes wrangler@4 r2 object get edge-app-keys/android/play-service-account.json --remote --file "$KEY" > "$RUNNER_TEMP/r2.log" 2>&1; then
+              LIVE=$(node scripts/edge/play/play-live.mjs "$KEY" com.edgeitky.vault)
+            else
+              grep -v -i "token" "$RUNNER_TEMP/r2.log" | tail -10
+              echo "::warning::Could not read the Play service-account key from R2; live code stays 0."
+            fi
+            rm -f "$KEY"
+          else
+            echo "::notice::No CLOUDFLARE_API_TOKEN secret in this repo; live code stays 0."
+          fi
+          echo "code=$LIVE" >> "$GITHUB_OUTPUT"
+
+      - name: Publish min.json on branch app-min
+        env:
+          LIVE: ${{ steps.live.outputs.code }}
+        run: |
+          set -e
+          MIN=0
+          if [ "$SWITCH" = "on" ] && [ "$LIVE" -gt 0 ] 2>/dev/null; then MIN="$LIVE"; fi
+          git config user.name "edge-force-update"
+          git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin app-min >/dev/null 2>&1; then
+            git fetch --depth=1 origin app-min
+            git checkout -B app-min FETCH_HEAD
+          else
+            git checkout --orphan app-min
+            git rm -rf . >/dev/null
+          fi
+          printf '{\n  "min_code": %s,\n  "live_code": %s\n}\n' "$MIN" "${LIVE:-0}" > min.json
+          git add min.json
+          if git diff --cached --quiet; then echo "min.json unchanged (min_code $MIN, live $LIVE)"; exit 0; fi
+          git commit -m "min_code $MIN (live code $LIVE)"
+          git push origin app-min
