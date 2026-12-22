@@ -86,14 +86,22 @@ def texts():
     return [], ""
 
 
-def readable(name, xml, text):
-    """Whether [text] stands out from its background in the last picture saved as [name]."""
-    node = re.search(rf'text="{re.escape(text)}".*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+def readable(label, name, xml, dark):
+    """Records whether title and message stand out in picture [name], on a page that is really dark or light."""
     im = pictures.get(name)
-    if not node or im is None:
-        return False
-    dark, light = im.convert("L").crop(tuple(map(int, node.groups()))).getextrema()
-    return light - dark > 100
+    ok, seen = im is not None, []
+    for start in ("Update needed", "This version of"):
+        node = re.search(rf'text="{start}[^"]*".*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+        if not node or im is None:
+            ok = False
+            seen.append(f"{start}: not found")
+            continue
+        crop = im.convert("L").crop(tuple(map(int, node.groups())))
+        low, high = crop.getextrema()
+        page = crop.getpixel((0, 0))
+        ok = ok and high - low > 100 and (page < 80 if dark else page > 180)
+        seen.append(f"{start}: page {page}, darkest {low}, lightest {high}")
+    result(label, ok, "; ".join(seen))
 
 
 def shot(name):
@@ -282,19 +290,18 @@ def full():
     others = [t for t in s["texts"] if t in ("Log in", "Create account", "Continue")]
     result("update screen replaces the open app", s["update"] and not s["splash"] and not others, brief(s))
     shot("update-light")
-    result("update message is readable, light mode", readable("update-light", s["xml"], "Update needed"))
+    readable("title and message readable, light mode", "update-light", s["xml"], dark=False)
     sh("cmd uimode night yes")
     time.sleep(6)
     s = look()
     result("update screen in dark mode", s["update"] and not s["splash"], brief(s))
     shot("update-dark")
-    result("update message is readable, dark mode", readable("update-dark", s["xml"], "Update needed"))
+    readable("title and message readable, switched to dark mode", "update-dark", s["xml"], dark=True)
     launch()
     time.sleep(8)
     s = look()
     shot("update-dark-cold")
-    result("update message is readable, opened in dark mode", readable("update-dark-cold", s["xml"], "Update needed"),
-           brief(s))
+    readable("title and message readable, opened in dark mode", "update-dark-cold", s["xml"], dark=True)
     sh("cmd uimode night no")
     time.sleep(6)
 
