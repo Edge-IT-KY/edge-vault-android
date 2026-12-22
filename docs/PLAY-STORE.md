@@ -125,7 +125,8 @@ Answer each section:
 - **Advertising ID:** No (the app does not use it).
 - **Sensitive permissions and APIs > Accessibility API:** not needed since 0.2.4. The accessibility autofill
   service was removed from the build (app/src/fdroid/AndroidManifest.xml), so Play asks for no declaration.
-- **Account deletion:** Yes, users can delete their account. In-app: Settings > Account security > Delete account.
+- **Account deletion:** Yes, users can delete their account, but not inside the app since 0.2.7: they use the web vault
+  (Settings > My account > Delete account) or email Support@EdgeITKY.com.
   Web link: https://github.com/Edge-IT-KY/edge-vault-extension/blob/main/PRIVACY-ANDROID.md#keeping-and-deleting-data
 
 ### Data safety answers
@@ -148,7 +149,7 @@ Not declared, and why:
 
 - Vault contents (passwords, notes, cards, passkeys): end-to-end encrypted on the device; Edge IT cannot read them.
   Play's rules exclude end-to-end encrypted data from the form.
-- Autofill and accessibility data, camera, biometrics: processed only on the phone, never sent off it.
+- Autofill data, camera, biometrics: processed only on the phone, never sent off it.
 - Crash logs, diagnostics, analytics, location, contacts, messages, photos, financial info: not collected. The F-Droid
   flavor has no Crashlytics or Firebase.
 
