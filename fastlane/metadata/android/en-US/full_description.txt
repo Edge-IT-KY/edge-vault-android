@@ -19,9 +19,6 @@ Security
 • Your data syncs only to vault.edgeitky.com, Edge IT's own server.
 • No ads, no analytics, no tracking.
 
-Accessibility service
-Edge IT Vault can optionally use Android's accessibility service to fill logins in apps that do not support Android Autofill. It is off unless you turn it on in Settings > Autofill, after reading a disclosure. When on, it reads the screen only to find login fields and fill them. Nothing it reads is collected or sent to Edge IT.
-
 Open source
 Edge IT Vault is free software under the GPL-3.0 license. It is based on the open-source Bitwarden Android app and is not affiliated with or endorsed by Bitwarden, Inc. Source code: https://github.com/Edge-IT-KY/edge-vault-android
 
