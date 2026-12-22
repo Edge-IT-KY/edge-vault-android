@@ -66,6 +66,15 @@ def texts():
         sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
         xml = sh("cat /sdcard/ui.xml")
         found = [t for t in re.findall(r' text="([^"]+)"', xml)]
+        # A slow emulator can show this for its own home screen, on top of the app. Never dismiss it for our app.
+        hung = [t for t in found if t.endswith("responding") and "Edge IT Vault" not in t]
+        wait = re.search(r'text="Wait".*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+        if hung and wait:
+            print("dismissed:", hung[0], flush=True)
+            x1, y1, x2, y2 = map(int, wait.groups())
+            sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+            time.sleep(3)
+            continue
         if found:
             return found, xml
         time.sleep(1)
