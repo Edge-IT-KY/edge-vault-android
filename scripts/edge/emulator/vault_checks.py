@@ -70,6 +70,8 @@ def main(t):
             got = boxes[number].get("text", "") if len(boxes) > number else ""
             if (len(got) == len(text)) if secret else (got == text):
                 return True
+            print(f"field {number}: wrote {len(text)} characters, it shows", len(got) if secret else repr(got), flush=True)
+        t.shot(f"typing-field-{number}")
         return False
 
     def fill(user, password):
@@ -80,6 +82,8 @@ def main(t):
     t.start_proxy()
     print(t.run("adb", "install", "apk/new.apk", check=True))
     print("version:", t.sh(f"dumpsys package {t.APP} | grep versionCode").strip())
+    # The stylus tip of newer versions covers the first field that gets the focus.
+    t.sh("settings put secure stylus_handwriting_enabled 0; settings put secure show_ime_with_hard_keyboard 0")
     t.sh(f"settings put secure autofill_service {AUTOFILL}")
 
     # 1. Sign in.
