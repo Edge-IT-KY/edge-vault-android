@@ -5,6 +5,17 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.0 (2026-12-22), based on upstream v2026.11.1-bwpm
+
+- New: automatic force update. The new **Force update** workflow (every 30 minutes) asks Google Play which version
+  code is fully live on the production track and publishes it as `min_code` in `min.json` on the branch `app-min`.
+  The app reads that file each time it comes to the front: a build older than `min_code` shows only an
+  "Update now" screen that opens Google Play. Builds in testing or review are newer than the live one, so they are
+  never blocked, and any problem reading the file (offline, bad file, Play refusing the read) means no gate.
+  It is **off** until the repository variable `EDGE_FORCE_UPDATE` is `on` (min_code stays 0). Phones with an older
+  version than this one update once by hand. Code: `EdgeForceUpdate.kt` (+ test), `scripts/edge/play/play-live.mjs`.
+- Changed: versionCode 500.
+
 ## 0.4.0 (2026-12-20), based on upstream v2026.11.1-bwpm
 
 - New: automatic account recovery enrollment, the same as the browser extension (0.11.0). Right after someone signs
