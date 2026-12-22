@@ -1,5 +1,6 @@
 package com.x8bit.bitwarden.ui.vault.feature.addedit.util
 
+import com.bitwarden.data.manager.BitwardenPackageManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillSaveItem
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
@@ -16,6 +17,10 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 class AutofillSaveItemExtensionsTest {
+    private val bitwardenPackageManager: BitwardenPackageManager = mockk {
+        every { getAppLabelForPackageOrNull(any()) } returns null
+    }
+
     @BeforeEach
     fun setUp() {
         mockkStatic(UUID::randomUUID)
@@ -49,7 +54,10 @@ class AutofillSaveItemExtensionsTest {
                 securityCode = "securityCode",
                 brand = "visa",
             )
-                .toDefaultAddTypeContent(isIndividualVaultDisabled = false),
+                .toDefaultAddTypeContent(
+                    isIndividualVaultDisabled = false,
+                    bitwardenPackageManager = bitwardenPackageManager,
+                ),
         )
     }
 
@@ -59,7 +67,7 @@ class AutofillSaveItemExtensionsTest {
         assertEquals(
             VaultAddEditState.ViewState.Content(
                 common = VaultAddEditState.ViewState.Content.Common(
-                    name = "www.test.com",
+                    name = "test.com",
                 ),
                 isIndividualVaultDisabled = true,
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
@@ -80,7 +88,10 @@ class AutofillSaveItemExtensionsTest {
                 password = "password",
                 uri = "https://www.test.com",
             )
-                .toDefaultAddTypeContent(isIndividualVaultDisabled = true),
+                .toDefaultAddTypeContent(
+                    isIndividualVaultDisabled = true,
+                    bitwardenPackageManager = bitwardenPackageManager,
+                ),
         )
     }
 
@@ -95,5 +106,22 @@ class AutofillSaveItemExtensionsTest {
             VaultItemCipherType.LOGIN,
             mockk<AutofillSaveItem.Login>().toVaultItemCipherType(),
         )
+    }
+
+    @Test
+    fun `toDefaultAddTypeContent for a Login in an Android app should use the app label as name`() {
+        every {
+            bitwardenPackageManager.getAppLabelForPackageOrNull("org.test.app")
+        } returns "Test App"
+        val content = AutofillSaveItem.Login(
+            username = "username",
+            password = "password",
+            uri = "androidapp://org.test.app",
+        )
+            .toDefaultAddTypeContent(
+                isIndividualVaultDisabled = false,
+                bitwardenPackageManager = bitwardenPackageManager,
+            )
+        assertEquals("Test App", content.common.name)
     }
 }
