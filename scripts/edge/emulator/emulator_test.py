@@ -214,6 +214,7 @@ def start_proxy():
 def full():
     start_proxy()
     install_checks()
+    code = int(re.search(r"versionCode=(\d+)", sh(f"dumpsys package {APP}")).group(1))
 
     # 1. Opens with the real min.json, also after switching away and back.
     n = len(min_requests())
@@ -225,6 +226,8 @@ def full():
         home()
         launch(cold=False)
         opens_normally(f"no update screen after switching away and back ({i})", wait=6, need_fetch=n)
+    if os.environ.get("CHECK") == "open":
+        return
 
     # 2. Offline.
     offline(True)
@@ -243,7 +246,7 @@ def full():
 
     # 3. Not blocked at the boundary, or when the file is broken.
     for name, kw in (
-        ("min_code equal to this version does not block", {"body": '{"min_code": 500}'}),
+        ("min_code equal to this version does not block", {"body": json.dumps({"min_code": code})}),
         ("min_code 0 does not block", {"body": '{"min_code": 0}'}),
         ("broken file does not block", {"body": "not json"}),
         ("missing file (404) does not block", {"body": "404", "status": 404}),
@@ -258,7 +261,7 @@ def full():
     launch()
     time.sleep(6)
     home()
-    serve_min(501)
+    serve_min(code + 1)
     launch(cold=False)
     time.sleep(6)
     s = look()
@@ -309,7 +312,7 @@ def full():
         good = 0
         seen = []
         for _ in range(3):
-            serve_min(501, delay=delay)
+            serve_min(code + 1, delay=delay)
             launch()
             time.sleep(8 + delay)
             s = look()

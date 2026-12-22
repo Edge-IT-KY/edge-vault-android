@@ -15,6 +15,11 @@ on:
       old_run:
         description: "Release build run id of the version to update from"
         required: true
+      check:
+        description: "all, or open (only: updates, opens, survives switching away)"
+        type: choice
+        options: [all, open]
+        default: all
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -39,8 +44,9 @@ jobs:
           - { name: "Android 15 with Play Store", api: 35, image: google_apis_playstore, mode: play }
     env:
       GH_TOKEN: ${{ github.token }}
-      NEW_RUN: ${{ inputs.new_run || '51140837777' }}
-      OLD_RUN: ${{ inputs.old_run || '50666101705' }}
+      IN_NEW: ${{ inputs.new_run }}
+      IN_OLD: ${{ inputs.old_run }}
+      IN_CHECK: ${{ inputs.check }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +54,10 @@ jobs:
 
       - name: Download the release APKs
         run: |
+          # Started by hand: the inputs. Started by a push: runs.env.
+          . scripts/edge/emulator/runs.env
+          NEW_RUN="${IN_NEW:-$NEW_RUN}" OLD_RUN="${IN_OLD:-$OLD_RUN}"
+          echo "CHECK=${IN_CHECK:-$CHECK}" >> "$GITHUB_ENV"
           gh run download "$NEW_RUN" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/new"
           gh run download "$OLD_RUN" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/old"
           mkdir -p apk
