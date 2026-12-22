@@ -135,6 +135,7 @@ def main(t):
         """Presses Save in the vault, then reads the new login back from the server."""
         say(f"{name}, vault")
         t.shot(f"{name}-vault")
+        tap("Okay", "OK", "Ok", wait=2)  # a one-time tip about autofill, shown over the new login
         tap("SaveButton", "Save", wait=10)
         time.sleep(6)
         saved = [x for x in server.logins() if x["username"] == user]
@@ -185,7 +186,8 @@ def main(t):
     # 2. A website in Chrome.
     t.sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
     t.sh("am set-debug-app --persistent com.android.chrome")
-    print("Chrome:", re.findall(r"versionName=\S+", t.sh("dumpsys package com.android.chrome"))[:1])
+    chrome_version = int((re.findall(r"versionName=(\d+)", t.sh("dumpsys package com.android.chrome")) or [0])[0])
+    print("Chrome:", chrome_version)
     t.sh("pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")
     # Chrome's own "Save password?" would cover the vault's prompt, so turn it off as a person would in its settings.
     t.sh(f"am start -W -a android.intent.action.VIEW -d https://{SITE}/ -p com.android.chrome")
@@ -210,9 +212,11 @@ def main(t):
         tap("No thanks", wait=1)
         say("Chrome")
 
-    # These images have Chrome 83 and 124. The vault never offers to save a password there: Android masks it.
-    print("NOT TESTED | the save prompt in Chrome, which needs Chrome 135 or newer")
-    adds("chrome", chrome, "chromeuser", "example.com")
+    # Before Chrome 135 the vault can't see the website, and never offers to save: Android masks the password.
+    # So there the best name is the browser's own.
+    if chrome_version < 135:
+        print("NOT TESTED | the save prompt in Chrome, which needs Chrome 135 or newer")
+    adds("chrome", chrome, "chromeuser", "example.com" if chrome_version >= 135 else "Chrome")
     offers("chrome", chrome, "chromeuser")
 
     # 3. An ordinary app.

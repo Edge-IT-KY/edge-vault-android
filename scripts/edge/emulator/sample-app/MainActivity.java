@@ -14,6 +14,7 @@ import android.view.autofill.AutofillManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 /** An ordinary app with a sign-in form, for testing what the vault calls a login saved from an app. */
 public class MainActivity extends Activity {
@@ -31,7 +32,9 @@ public class MainActivity extends Activity {
         button.setText("Sign in now");
         button.setOnClickListener(v -> {
             getSystemService(AutofillManager.class).commit();
-            finish();
+            TextView done = new TextView(this);
+            done.setText("You are signed in");
+            setContentView(done);
         });
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);

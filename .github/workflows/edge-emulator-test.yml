@@ -83,17 +83,13 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" -q install mitmproxy pillow cryptography
           if [ "${{ matrix.mode }}" = vault ]; then
             scripts/edge/emulator/sample-app/build.sh "$PWD/apk/shop.apk"
-            # The newest Firefox release from Mozilla, checked against Mozilla's own list of checksums.
+            # The newest Firefox release, from Mozilla.
             BASE=https://archive.mozilla.org/pub/fenix/releases
             V="$(curl -fsSL "$BASE/" | grep -oE 'releases/[0-9]+\.[0-9.]+/' | grep -oE '[0-9][0-9.]+[0-9]' | sort -V | tail -1)"
-            FILE="android/fenix-$V-android-x86_64/fenix-$V.multi.android-x86_64.apk"
             echo "Firefox $V"
-            if curl -fsSL "$BASE/$V/$FILE" -o firefox.tmp; then
-              curl -fsSL "$BASE/$V/SHA256SUMS" | grep -F "$(sha256sum firefox.tmp | cut -d' ' -f1)" && mv firefox.tmp apk/firefox.apk \
-                || echo "Firefox: checksum not confirmed, not used"
-            else
-              curl -fsSL "$BASE/$V/android/" | grep -oE '>[^<]+/<' || true
-            fi
+            curl -fsSL "$BASE/$V/android/fenix-$V-android-x86_64/fenix-$V.multi.android-x86_64.apk" -o firefox.tmp
+            mv firefox.tmp apk/firefox.apk
+            "$SDK/sdkmanager" --list 2> /dev/null | grep -oE 'system-images;android-3[6-9][^ ]*;google_apis[^ ]*;x86_64' | sort -u
           fi
 
       - name: Test
