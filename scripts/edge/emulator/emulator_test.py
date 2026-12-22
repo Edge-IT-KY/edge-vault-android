@@ -39,18 +39,21 @@ def result(name, ok, detail=""):
 
 
 def boot():
-    subprocess.Popen(
+    emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
          "-gpu", "swiftshader_indirect", "-memory", "3072"],
         stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
     )
-    run("adb", "wait-for-device", timeout=300)
-    for _ in range(150):
-        if sh("getprop sys.boot_completed").strip() == "1":
+    for _ in range(180):
+        if emulator.poll() is not None:
+            break
+        if "1" == sh("getprop sys.boot_completed").strip():
             break
         time.sleep(2)
-    else:
-        raise RuntimeError("emulator did not boot")
+    if sh("getprop sys.boot_completed").strip() != "1":
+        with open(f"{WORK}/emulator.log") as f:
+            print(f.read()[-6000:])
+        raise RuntimeError(f"emulator did not boot (exit code {emulator.poll()})")
     time.sleep(10)
     for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         sh(f"settings put global {s} 0")
