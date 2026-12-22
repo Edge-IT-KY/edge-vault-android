@@ -1,5 +1,7 @@
 package com.x8bit.bitwarden.ui.vault.feature.addedit.util
 
+import com.bitwarden.data.manager.BitwardenPackageManager
+import com.bitwarden.ui.platform.base.util.orNullIfBlank
 import com.bitwarden.ui.platform.base.util.toAndroidAppUriString
 import com.x8bit.bitwarden.data.credentials.model.CreateCredentialRequest
 import com.x8bit.bitwarden.data.credentials.model.PasskeyAttestationOptions
@@ -15,6 +17,7 @@ import java.util.UUID
 fun CreateCredentialRequest.toDefaultAddTypeContent(
     attestationOptions: PasskeyAttestationOptions?,
     isIndividualVaultDisabled: Boolean,
+    bitwardenPackageManager: BitwardenPackageManager,
 ): VaultAddEditState.ViewState.Content {
 
     val rpUri = providerRequest.callingRequest.origin
@@ -26,7 +29,8 @@ fun CreateCredentialRequest.toDefaultAddTypeContent(
     val rpName = attestationOptions
         ?.relyingParty
         ?.name
-        ?: callingAppInfo.packageName
+        .orNullIfBlank()
+        ?: rpUri.toDefaultItemName(bitwardenPackageManager)
 
     val username = attestationOptions
         ?.user
