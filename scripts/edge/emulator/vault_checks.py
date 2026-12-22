@@ -52,17 +52,28 @@ def main(t):
     def say(where):
         print(f"screen, {where}:", [n["text"] for n in nodes() if n.get("text")][:16], flush=True)
 
-    def fill(user, password):
-        for number, text in enumerate((user, password)):
+    def write(number, text, secret=False):
+        """Types [text] into the field with this number, and again if a slow emulator dropped characters."""
+        for _ in range(3):
             boxes = fields()
             if len(boxes) <= number:
-                return False
+                time.sleep(3)
+                continue
             press(boxes[number])
+            time.sleep(2)
+            t.sh("input keyevent 123; input keyevent " + " ".join(["67"] * 45))  # end of the text, then delete it
             t.sh(f"input text {text}")
+            time.sleep(2)
+            t.sh("input keyevent 111")  # closes the keyboard without leaving the page
             time.sleep(1)
-        t.sh("input keyevent 111")  # closes the keyboard without leaving the page
-        time.sleep(1)
-        return True
+            boxes = fields()
+            got = boxes[number].get("text", "") if len(boxes) > number else ""
+            if (len(got) == len(text)) if secret else (got == text):
+                return True
+        return False
+
+    def fill(user, password):
+        return write(0, user) and write(1, password, secret=True)
 
     server = TestServer()
     server.start()
@@ -73,21 +84,14 @@ def main(t):
 
     # 1. Sign in.
     t.launch()
-    tap("Log in", wait=40)
-    time.sleep(3)
-    boxes = fields()
-    if boxes:
-        press(boxes[0])
-        t.sh(f"input text {server.email}")
-        t.sh("input keyevent 111")
-    tap("Continue", "ContinueButton")
+    tap("Log in", wait=60)
     time.sleep(4)
-    boxes = fields()
-    if boxes:
-        press(boxes[0])
-        t.sh(f"input text {server.password}")
-        t.sh("input keyevent 111")
-    tap("Log in with master password", "LogInWithMasterPasswordButton")
+    print("email typed:", write(0, server.email))
+    tap("MasterPasswordLoginButton", "Log in with master password")
+    time.sleep(5)
+    say("master password")
+    print("password typed:", write(0, server.password, secret=True))
+    tap("LogInWithMasterPasswordButton", "Log in with master password")
     for _ in range(8):
         time.sleep(4)
         say("after sign-in")
