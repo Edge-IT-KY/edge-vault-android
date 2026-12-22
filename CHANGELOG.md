@@ -5,6 +5,13 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.3 (2026-12-22), based on upstream v2026.11.1-bwpm
+
+- New: **Emulator test** workflow (`edge-emulator-test.yml`, `scripts/edge/emulator/`). It installs a Release build
+  over an older one on Android 11, 15 and 16 and checks that it opens, works offline, blocks old builds and shows a
+  readable update screen in light and dark mode, plus the store link on a phone with the Play Store. No app changes.
+- Changed: versionCode 503. No Release build is made for this version.
+
 ## 0.5.2 (2026-12-22), based on upstream v2026.11.1-bwpm
 
 - Fixed: the "Update needed" screen was black text on a black background on most Android versions, and stayed white
