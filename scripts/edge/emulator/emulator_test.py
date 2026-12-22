@@ -1,0 +1,321 @@
+"""Installs the release APKs on an emulator and checks opening, offline use and the force-update screen.
+
+Needs adb, emulator and mitmdump on PATH, an AVD called "test", and apk/old.apk + apk/new.apk.
+Prints one PASS/FAIL line per check and small base64 screenshots; exits 1 when a check fails.
+"""
+import base64
+import glob
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+from PIL import Image
+
+APP = "com.edgeitky.vault"
+STORE_URL = f"https://play.google.com/store/apps/details?id={APP}"
+WORK = tempfile.mkdtemp()
+results = []
+
+
+def run(*cmd, check=False, timeout=120):
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if check and p.returncode:
+        raise RuntimeError(f"{cmd}: {p.stdout} {p.stderr}")
+    return p.stdout + p.stderr
+
+
+def sh(cmd, **kw):
+    return run("adb", "shell", cmd, **kw)
+
+
+def result(name, ok, detail=""):
+    results.append((name, ok))
+    print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}", flush=True)
+
+
+def boot():
+    subprocess.Popen(
+        ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
+         "-gpu", "swiftshader_indirect", "-memory", "3072"],
+        stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
+    )
+    run("adb", "wait-for-device", timeout=300)
+    for _ in range(150):
+        if sh("getprop sys.boot_completed").strip() == "1":
+            break
+        time.sleep(2)
+    else:
+        raise RuntimeError("emulator did not boot")
+    time.sleep(10)
+    for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh(f"settings put global {s} 0")
+    sh("input keyevent 82")
+
+
+def texts():
+    for _ in range(4):
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+        xml = sh("cat /sdcard/ui.xml")
+        found = [t for t in re.findall(r' text="([^"]+)"', xml)]
+        if found:
+            return found, xml
+        time.sleep(1)
+    return [], ""
+
+
+def shot(name):
+    out = tempfile.mkdtemp()
+    run("adb", "emu", "screenrecord", "screenshot", out)
+    time.sleep(1)
+    files = glob.glob(f"{out}/*.png")
+    if not files:
+        print(f"no screenshot for {name}")
+        return
+    im = Image.open(files[0]).convert("RGB")
+    im.thumbnail((360, 800))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=60)
+    print(f"SHOT {name} {base64.b64encode(buf.getvalue()).decode()}", flush=True)
+
+
+def splash_up():
+    return "Splash Screen " + APP in sh("dumpsys window windows")
+
+
+def look():
+    found, xml = texts()
+    return {
+        "update": "Update needed" in found,
+        "splash": splash_up(),
+        "app": APP in xml,
+        "texts": found[:6],
+        "xml": xml,
+    }
+
+
+def brief(s):
+    return f"update screen={s['update']} splash still up={s['splash']} texts={s['texts']}"
+
+
+def launch(cold=True):
+    if cold:
+        sh(f"am force-stop {APP}")
+    sh(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
+       f"-n {component()}")
+
+
+def component():
+    out = sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {APP}")
+    return out.strip().splitlines()[-1]
+
+
+def home():
+    sh("input keyevent KEYCODE_HOME")
+    time.sleep(2)
+
+
+def serve(body=None, delay=0, status=200, real=False):
+    with open(f"{WORK}/control.json", "w") as f:
+        json.dump({"real": real, "body": body, "delay": delay, "status": status}, f)
+
+
+def serve_min(code, delay=0):
+    serve(json.dumps({"min_code": code, "live_code": code}), delay=delay)
+
+
+def min_requests():
+    try:
+        with open(f"{WORK}/requests.log") as f:
+            return [line.strip() for line in f if " MIN " in line]
+    except FileNotFoundError:
+        return []
+
+
+def opens_normally(name, wait=10, need_fetch=None):
+    time.sleep(wait)
+    s = look()
+    n = len(min_requests())
+    ok = s["app"] and bool(s["texts"]) and not s["update"] and not s["splash"]
+    if need_fetch is not None:
+        ok = ok and n > need_fetch
+    result(name, ok, brief(s) + (f" last={min_requests()[-1:]}" if need_fetch is not None else ""))
+    return s
+
+
+def offline(on):
+    word = "disable" if on else "enable"
+    sh(f"svc wifi {word}; svc data {word}")
+    time.sleep(6)
+
+
+def online():
+    return "1 received" in sh("ping -c 1 -W 3 8.8.8.8") or "bytes from" in sh("ping -c 1 -W 3 10.0.2.2")
+
+
+def install_checks():
+    print(run("adb", "install", "apk/old.apk", check=True))
+    old = sh(f"dumpsys package {APP} | grep versionCode")
+    launch()
+    time.sleep(8)
+    print("old app:", old.strip(), look()["texts"])
+    out = run("adb", "install", "-r", "apk/new.apk")
+    new = sh(f"dumpsys package {APP} | grep versionCode")
+    result("updates over the old version", "Success" in out, f"{old.strip()} -> {new.strip()}")
+
+
+def start_proxy():
+    run("adb", "root")
+    time.sleep(4)
+    run("adb", "wait-for-device")
+    serve(real=True)
+    env = dict(os.environ, WORK=WORK)
+    subprocess.Popen(
+        ["mitmdump", "-q", "-p", "8080", "--set", f"confdir={WORK}/ca", "-s",
+         os.path.join(os.path.dirname(__file__), "min_json_proxy.py")],
+        env=env, stdout=open(f"{WORK}/mitm.log", "w"), stderr=subprocess.STDOUT,
+    )
+    ca = f"{WORK}/ca/mitmproxy-ca-cert.pem"
+    for _ in range(30):
+        if os.path.exists(ca):
+            break
+        time.sleep(1)
+    name = run("openssl", "x509", "-subject_hash_old", "-noout", "-in", ca).strip() + ".0"
+    d = "/data/misc/user/0/cacerts-added"
+    sh(f"mkdir -p {d}")
+    run("adb", "push", ca, f"{d}/{name}", check=True)
+    sh(f"chown -R system:system {d}; chmod 755 {d}; chmod 644 {d}/{name}; restorecon -R {d}")
+    sh("settings put global http_proxy 10.0.2.2:8080")
+    time.sleep(2)
+
+
+def full():
+    start_proxy()
+    install_checks()
+
+    # 1. Opens with the real min.json, also after switching away and back.
+    n = len(min_requests())
+    launch()
+    opens_normally("opens with the real min.json", need_fetch=n)
+    shot("normal")
+    for i in (1, 2):
+        n = len(min_requests())
+        home()
+        launch(cold=False)
+        opens_normally(f"no update screen after switching away and back ({i})", wait=6, need_fetch=n)
+
+    # 2. Offline.
+    offline(True)
+    print("still online?", online())
+    result("emulator is really offline", not online())
+    launch()
+    opens_normally("opens offline")
+    home()
+    launch(cold=False)
+    opens_normally("offline, after switching away and back", wait=6)
+    offline(False)
+    for _ in range(20):
+        if online():
+            break
+        time.sleep(2)
+
+    # 3. Not blocked at the boundary, or when the file is broken.
+    for name, kw in (
+        ("min_code equal to this version does not block", {"body": '{"min_code": 500}'}),
+        ("min_code 0 does not block", {"body": '{"min_code": 0}'}),
+        ("broken file does not block", {"body": "not json"}),
+        ("missing file (404) does not block", {"body": "404", "status": 404}),
+    ):
+        serve(**kw)
+        n = len(min_requests())
+        launch()
+        opens_normally(name, wait=6, need_fetch=n)
+
+    # 4. The update screen replaces the app while it is open.
+    serve_min(400)
+    launch()
+    time.sleep(6)
+    home()
+    serve_min(501)
+    launch(cold=False)
+    time.sleep(6)
+    s = look()
+    others = [t for t in s["texts"] if t in ("Log in", "Create account", "Continue")]
+    result("update screen replaces the open app", s["update"] and not s["splash"] and not others, brief(s))
+    shot("update-light")
+    sh("cmd uimode night yes")
+    time.sleep(6)
+    s = look()
+    result("update screen in dark mode", s["update"] and not s["splash"], brief(s) + " (check the picture)")
+    shot("update-dark")
+    sh("cmd uimode night no")
+    time.sleep(6)
+
+    # 5. "Update now" opens the Play listing, and coming back is still blocked.
+    s = look()
+    node = re.search(r'text="Update now".*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s["xml"])
+    if node:
+        x1, y1, x2, y2 = map(int, node.groups())
+        run("adb", "logcat", "-c")
+        sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+        time.sleep(5)
+        started = [line for line in run("adb", "logcat", "-d").splitlines()
+                   if "START u0" in line and "VIEW" in line]
+        intents = [line.strip() for line in sh("dumpsys activity activities").splitlines()
+                   if "play.google.com" in line]
+        result("Update now opens the Play listing", any("play.google.com" in i for i in started + intents),
+               f"{started[:2]} {intents[:2]}")
+        shot("after-update-now")
+        home()
+        launch(cold=False)
+        time.sleep(5)
+        s = look()
+        result("still blocked after coming back", s["update"], brief(s))
+    else:
+        result("Update now opens the Play listing", False, "button not found")
+
+    # 6. Cold starts of a blocked build. The answer can come before or after the first screen is up.
+    for delay in (0, 0.3, 1, 3):
+        good = 0
+        seen = []
+        for _ in range(3):
+            serve_min(501, delay=delay)
+            launch()
+            time.sleep(8 + delay)
+            s = look()
+            good += s["update"] and not s["splash"]
+            seen.append(brief(s))
+        result(f"blocked cold start, answer after {delay} s", good == 3, f"{good}/3 {seen}")
+        shot(f"cold-{delay}")
+
+    # 7. Unblocks when the minimum goes back down.
+    serve_min(400)
+    home()
+    launch(cold=False)
+    opens_normally("opens again when min_code goes back down", wait=8)
+    crashes = [line for line in run("adb", "logcat", "-d", "-b", "crash").splitlines() if APP in line]
+    result("no crashes", not crashes, str(crashes[:3]))
+
+
+def play():
+    install_checks()
+    launch()
+    opens_normally("opens on a phone with the Play Store")
+    sh(f"am start -W -a android.intent.action.VIEW -f 0x10000000 -d '{STORE_URL}'")
+    time.sleep(8)
+    top = [line.strip() for line in sh("dumpsys activity activities").splitlines()
+           if "ResumedActivity" in line]
+    result("the update link opens in the Play Store app", any("com.android.vending" in t for t in top), str(top[:2]))
+    shot("play-link")
+
+
+boot()
+print("Android", sh("getprop ro.build.version.release").strip())
+{"full": full, "play": play}[os.environ["MODE"]]()
+failed = [name for name, ok in results if not ok]
+print(f"{len(results) - len(failed)} passed, {len(failed)} failed: {failed}")
+sys.exit(bool(failed))

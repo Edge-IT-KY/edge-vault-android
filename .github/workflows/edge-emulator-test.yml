@@ -1,0 +1,69 @@
+# Edge IT Vault: installs already-built release APKs on Android emulators and checks that they open, work
+# offline, and that the force-update screen blocks old builds. The real min.json is never changed: a local
+# proxy answers for it, inside this job only. The checks are in scripts/edge/emulator/emulator_test.py.
+name: Emulator test
+
+on:
+  push:
+    branches: [claude/project-thread-mi6pln]
+    paths: [.github/workflows/edge-emulator-test.yml, scripts/edge/emulator/**]
+  workflow_dispatch:
+    inputs:
+      new_run:
+        description: "Release build run id of the version to test"
+        required: true
+      old_run:
+        description: "Release build run id of the version to update from"
+        required: true
+
+permissions:
+  contents: read
+  actions: read # downloads the APKs from the Release build runs
+
+jobs:
+  emulator:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Android 11", api: 30, image: google_apis, mode: full }
+          - { name: "Android 15", api: 35, image: google_apis, mode: full }
+          - { name: "Android 15 with Play Store", api: 35, image: google_apis_playstore, mode: play }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NEW_RUN: ${{ inputs.new_run || '51140837777' }}
+      OLD_RUN: ${{ inputs.old_run || '50666101705' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download the release APKs
+        run: |
+          gh run download "$NEW_RUN" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/new"
+          gh run download "$OLD_RUN" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/old"
+          mkdir -p apk
+          cp "$(find "$RUNNER_TEMP/new" -name '*.apk' | head -1)" apk/new.apk
+          cp "$(find "$RUNNER_TEMP/old" -name '*.apk' | head -1)" apk/old.apk
+          sha256sum apk/*.apk
+
+      - name: Install the emulator and proxy
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          PKG="system-images;android-${{ matrix.api }};${{ matrix.image }};x86_64"
+          (yes || true) | "$SDK/sdkmanager" --install emulator platform-tools "$PKG" > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n test -k "$PKG" -d pixel_5
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" -q install mitmproxy pillow
+
+      - name: Test
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          export PATH="$RUNNER_TEMP/venv/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          python scripts/edge/emulator/emulator_test.py
