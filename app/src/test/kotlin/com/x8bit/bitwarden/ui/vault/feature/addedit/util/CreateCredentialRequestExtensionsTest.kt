@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.ui.vault.feature.addedit.util
 
 import androidx.core.os.bundleOf
 import androidx.credentials.provider.ProviderCreateCredentialRequest
+import com.bitwarden.data.manager.BitwardenPackageManager
 import com.x8bit.bitwarden.data.credentials.model.CreateCredentialRequest
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
@@ -18,6 +19,9 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 class CreateCredentialRequestExtensionsTest {
+    private val bitwardenPackageManager: BitwardenPackageManager = mockk {
+        every { getAppLabelForPackageOrNull(any()) } returns null
+    }
 
     @BeforeEach
     fun setUp() {
@@ -65,6 +69,7 @@ class CreateCredentialRequestExtensionsTest {
                 .toDefaultAddTypeContent(
                     attestationOptions = createMockPasskeyAttestationOptions(1),
                     isIndividualVaultDisabled = false,
+                    bitwardenPackageManager = bitwardenPackageManager,
                 ),
         )
     }
@@ -103,7 +108,41 @@ class CreateCredentialRequestExtensionsTest {
                 .toDefaultAddTypeContent(
                     attestationOptions = createMockPasskeyAttestationOptions(number = 1),
                     isIndividualVaultDisabled = false,
+                    bitwardenPackageManager = bitwardenPackageManager,
                 ),
         )
     }
+
+    @Test
+    fun `toDefaultAddTypeContent for a password saved by a browser should use the site as name`() {
+        every { ProviderCreateCredentialRequest.fromBundle(any()) } returns mockk(relaxed = true) {
+            every { callingRequest.origin } returns "https://www.test.com"
+            every { callingAppInfo.packageName } returns "com.android.chrome"
+        }
+        assertEquals("test.com", createPasswordContent().common.name)
+    }
+
+    @Test
+    fun `toDefaultAddTypeContent for a password saved by an app should use its label as name`() {
+        every { ProviderCreateCredentialRequest.fromBundle(any()) } returns mockk(relaxed = true) {
+            every { callingRequest.origin } returns null
+            every { callingAppInfo.packageName } returns "org.test.app"
+        }
+        every {
+            bitwardenPackageManager.getAppLabelForPackageOrNull("org.test.app")
+        } returns "Test App"
+        assertEquals("Test App", createPasswordContent().common.name)
+    }
+
+    private fun createPasswordContent(): VaultAddEditState.ViewState.Content =
+        CreateCredentialRequest(
+            userId = "mockUserId-1",
+            isUserPreVerified = false,
+            requestData = bundleOf(),
+        )
+            .toDefaultAddTypeContent(
+                attestationOptions = null,
+                isIndividualVaultDisabled = false,
+                bitwardenPackageManager = bitwardenPackageManager,
+            )
 }

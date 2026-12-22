@@ -5,6 +5,16 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.4 (2026-12-22), based on upstream v2026.11.1-bwpm
+
+- Fixed: a new login could be named after an app's package id, such as `com.android.chrome` or `org.something.app`.
+  A login saved on a website is now named after the site (`example.com`, without `www.`, like the browser extension),
+  also when the browser saves it through Android's own password prompt. A login saved in an app gets the app's name.
+  Logins already in the vault keep their names. Code: `DefaultItemNameExtensions.kt`.
+- Changed: the manifest declares that the app looks up apps with a launcher icon, which Android 11 and later requires
+  to read another app's name. It adds no permission, and no list of apps is made or sent.
+- Changed: versionCode 504.
+
 ## 0.5.3 (2026-12-22), based on upstream v2026.11.1-bwpm
 
 - New: **Emulator test** workflow (`edge-emulator-test.yml`, `scripts/edge/emulator/`). It installs a Release build

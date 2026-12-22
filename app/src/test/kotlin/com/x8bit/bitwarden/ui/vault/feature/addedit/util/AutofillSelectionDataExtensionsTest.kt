@@ -1,9 +1,11 @@
 package com.x8bit.bitwarden.ui.vault.feature.addedit.util
 
+import com.bitwarden.data.manager.BitwardenPackageManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -12,6 +14,10 @@ import org.junit.jupiter.api.Test
 import java.util.UUID
 
 class AutofillSelectionDataExtensionsTest {
+    private val bitwardenPackageManager: BitwardenPackageManager = mockk {
+        every { getAppLabelForPackageOrNull(any()) } returns null
+    }
+
     @BeforeEach
     fun setUp() {
         mockkStatic(UUID::randomUUID)
@@ -35,7 +41,10 @@ class AutofillSelectionDataExtensionsTest {
                 framework = AutofillSelectionData.Framework.AUTOFILL,
                 uri = null,
             )
-                .toDefaultAddTypeContent(isIndividualVaultDisabled = false),
+                .toDefaultAddTypeContent(
+                    isIndividualVaultDisabled = false,
+                    bitwardenPackageManager = bitwardenPackageManager,
+                ),
         )
     }
 
@@ -52,7 +61,10 @@ class AutofillSelectionDataExtensionsTest {
                 framework = AutofillSelectionData.Framework.AUTOFILL,
                 uri = null,
             )
-                .toDefaultAddTypeContent(isIndividualVaultDisabled = false),
+                .toDefaultAddTypeContent(
+                    isIndividualVaultDisabled = false,
+                    bitwardenPackageManager = bitwardenPackageManager,
+                ),
         )
     }
 
@@ -62,7 +74,7 @@ class AutofillSelectionDataExtensionsTest {
         assertEquals(
             VaultAddEditState.ViewState.Content(
                 common = VaultAddEditState.ViewState.Content.Common(
-                    name = "www.test.com",
+                    name = "test.com",
                 ),
                 isIndividualVaultDisabled = true,
                 type = VaultAddEditState.ViewState.Content.ItemType.Login(
@@ -81,7 +93,27 @@ class AutofillSelectionDataExtensionsTest {
                 framework = AutofillSelectionData.Framework.AUTOFILL,
                 uri = "https://www.test.com",
             )
-                .toDefaultAddTypeContent(isIndividualVaultDisabled = true),
+                .toDefaultAddTypeContent(
+                    isIndividualVaultDisabled = true,
+                    bitwardenPackageManager = bitwardenPackageManager,
+                ),
         )
+    }
+
+    @Test
+    fun `toDefaultAddTypeContent for a Login in an Android app should use the app label as name`() {
+        every {
+            bitwardenPackageManager.getAppLabelForPackageOrNull("org.test.app")
+        } returns "Test App"
+        val content = AutofillSelectionData(
+            type = AutofillSelectionData.Type.LOGIN,
+            framework = AutofillSelectionData.Framework.AUTOFILL,
+            uri = "androidapp://org.test.app",
+        )
+            .toDefaultAddTypeContent(
+                isIndividualVaultDisabled = false,
+                bitwardenPackageManager = bitwardenPackageManager,
+            )
+        assertEquals("Test App", content.common.name)
     }
 }

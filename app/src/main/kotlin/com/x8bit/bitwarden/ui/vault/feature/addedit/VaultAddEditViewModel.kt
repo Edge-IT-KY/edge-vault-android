@@ -10,6 +10,7 @@ import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.manager.toast.ToastManager
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.takeUntilLoaded
+import com.bitwarden.data.manager.BitwardenPackageManager
 import com.bitwarden.data.repository.util.baseWebVaultUrlOrDefault
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.ui.platform.base.BackgroundEvent
@@ -149,6 +150,7 @@ class VaultAddEditViewModel @Inject constructor(
     private val firstTimeActionManager: FirstTimeActionManager,
     private val environmentRepository: EnvironmentRepository,
     private val premiumStateManager: PremiumStateManager,
+    bitwardenPackageManager: BitwardenPackageManager,
 ) : BaseViewModel<VaultAddEditState, VaultAddEditEvent, VaultAddEditAction>(
     // We load the state from the savedStateHandle for testing purposes.
     initialState = savedStateHandle[KEY_STATE]
@@ -199,11 +201,18 @@ class VaultAddEditViewModel @Inject constructor(
                 viewState = when (vaultAddEditType) {
                     is VaultAddEditType.AddItem -> {
                         autofillSelectionData
-                            ?.toDefaultAddTypeContent(isIndividualVaultDisabled)
-                            ?: autofillSaveItem?.toDefaultAddTypeContent(isIndividualVaultDisabled)
+                            ?.toDefaultAddTypeContent(
+                                isIndividualVaultDisabled = isIndividualVaultDisabled,
+                                bitwardenPackageManager = bitwardenPackageManager,
+                            )
+                            ?: autofillSaveItem?.toDefaultAddTypeContent(
+                                isIndividualVaultDisabled = isIndividualVaultDisabled,
+                                bitwardenPackageManager = bitwardenPackageManager,
+                            )
                             ?: providerCreateCredentialRequest?.toDefaultAddTypeContent(
                                 attestationOptions = fido2AttestationOptions,
                                 isIndividualVaultDisabled = isIndividualVaultDisabled,
+                                bitwardenPackageManager = bitwardenPackageManager,
                             )
                             ?: totpData?.toDefaultAddTypeContent(isIndividualVaultDisabled)
                             ?: VaultAddEditState.ViewState.Content(

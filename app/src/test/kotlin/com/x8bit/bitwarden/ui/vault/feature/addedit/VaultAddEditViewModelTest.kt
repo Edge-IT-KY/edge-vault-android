@@ -13,6 +13,7 @@ import com.bitwarden.core.data.manager.model.FlagKey
 import com.bitwarden.core.data.manager.toast.ToastManager
 import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
+import com.bitwarden.data.manager.BitwardenPackageManager
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.send.SendView
@@ -246,6 +247,9 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         every { getFeatureFlag(FlagKey.Vfo1Foundation) } answers { mutableVfo1FoundationFlow.value }
         every { getFeatureFlagFlow(FlagKey.Vfo1Foundation) } returns mutableVfo1FoundationFlow
     }
+    private val bitwardenPackageManager: BitwardenPackageManager = mockk {
+        every { getAppLabelForPackageOrNull(any()) } returns null
+    }
     private val buildInfoManager: BuildInfoManager = mockk {
         every { isFdroid } returns false
     }
@@ -440,6 +444,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         )
         val autofillContentState = autofillSelectionData.toDefaultAddTypeContent(
             isIndividualVaultDisabled = false,
+            bitwardenPackageManager = bitwardenPackageManager,
         )
         val vaultAddEditType = VaultAddEditType.AddItem()
         val vaultItemCipherType = VaultItemCipherType.LOGIN
@@ -474,7 +479,10 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         specialCircumstanceManager.specialCircumstance = SpecialCircumstance.AutofillSave(
             autofillSaveItem = autofillSaveItem,
         )
-        val autofillContentState = autofillSaveItem.toDefaultAddTypeContent(false)
+        val autofillContentState = autofillSaveItem.toDefaultAddTypeContent(
+            isIndividualVaultDisabled = false,
+            bitwardenPackageManager = bitwardenPackageManager,
+        )
         val vaultAddEditType = VaultAddEditType.AddItem()
         val vaultItemCipherType = VaultItemCipherType.LOGIN
         val initState = createVaultAddItemState(
@@ -515,6 +523,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
         val fido2ContentState = createCredentialRequest.toDefaultAddTypeContent(
             attestationOptions = createMockPasskeyAttestationOptions(number = 1),
             isIndividualVaultDisabled = false,
+            bitwardenPackageManager = bitwardenPackageManager,
         )
         val vaultAddEditType = VaultAddEditType.AddItem()
         val vaultItemCipherType = VaultItemCipherType.LOGIN
@@ -6644,6 +6653,7 @@ class VaultAddEditViewModelTest : BaseViewModelTest() {
             firstTimeActionManager = firstTimeActionManager,
             environmentRepository = environmentRepository,
             premiumStateManager = premiumStateManager,
+            bitwardenPackageManager = bitwardenPackageManager,
         )
 
     private fun createVaultData(

@@ -1,6 +1,6 @@
 package com.x8bit.bitwarden.ui.vault.feature.addedit.util
 
-import com.bitwarden.ui.platform.base.util.toHostOrPathOrNull
+import com.bitwarden.data.manager.BitwardenPackageManager
 import com.x8bit.bitwarden.data.autofill.model.AutofillSelectionData
 import com.x8bit.bitwarden.ui.vault.feature.addedit.VaultAddEditState
 import com.x8bit.bitwarden.ui.vault.feature.addedit.model.UriItem
@@ -12,9 +12,9 @@ import java.util.UUID
  */
 fun AutofillSelectionData.toDefaultAddTypeContent(
     isIndividualVaultDisabled: Boolean,
+    bitwardenPackageManager: BitwardenPackageManager,
 ): VaultAddEditState.ViewState.Content {
     val uri = this.uri
-    val simpleUri = uri?.toHostOrPathOrNull()
     val defaultAddType = when (this.type) {
         AutofillSelectionData.Type.CARD -> {
             VaultAddEditState.ViewState.Content.ItemType.Card()
@@ -39,7 +39,7 @@ fun AutofillSelectionData.toDefaultAddTypeContent(
     }
     return VaultAddEditState.ViewState.Content(
         common = VaultAddEditState.ViewState.Content.Common(
-            name = simpleUri.orEmpty(),
+            name = uri?.toDefaultItemName(bitwardenPackageManager).orEmpty(),
         ),
         isIndividualVaultDisabled = isIndividualVaultDisabled,
         type = defaultAddType,
