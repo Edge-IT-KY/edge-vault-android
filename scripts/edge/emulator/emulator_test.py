@@ -215,7 +215,7 @@ def start_proxy():
     serve(real=True)
     env = dict(os.environ, WORK=WORK)
     subprocess.Popen(
-        ["mitmdump", "-q", "-p", "8080", "--set", f"confdir={WORK}/ca", "-s",
+        ["mitmdump", "-q", "-p", "8080", "--set", "connection_strategy=lazy", "--set", f"confdir={WORK}/ca", "-s",
          os.path.join(os.path.dirname(__file__), "min_json_proxy.py")],
         env=env, stdout=open(f"{WORK}/mitm.log", "w"), stderr=subprocess.STDOUT,
     )
@@ -363,9 +363,15 @@ def play():
     shot("play-link")
 
 
-boot()
-print("Android", sh("getprop ro.build.version.release").strip())
-{"full": full, "play": play}[os.environ["MODE"]]()
-failed = [name for name, ok in results if not ok]
-print(f"{len(results) - len(failed)} passed, {len(failed)} failed: {failed}")
-sys.exit(bool(failed))
+def vault():
+    import vault_checks
+    vault_checks.main(sys.modules[__name__])
+
+
+if __name__ == "__main__":
+    boot()
+    print("Android", sh("getprop ro.build.version.release").strip())
+    {"full": full, "play": play, "vault": vault}[os.environ["MODE"]]()
+    failed = [name for name, ok in results if not ok]
+    print(f"{len(results) - len(failed)} passed, {len(failed)} failed: {failed}")
+    sys.exit(bool(failed))
