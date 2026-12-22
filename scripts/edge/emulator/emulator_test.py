@@ -20,6 +20,7 @@ APP = "com.edgeitky.vault"
 STORE_URL = f"https://play.google.com/store/apps/details?id={APP}"
 WORK = tempfile.mkdtemp()
 results = []
+pictures = {}
 
 
 def run(*cmd, check=False, timeout=120):
@@ -71,6 +72,16 @@ def texts():
     return [], ""
 
 
+def readable(name, xml, text):
+    """Whether [text] stands out from its background in the last picture saved as [name]."""
+    node = re.search(rf'text="{re.escape(text)}".*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    im = pictures.get(name)
+    if not node or im is None:
+        return False
+    dark, light = im.convert("L").crop(tuple(map(int, node.groups()))).getextrema()
+    return light - dark > 100
+
+
 def shot(name):
     out = tempfile.mkdtemp()
     run("adb", "emu", "screenrecord", "screenshot", out)
@@ -80,6 +91,7 @@ def shot(name):
         print(f"no screenshot for {name}")
         return
     im = Image.open(files[0]).convert("RGB")
+    pictures[name] = im.copy()
     im.thumbnail((360, 800))
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=60)
@@ -87,7 +99,10 @@ def shot(name):
 
 
 def splash_up():
-    return "Splash Screen " + APP in sh("dumpsys window windows")
+    # The window can stay listed after it is gone, so only count one that is on screen.
+    windows = re.split(r"\n\s*Window #\d+ ", sh("dumpsys window windows"))
+    return any("Splash Screen " + APP in w.split("\n")[0] and "isOnScreen=true" in w and "isVisible=true" in w
+               for w in windows)
 
 
 def look():
@@ -250,11 +265,19 @@ def full():
     others = [t for t in s["texts"] if t in ("Log in", "Create account", "Continue")]
     result("update screen replaces the open app", s["update"] and not s["splash"] and not others, brief(s))
     shot("update-light")
+    result("update message is readable, light mode", readable("update-light", s["xml"], "Update needed"))
     sh("cmd uimode night yes")
     time.sleep(6)
     s = look()
-    result("update screen in dark mode", s["update"] and not s["splash"], brief(s) + " (check the picture)")
+    result("update screen in dark mode", s["update"] and not s["splash"], brief(s))
     shot("update-dark")
+    result("update message is readable, dark mode", readable("update-dark", s["xml"], "Update needed"))
+    launch()
+    time.sleep(8)
+    s = look()
+    shot("update-dark-cold")
+    result("update message is readable, opened in dark mode", readable("update-dark-cold", s["xml"], "Update needed"),
+           brief(s))
     sh("cmd uimode night no")
     time.sleep(6)
 
