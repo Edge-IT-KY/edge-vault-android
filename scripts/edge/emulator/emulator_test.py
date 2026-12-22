@@ -40,6 +40,11 @@ def result(name, ok, detail=""):
 
 
 def boot():
+    # The Play Store image only trusts the adb key that exists when the emulator starts.
+    key = os.path.expanduser("~/.android/adbkey")
+    if not os.path.exists(key):
+        run("adb", "keygen", key, check=True)
+    run("adb", "start-server", check=True)
     emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
          "-gpu", "swiftshader_indirect", "-memory", "3072"],
