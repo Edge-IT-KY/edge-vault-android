@@ -81,7 +81,20 @@ jobs:
           echo no | "$SDK/avdmanager" create avd -n test -k "$PKG" -d pixel_5
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" -q install mitmproxy pillow cryptography
-          if [ "${{ matrix.mode }}" = vault ]; then scripts/edge/emulator/sample-app/build.sh "$PWD/apk/shop.apk"; fi
+          if [ "${{ matrix.mode }}" = vault ]; then
+            scripts/edge/emulator/sample-app/build.sh "$PWD/apk/shop.apk"
+            # The newest Firefox release from Mozilla, checked against Mozilla's own list of checksums.
+            BASE=https://archive.mozilla.org/pub/fenix/releases
+            V="$(curl -fsSL "$BASE/" | grep -oE 'releases/[0-9]+\.[0-9.]+/' | grep -oE '[0-9][0-9.]+[0-9]' | sort -V | tail -1)"
+            FILE="android/fenix-$V-android-x86_64/fenix-$V.multi.android-x86_64.apk"
+            echo "Firefox $V"
+            if curl -fsSL "$BASE/$V/$FILE" -o firefox.tmp; then
+              curl -fsSL "$BASE/$V/SHA256SUMS" | grep -F "$(sha256sum firefox.tmp | cut -d' ' -f1)" && mv firefox.tmp apk/firefox.apk \
+                || echo "Firefox: checksum not confirmed, not used"
+            else
+              curl -fsSL "$BASE/$V/android/" | grep -oE '>[^<]+/<' || true
+            fi
+          fi
 
       - name: Test
         env:

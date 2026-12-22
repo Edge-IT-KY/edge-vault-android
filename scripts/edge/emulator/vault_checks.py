@@ -4,6 +4,7 @@ Runs against test_server.py, never the live server. What was saved is read back 
 result doesn't depend on reading the vault's screens.
 """
 import json
+import os
 import re
 import time
 
@@ -57,20 +58,30 @@ def main(t):
         print(f"screen, {where}:", [n["text"] for n in nodes() if n.get("text")][:16], flush=True)
 
     def write(number, text, secret=False):
-        """Types [text] into the field with this number, and again if a slow emulator dropped characters."""
+        """Types [text] into the field with this number or id, and again if a slow emulator dropped characters."""
+        find = fields
+        if isinstance(number, str):
+            wanted, number = number, 0
+
+            def find():
+                return [n for n in nodes() if n.get("resource-id", "").split("/")[-1] == wanted]
+
         for _ in range(3):
-            boxes = fields()
+            boxes = find()
             if len(boxes) <= number:
                 time.sleep(3)
                 continue
             press(boxes[number])
-            time.sleep(2)
+            time.sleep(3)
             if boxes[number].get("text"):
                 t.sh("input keyevent 123; input keyevent " + " ".join(["67"] * 45))  # end of the text, then delete it
                 time.sleep(1)
-            t.sh("; ".join(f"input text {text[i:i + 3]}" for i in range(0, len(text), 3)))
+            # The autofill popup opens and closes on the first characters, and keys pressed meanwhile are lost.
+            parts = [text[0], text[1]] + [text[i:i + 3] for i in range(2, len(text), 3)]
+            t.sh(f"input text {parts[0]}; sleep 2; input text {parts[1]}; sleep 2; "
+                 + "; ".join(f"input text {x}" for x in parts[2:]))
             time.sleep(2)
-            boxes = fields()
+            boxes = find()
             got = boxes[number].get("text", "") if len(boxes) > number else ""
             if (len(got) == len(text)) if secret else (got == text):
                 return True
@@ -120,9 +131,18 @@ def main(t):
     t.sh(f"settings put secure autofill_service {AUTOFILL}")
     print("autofill service:", t.sh("settings get secure autofill_service").strip())
 
+    def saved_as(name, user, expected, detail):
+        """Presses Save in the vault, then reads the new login back from the server."""
+        say(f"{name}, vault")
+        t.shot(f"{name}-vault")
+        tap("SaveButton", "Save", wait=10)
+        time.sleep(6)
+        saved = [x for x in server.logins() if x["username"] == user]
+        t.result(f"{name}: login saved as \"{expected}\"", [x["name"] for x in saved] == [expected],
+                 f"{detail} saved={saved}")
+
     def saves(name, open_form, submit, user, expected):
         """Fills a new login into a form, takes the save prompt, and checks the name the vault gave it."""
-        before = len(server.logins())
         open_form()
         filled = fill(user, "Pass" + user)
         t.shot(f"{name}-form")
@@ -132,14 +152,23 @@ def main(t):
         t.shot(f"{name}-prompt")
         asked = tap("autofill_save_yes", wait=12)
         time.sleep(5)
-        say(f"{name}, vault")
-        t.shot(f"{name}-vault")
-        tap("SaveButton", "Save", wait=10)
-        time.sleep(6)
-        logins = server.logins()
-        saved = [x for x in logins if x["username"] == user]
-        t.result(f"{name}: login saved as \"{expected}\"", len(logins) > before and [x["name"] for x in saved] == [expected],
-                 f"filled={filled} prompt={asked} saved={saved}")
+        saved_as(name, user, expected, f"filled={filled} prompt={asked}")
+
+    def adds(name, open_form, user, expected):
+        """Goes from the autofill suggestion on an empty form to the vault, and adds a login there."""
+        open_form()
+        boxes = fields()
+        if boxes:
+            press(boxes[0])
+        time.sleep(4)
+        went = tap("Go to my vault")
+        time.sleep(5)
+        say(f"{name}, from the suggestion")
+        t.shot(f"{name}-list")
+        added = tap("AddItemButton", "Add login", "Add an item", "Save login")
+        time.sleep(4)
+        typed = write("LoginUsernameEntry", user)
+        saved_as(name, user, expected, f"suggestion={went} add={added} typed={typed}")
 
     def offers(name, open_form, user):
         open_form()
@@ -148,8 +177,10 @@ def main(t):
             press(boxes[0])
         time.sleep(5)
         t.shot(f"{name}-offer")
-        on_screen = [n["text"] for n in nodes() if n.get("text")]
-        t.result(f"{name}: the saved login is offered again", any(user in x for x in on_screen), str(on_screen))
+        # The suggestion must be the vault's: browsers remember what was typed before as well.
+        seen = [(n["text"], n.get("package")) for n in nodes() if user in n.get("text", "")]
+        say(f"{name}, offer")
+        t.result(f"{name}: the saved login is offered again", any(p == t.APP for _, p in seen), str(seen))
 
     # 2. A website in Chrome.
     t.sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
@@ -179,7 +210,9 @@ def main(t):
         tap("No thanks", wait=1)
         say("Chrome")
 
-    saves("chrome", chrome, "Sign in now", "chromeuser", "example.com")
+    # These images have Chrome 83 and 124. The vault never offers to save a password there: Android masks it.
+    print("NOT TESTED | the save prompt in Chrome, which needs Chrome 135 or newer")
+    adds("chrome", chrome, "chromeuser", "example.com")
     offers("chrome", chrome, "chromeuser")
 
     # 3. An ordinary app.
@@ -192,4 +225,37 @@ def main(t):
 
     saves("app", shop, "Sign in now", "shopuser", "Edge Test Shop")
     offers("app", shop, "shopuser")
+
+    # 4. Android's own password prompt, from Android 14.
+    if int(t.sh("getprop ro.build.version.sdk")) >= 34:
+        provider = f"{t.APP}/com.x8bit.bitwarden.Autofill.CredentialProviderService"
+        t.sh(f"settings put secure credential_service {provider}; settings put secure credential_service_primary {provider}")
+        time.sleep(3)
+        shop()
+        typed = fill("systemuser", "Passsystemuser")
+        tap("Save with Android")
+        time.sleep(6)
+        say("Android's prompt")
+        t.shot("android-prompt")
+        asked = tap("Continue", "Create", "Save password", "Save", "Edge IT Vault")
+        time.sleep(6)
+        saved_as("android-prompt", "systemuser", "Edge Test Shop", f"typed={typed} prompt={asked}")
+    else:
+        print("NOT TESTED | Android's own password prompt, which needs Android 14 or newer")
+
+    # 5. Firefox. It doesn't trust the test's certificate, so the page is opened without encryption.
+    if os.path.exists("apk/firefox.apk"):
+        print(t.run("adb", "install", "apk/firefox.apk", check=True))
+
+        def firefox():
+            t.sh("am force-stop org.mozilla.firefox")
+            t.sh(f"am start -W -a android.intent.action.VIEW -d http://{SITE}/login -p org.mozilla.firefox")
+            time.sleep(15)
+            tap("Not now", "Skip", "Dismiss", wait=2)
+            say("Firefox")
+
+        saves("firefox", firefox, "Sign in now", "foxuser", "example.com")
+        offers("firefox", firefox, "foxuser")
+    else:
+        print("NOT TESTED | Firefox, which could not be downloaded")
     print("saved in the test vault:", server.logins())
