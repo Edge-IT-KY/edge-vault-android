@@ -5,6 +5,13 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.2 (2026-12-22), based on upstream v2026.11.1-bwpm
+
+- Fixed: the "Update needed" screen was black text on a black background on most Android versions, and stayed white
+  in dark mode on Android 15. It now paints the app's own background and text colors in light and dark mode.
+  Code: `EdgeForceUpdate.kt` (+ `EdgeForceUpdateScreenTest.kt`).
+- Changed: versionCode 502.
+
 ## 0.5.1 (2026-12-22), based on upstream v2026.11.1-bwpm
 
 - Fixed: the Google Play description no longer offers the accessibility autofill service, which was removed in 0.2.4.

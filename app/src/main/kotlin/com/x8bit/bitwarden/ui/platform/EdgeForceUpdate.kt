@@ -2,6 +2,7 @@ package com.x8bit.bitwarden.ui.platform
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -91,12 +93,17 @@ fun EdgeForceUpdateGate(content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * The "Update now" screen. It replaces the NavHost, which normally paints the app background, so it must set its
+ * own background and text colors: the window behind it is transparent (black) on most Android versions.
+ */
 @Composable
-private fun EdgeForceUpdateScreen() {
+internal fun EdgeForceUpdateScreen() {
     val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(BitwardenTheme.colorScheme.background.primary)
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -104,6 +111,7 @@ private fun EdgeForceUpdateScreen() {
         Text(
             text = "Update needed",
             style = MaterialTheme.typography.headlineMedium,
+            color = BitwardenTheme.colorScheme.text.primary,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -111,6 +119,7 @@ private fun EdgeForceUpdateScreen() {
             text = "This version of Edge IT Vault is out of date. Update it from Google Play to keep " +
                 "using it. Your vault is safe and nothing was lost.",
             style = MaterialTheme.typography.bodyLarge,
+            color = BitwardenTheme.colorScheme.text.primary,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(24.dp))
