@@ -49,9 +49,8 @@ jobs:
           - { name: "Android 14, passkeys", api: 34, image: google_apis, mode: passkey }
           - { name: "Android 15, passkeys", api: 35, image: google_apis, mode: passkey }
           - { name: "Android 16 QPR2, passkeys", api: "36.1", image: google_apis, mode: passkey, mb: "4096", nav: "1" }
-          - { name: "Android 16 QPR2, passkeys, swangle", api: "36.1", image: google_apis, mode: passkey, mb: "4096", nav: "1", gpu: swangle }
-          - { name: "Android 16 QPR2, passkeys, lavapipe", api: "36.1", image: google_apis, mode: passkey, mb: "4096", nav: "1", gpu: lavapipe }
-          - { name: "Android 16 QPR2, passkeys, host", api: "36.1", image: google_apis, mode: passkey, mb: "4096", nav: "1", gpu: host }
+          - { name: "Android 16 QPR2, passkeys, no shared slots", api: "36.1", image: google_apis, mode: passkey, mb: "4096", nav: "1", feature: "-HasSharedSlotsHostMemoryAllocator" }
+          - { name: "Android 16 QPR2, passkeys, no direct memory", api: "36.1", image: google_apis, mode: passkey, mb: "4096", nav: "1", feature: "-GLDirectMem" }
     env:
       GH_TOKEN: ${{ github.token }}
       IN_NEW: ${{ inputs.new_run }}
@@ -115,6 +114,7 @@ jobs:
           MODE: ${{ matrix.mode }}
           EMULATOR_MB: ${{ matrix.mb || '3072' }}
           EMULATOR_GPU: ${{ matrix.gpu }}
+          EMULATOR_FEATURE: ${{ matrix.feature }}
           NAV_BUTTONS: ${{ matrix.nav }}
         run: |
           export PATH="$RUNNER_TEMP/venv/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"

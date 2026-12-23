@@ -53,7 +53,8 @@ def boot():
     run("adb", "start-server", check=True)
     emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
-         "-gpu", os.environ.get("EMULATOR_GPU") or "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072")],
+         "-gpu", os.environ.get("EMULATOR_GPU") or "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072"),
+         *(["-feature", os.environ["EMULATOR_FEATURE"]] if os.environ.get("EMULATOR_FEATURE") else [])],
         stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
     )
     for _ in range(180):
