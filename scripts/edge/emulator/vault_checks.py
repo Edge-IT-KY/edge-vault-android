@@ -178,19 +178,24 @@ def main(t):
 
     def adds(name, open_form, user, expected):
         """Goes from the autofill suggestion on an empty form to the vault, and adds a login there."""
-        open_form()
-        boxes = fields()
-        if boxes:
-            press(boxes[0])
-        time.sleep(4)
-        went = tap("Go to my vault")
+        # A slow emulator can miss the first tap on a page that just opened. The result says how many tries it took.
+        for attempt in (1, 2, 3):
+            open_form()
+            boxes = fields()
+            if boxes:
+                press(boxes[0])
+            time.sleep(4)
+            went = tap("Go to my vault")
+            if went:
+                break
+            print(f"{name}, try {attempt}: no suggestion, {len(boxes)} fields", flush=True)
         time.sleep(5)
         say(f"{name}, from the suggestion")
         t.shot(f"{name}-list")
         added = tap("AddItemButton", "Add login", "Add an item", "Save login")
         time.sleep(4)
         typed = write("LoginUsernameEntry", user)
-        return saved_as(name, user, expected, f"suggestion={went} add={added} typed={typed}")
+        return saved_as(name, user, expected, f"suggestion={went} on try {attempt} add={added} typed={typed}")
 
     def offered_by_log():
         """Newer web pages close the suggestions as soon as the screen is read, so also look at what Android showed:
