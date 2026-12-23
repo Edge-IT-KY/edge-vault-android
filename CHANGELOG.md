@@ -12,7 +12,15 @@ client compatibility.
   never autofilled had only the upstream package ids; it now has ours too. Code: `AutofillParserImpl.kt`.
 - Fixed: the "Password generator" and "My vault" shortcuts (press and hold the app icon) pointed at the upstream app's
   package id instead of ours. Code: `res/xml/shortcuts.xml`.
-- Changed: versionCode 506. 0.5.5 is taken by another change.
+- Changed: versionCode 506.
+
+## 0.5.5 (2026-12-22), based on upstream v2026.11.1-bwpm
+
+- Changed: new passkeys identify themselves with Edge IT Vault's own provider ID, the same one the browser extension
+  uses, instead of the upstream one, so sites stop calling them by the upstream name. Sites show a generic name until
+  the ID is listed with the FIDO Metadata Service. Passkeys already saved still sign in and keep their old label.
+  Code: `PublicKeyCredentialAuthenticatorAttestationResponseExtensions.kt`.
+- Changed: versionCode 505.
 
 ## 0.5.4 (2026-12-22), based on upstream v2026.11.1-bwpm
 
