@@ -5,6 +5,15 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.6 (2026-12-23), based on upstream v2026.11.1-bwpm
+
+- Fixed: with the vault set as the phone's autofill service, unlocking it with the master password made Android ask to
+  save that password as a login, and the vault offered suggestions on its own sign-in fields. The list of apps that are
+  never autofilled had only the upstream package ids; it now has ours too. Code: `AutofillParserImpl.kt`.
+- Fixed: the "Password generator" and "My vault" shortcuts (press and hold the app icon) pointed at the upstream app's
+  package id instead of ours. Code: `res/xml/shortcuts.xml`.
+- Changed: versionCode 506.
+
 ## 0.5.5 (2026-12-22), based on upstream v2026.11.1-bwpm
 
 - Changed: new passkeys identify themselves with Edge IT Vault's own provider ID, the same one the browser extension
