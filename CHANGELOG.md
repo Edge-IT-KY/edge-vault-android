@@ -5,6 +5,14 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.7 (2026-12-23), based on upstream v2026.11.1-bwpm
+
+- New: the Emulator test workflow also runs signed-in checks on a throwaway server with a made-up account: still signed
+  in after an update, the names given to saved logins, saving and filling in an app, a web page and Chrome, no save
+  prompt for the vault's own master password, no suggestions on the vault's own fields, and the app icon shortcuts.
+- New: it also makes and uses passkeys, in an app and on a website in Chrome, including one saved by the older version.
+- Changed: versionCode 507. No app changes. No Release build is made for this version.
+
 ## 0.5.6 (2026-12-23), based on upstream v2026.11.1-bwpm
 
 - Fixed: with the vault set as the phone's autofill service, unlocking it with the master password made Android ask to
