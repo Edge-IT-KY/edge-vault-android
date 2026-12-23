@@ -92,13 +92,17 @@ def no_keyboards():
         for keyboard in on:
             sh(f"ime disable {keyboard}")
         time.sleep(5)
+    if int(sh("getprop ro.build.version.sdk").strip() or 0) >= 36:
+        # From Android 16, Gboard still opens over the buttons after "ime disable", so switch the whole app off.
+        for package in {x.split("/")[0] for x in found if "inputmethod" in x.split("/")[0]}:
+            print(sh(f"pm disable-user --user 0 {package}").strip(), flush=True)
     print("keyboards turned off:", found, "still on:", sh("ime list -s").split(), flush=True)
     return found
 
 
 def keyboards_on(names):
     for name in names:
-        sh(f"ime enable {name}")
+        sh(f"pm enable {name.split('/')[0]}; ime enable {name}")
 
 
 def texts():
