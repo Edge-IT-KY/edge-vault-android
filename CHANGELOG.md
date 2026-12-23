@@ -5,6 +5,14 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.5 (2026-12-22), based on upstream v2026.11.1-bwpm
+
+- Changed: new passkeys identify themselves with Edge IT Vault's own provider ID, the same one the browser extension
+  uses, instead of the upstream one, so sites stop calling them by the upstream name. Sites show a generic name until
+  the ID is listed with the FIDO Metadata Service. Passkeys already saved still sign in and keep their old label.
+  Code: `PublicKeyCredentialAuthenticatorAttestationResponseExtensions.kt`.
+- Changed: versionCode 505.
+
 ## 0.5.4 (2026-12-22), based on upstream v2026.11.1-bwpm
 
 - Fixed: a new login could be named after an app's package id, such as `com.android.chrome` or `org.something.app`.
