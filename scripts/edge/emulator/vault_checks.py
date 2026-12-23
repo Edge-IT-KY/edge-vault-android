@@ -4,7 +4,6 @@ Runs against test_server.py, never the live server. What was saved is read back 
 result doesn't depend on reading the vault's screens.
 """
 import json
-import os
 import re
 import time
 
@@ -95,7 +94,7 @@ def main(t):
     server = TestServer()
     server.start()
     t.start_proxy()
-    print(t.run("adb", "install", "apk/new.apk", check=True))
+    print(t.run("adb", "install", "apk/old.apk", check=True))
     print("version:", t.sh(f"dumpsys package {t.APP} | grep versionCode").strip())
     # The stylus tip of newer versions covers the first field that gets the focus.
     t.sh("settings put secure stylus_handwriting_enabled 0; settings put secure show_ime_with_hard_keyboard 0")
@@ -129,6 +128,7 @@ def main(t):
     t.sh("settings put global autofill_compat_mode_allowed_packages 'com.android.chrome[url_bar]'")
     t.sh("device_config put autofill compat_mode_allowed_packages 'com.android.chrome[url_bar]'")
     t.sh(f"settings put secure autofill_service {AUTOFILL}")
+    t.sh("cmd autofill set log_level debug")
     print("autofill service:", t.sh("settings get secure autofill_service").strip())
 
     def saved_as(name, user, expected, detail):
@@ -139,8 +139,12 @@ def main(t):
         tap("SaveButton", "Save", wait=10)
         time.sleep(6)
         saved = [x for x in server.logins() if x["username"] == user]
-        t.result(f"{name}: login saved as \"{expected}\"", [x["name"] for x in saved] == [expected],
-                 f"{detail} saved={saved}")
+        names = [x["name"] for x in saved]
+        if expected is None:
+            print(f"{name}: {detail} saved={saved}")
+        else:
+            t.result(f"{name}: login saved as \"{expected}\"", names == [expected], f"{detail} saved={saved}")
+        return names
 
     def saves(name, open_form, submit, user, expected):
         """Fills a new login into a form, takes the save prompt, and checks the name the vault gave it."""
@@ -152,6 +156,10 @@ def main(t):
         say(f"{name}, after submit")
         t.shot(f"{name}-prompt")
         asked = tap("autofill_save_yes", wait=12)
+        if not asked:
+            # Why Android showed no save prompt. The only account and logins here are made up by this test.
+            log = t.sh("logcat -d -t 3000 | grep -iE 'autofill|SaveUi' | tail -60")
+            print("\n".join("autofill log: " + x[:260] for x in log.splitlines()), flush=True)
         time.sleep(5)
         saved_as(name, user, expected, f"filled={filled} prompt={asked}")
 
@@ -169,7 +177,7 @@ def main(t):
         added = tap("AddItemButton", "Add login", "Add an item", "Save login")
         time.sleep(4)
         typed = write("LoginUsernameEntry", user)
-        saved_as(name, user, expected, f"suggestion={went} add={added} typed={typed}")
+        return saved_as(name, user, expected, f"suggestion={went} add={added} typed={typed}")
 
     def offers(name, open_form, user):
         open_form()
@@ -198,6 +206,8 @@ def main(t):
     try:
         settings = json.loads(t.sh(f"cat {prefs}"))
         settings.update(credentials_enable_service=False, credentials_enable_autosignin=False)
+        # Chrome 135 and newer: "Autofill using another service", in Chrome's settings.
+        settings.setdefault("autofill", {})["using_virtual_view_structure"] = True
         with open("chrome-preferences.json", "w") as f:
             json.dump(settings, f)
         t.run("adb", "push", "chrome-preferences.json", "/data/local/tmp/prefs.json", check=True)
@@ -212,11 +222,30 @@ def main(t):
         tap("No thanks", wait=1)
         say("Chrome")
 
+    # The older version saves a login, then the new one is installed over it, still signed in.
+    before = adds("before the update", chrome, "olduser", None)
+    t.run("adb", "install", "-r", "apk/new.apk", check=True)
+    print("version:", t.sh(f"dumpsys package {t.APP} | grep versionCode").strip())
+    t.launch()
+    time.sleep(12)
+    say("after the update")
+    if fields():
+        write(0, server.password, secret=True)
+        tap("UnlockVaultButton", "Unlock")
+        time.sleep(10)
+    say("after unlocking")
+    t.shot("after-update")
+    t.result("still signed in after the update", any(n.get("text") in ("My vault", "Vault") for n in nodes()))
+    after = [x["name"] for x in server.logins() if x["username"] == "olduser"]
+    t.result("a login saved before the update keeps its name", len(before) == 1 and after == before, f"{before} -> {after}")
+
     # Before Chrome 135 the vault can't see the website, and never offers to save: Android masks the password.
     # So there the best name is the browser's own.
     if chrome_version < 135:
         print("NOT TESTED | the save prompt in Chrome, which needs Chrome 135 or newer")
-    adds("chrome", chrome, "chromeuser", "example.com" if chrome_version >= 135 else "Chrome")
+        adds("chrome", chrome, "chromeuser", "Chrome")
+    else:
+        saves("chrome", chrome, "Sign in now", "chromeuser", "example.com")
     offers("chrome", chrome, "chromeuser")
 
     # 3. An ordinary app.
@@ -229,6 +258,15 @@ def main(t):
 
     saves("app", shop, "Sign in now", "shopuser", "Edge Test Shop")
     offers("app", shop, "shopuser")
+
+    # The same website form in a web page inside an app. The vault gets the address as it does from newer browsers.
+    def web():
+        t.sh(f"am force-stop {SHOP}")
+        t.sh(f"am start -W -n {SHOP}/.MainActivity --es page http://{SITE}/login")
+        time.sleep(8)
+
+    saves("web page", web, "Sign in now", "webuser", "example.com")
+    offers("web page", web, "webuser")
 
     # 4. Android's own password prompt, from Android 14.
     if int(t.sh("getprop ro.build.version.sdk")) >= 34:
@@ -247,19 +285,6 @@ def main(t):
     else:
         print("NOT TESTED | Android's own password prompt, which needs Android 14 or newer")
 
-    # 5. Firefox. It doesn't trust the test's certificate, so the page is opened without encryption.
-    if os.path.exists("apk/firefox.apk"):
-        print(t.run("adb", "install", "apk/firefox.apk", check=True))
-
-        def firefox():
-            t.sh("am force-stop org.mozilla.firefox")
-            t.sh(f"am start -W -a android.intent.action.VIEW -d http://{SITE}/login -p org.mozilla.firefox")
-            time.sleep(15)
-            tap("Not now", "Skip", "Dismiss", wait=2)
-            say("Firefox")
-
-        saves("firefox", firefox, "Sign in now", "foxuser", "example.com")
-        offers("firefox", firefox, "foxuser")
-    else:
-        print("NOT TESTED | Firefox, which could not be downloaded")
+    # Firefox asks for its terms of use to be accepted first, and this test accepts nothing for anyone.
+    print("NOT TESTED | Firefox")
     print("saved in the test vault:", server.logins())

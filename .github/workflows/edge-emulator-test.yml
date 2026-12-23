@@ -44,6 +44,7 @@ jobs:
           - { name: "Android 15 with Play Store", api: 35, image: google_apis_playstore, mode: play }
           - { name: "Android 11, signed in", api: 30, image: google_apis, mode: vault }
           - { name: "Android 15, signed in", api: 35, image: google_apis, mode: vault }
+          - { name: "Android 17, signed in", api: "37.0", image: google_apis, mode: vault }
     env:
       GH_TOKEN: ${{ github.token }}
       IN_NEW: ${{ inputs.new_run }}
@@ -83,13 +84,6 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" -q install mitmproxy pillow cryptography
           if [ "${{ matrix.mode }}" = vault ]; then
             scripts/edge/emulator/sample-app/build.sh "$PWD/apk/shop.apk"
-            # The newest Firefox release, from Mozilla.
-            BASE=https://archive.mozilla.org/pub/fenix/releases
-            V="$(curl -fsSL "$BASE/" | grep -oE 'releases/[0-9]+\.[0-9.]+/' | grep -oE '[0-9][0-9.]+[0-9]' | sort -V | tail -1)"
-            echo "Firefox $V"
-            curl -fsSL "$BASE/$V/android/fenix-$V-android-x86_64/fenix-$V.multi.android-x86_64.apk" -o firefox.tmp
-            mv firefox.tmp apk/firefox.apk
-            "$SDK/sdkmanager" --list 2> /dev/null | grep -oE 'system-images;android-3[6-9][^ ]*;google_apis[^ ]*;x86_64' | sort -u
           fi
 
       - name: Test
