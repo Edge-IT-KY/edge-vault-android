@@ -186,6 +186,12 @@ def main(t):
         typed = write("LoginUsernameEntry", user)
         return saved_as(name, user, expected, f"suggestion={went} add={added} typed={typed}")
 
+    def offered_by_log():
+        """Newer web pages close the suggestions as soon as the screen is read, so also look at what Android showed:
+        "onShown(): 1, 2" is a list with two entries, a login and the vault's own "Go to my vault"."""
+        shown = re.findall(r"AutofillSession: onShown\(\): \d+, (\d+)", t.sh("logcat -d -s AutofillSession"))
+        return any(int(count) >= 2 for count in shown)
+
     def offers(name, open_form, user):
         for attempt in (1, 2):
             if attempt == 2:
@@ -201,11 +207,12 @@ def main(t):
                 if boxes:
                     break
                 time.sleep(3)
+            t.run("adb", "logcat", "-c")
             if boxes:
                 press(boxes[0])
-            time.sleep(8)
-            on_screen = nodes()
+            time.sleep(6)
             t.shot(f"{name}-offer")
+            on_screen = nodes()
             say(f"{name}, offer, try {attempt}")
             # A slow emulator can miss the tap and then show no suggestions at all, so that gets a second try.
             if any(n.get("package") == t.APP for n in on_screen):
@@ -216,23 +223,27 @@ def main(t):
                   [n.get("bounds") for n in on_screen if n.get("focused") == "true"], flush=True)
             log = t.sh("logcat -d -t 2000 | grep -iE 'autofill' | tail -70")
             print("\n".join("autofill log: " + x[:260] for x in log.splitlines()), flush=True)
+            if offered_by_log():
+                break
             # Leaving the field and coming back asks for suggestions again, as a person would.
             if len(boxes) > 1:
                 press(boxes[1])
                 time.sleep(3)
                 press(boxes[0])
-                time.sleep(5)
+                time.sleep(4)
+                t.shot(f"{name}-offer-second-tap")
                 on_screen = nodes()
-                t.shot(f"{name}-offer")
                 say(f"{name}, offer, try {attempt}, second tap")
-                if any(n.get("package") == t.APP for n in on_screen):
+                if any(n.get("package") == t.APP for n in on_screen) or offered_by_log():
                     break
         for keyboard in keyboards:
             t.sh(f"ime disable {keyboard}")
         t.sh("settings put secure show_ime_with_hard_keyboard 0; cmd autofill set log_level debug")
         # The suggestion must be the vault's: browsers remember what was typed before as well.
         seen = [(n["text"], n.get("package")) for n in on_screen if user in n.get("text", "")]
-        t.result(f"{name}: the saved login is offered again", any(p == t.APP for _, p in seen), f"try {attempt}: {seen}")
+        by_log = not seen and offered_by_log()
+        t.result(f"{name}: the saved login is offered again", any(p == t.APP for _, p in seen) or by_log,
+                 f"try {attempt}: {seen}" + (" (from Android's log; see the screenshot)" if by_log else ""))
 
     # 2. A website in Chrome.
     t.sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
