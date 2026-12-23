@@ -114,6 +114,7 @@ def main(t):
     tap("MasterPasswordLoginButton", "Log in with master password")
     time.sleep(5)
     say("master password")
+    t.shot("master-password")
     print("password typed:", write(0, server.password, secret=True))
     tap("LogInWithMasterPasswordButton", "Log in with master password")
     for _ in range(8):
@@ -201,8 +202,7 @@ def main(t):
         for attempt in (1, 2):
             if attempt == 2:
                 # With a keyboard, as on a phone. Newer versions can then show the suggestions on it.
-                for keyboard in keyboards:
-                    t.sh(f"ime enable {keyboard}")
+                t.keyboards_on(keyboards)
                 t.sh(f"settings put secure show_ime_with_hard_keyboard 1; ime set {keyboards[0]}" if keyboards else "true")
                 t.sh("cmd autofill set log_level verbose")
             open_form()
