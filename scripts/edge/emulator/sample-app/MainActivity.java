@@ -34,10 +34,10 @@ public class MainActivity extends Activity {
             WebView web = new WebView(this);
             web.setWebViewClient(new WebViewClient());
             // Android 15 and newer draw the page behind the title bar, which hid the first field.
-            LinearLayout page = new LinearLayout(this);
-            page.setPadding(0, 300, 0, 0);
-            page.addView(web, new LinearLayout.LayoutParams(-1, -1));
-            setContentView(page);
+            LinearLayout frame = new LinearLayout(this);
+            frame.setPadding(0, 300, 0, 0);
+            frame.addView(web, new LinearLayout.LayoutParams(-1, -1));
+            setContentView(frame);
             web.loadUrl(page);
             return;
         }
