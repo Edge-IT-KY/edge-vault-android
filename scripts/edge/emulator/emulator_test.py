@@ -47,7 +47,7 @@ def boot():
     run("adb", "start-server", check=True)
     emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
-         "-gpu", os.environ.get("EMULATOR_GPU", "swiftshader_indirect"), "-memory", os.environ.get("EMULATOR_MB", "3072")],
+         "-gpu", "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072")],
         stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
     )
     for _ in range(180):
@@ -60,6 +60,16 @@ def boot():
         with open(f"{WORK}/emulator.log") as f:
             print(f.read()[-6000:])
         raise RuntimeError(f"emulator did not boot (exit code {emulator.poll()})")
+    if os.environ.get("NAV_BUTTONS"):
+        # On newer images the emulator's software graphics crash when Android samples the screen's colors under the
+        # gesture bar, and all of Android restarts with it. The three buttons don't sample.
+        for _ in range(20):
+            if "threebutton" in sh("cmd overlay list | grep '\\[x\\].*navbar'"):
+                break
+            sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton")
+            time.sleep(6)
+        print("navigation:", sh("cmd overlay list | grep navbar").split(), flush=True)
+        time.sleep(30)
     time.sleep(10)
     for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         sh(f"settings put global {s} 0")

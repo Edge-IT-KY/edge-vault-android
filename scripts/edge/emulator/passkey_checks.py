@@ -268,15 +268,20 @@ def main(t):
     new = registers("new build", "newuser", os.environ.get("EXPECT_ID") or NEW_ID)
     signs_in("new build, new passkey", new)
     signs_in("new build, passkey from the old build", old)
+    with open(f"{t.WORK}/requests.log") as f:
+        print("asset link checks:", sum(" LINKS " in line for line in f))
 
     # The same on a website in Chrome. The passkeys belong to example.com, so each side can also use the other's.
     t.sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run "
          "--enable-features=WebAuthenticationAndroidCredentialManagement' > /data/local/tmp/chrome-command-line")
     t.sh("am set-debug-app --persistent com.android.chrome")
     t.sh("pm grant com.android.chrome android.permission.POST_NOTIFICATIONS")
-    print("Chrome:", (re.findall(r"versionName=(\S+)", t.sh("dumpsys package com.android.chrome")) or ["none"])[0])
+    chrome = (re.findall(r"versionName=(\S+)", t.sh("dumpsys package com.android.chrome")) or ["0"])[0]
+    print("Chrome:", chrome)
+    if int(chrome.split(".")[0]) < 130:
+        # Older Chrome versions only use Google's own passkeys here, and never ask Android for another app.
+        print("NOT TESTED | passkeys on a website, which need a newer Chrome")
+        return
     site = registers("website in Chrome", "webuser", os.environ.get("EXPECT_ID") or NEW_ID, web=True)
     signs_in("website in Chrome, new passkey", site, web=True)
     signs_in("website in Chrome, passkey from the old build", old, web=True)
-    with open(f"{t.WORK}/requests.log") as f:
-        print("asset link checks:", sum(" LINKS " in line for line in f))

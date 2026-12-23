@@ -257,9 +257,12 @@ def main(t):
     time.sleep(12)
     say("after the update")
     if fields():
+        # Android can open the suggestions by itself, and a tap can close them again, so look before and after it.
+        suggestions = ("Vault is locked", "Go to my vault")
+        own = [n["text"] for n in nodes() if n.get("text") in suggestions]
         press(fields()[0])
         time.sleep(4)
-        own = [n["text"] for n in nodes() if n.get("text") in ("Vault is locked", "Go to my vault")]
+        own += [n["text"] for n in nodes() if n.get("text") in suggestions]
         t.shot("own-field")
         t.result("the vault offers no suggestions on its own unlock screen", not own, own)
         write(0, server.password, secret=True)
@@ -279,7 +282,7 @@ def main(t):
         ("bitwarden_my_vault", "bitwarden://my_vault", "My vault"),
     ):
         part = listed.split(f"id={shortcut}", 1)[-1][:1500] if shortcut in listed else ""
-        t.result(f"the shortcut {shortcut} points at this app", f"{t.APP}/" in part and target in part,
+        t.result(f"the shortcut {shortcut} points at this app", f"cmp={t.APP}/" in part and target in part,
                  re.findall(r"cmp=\S+", part)[:1])
         t.sh("input keyevent 3")
         out = t.sh(f"am start -W -a android.intent.action.VIEW -d {target} -n {t.APP}/com.x8bit.bitwarden.MainActivity")
