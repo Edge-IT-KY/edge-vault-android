@@ -34,6 +34,12 @@ def sh(cmd, **kw):
     return run("adb", "shell", cmd, **kw)
 
 
+def system_crashes():
+    """What crashed since the log was last cleared. A crash of Android's own screen drawing ends every open app."""
+    log = sh("logcat -d -b crash | grep -E 'FATAL|Fatal signal|Process: |Abort message|Exception' | tail -12").strip()
+    print("crashes:", log or "none", flush=True)
+
+
 def result(name, ok, detail=""):
     results.append((name, ok))
     print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}", flush=True)
@@ -47,7 +53,7 @@ def boot():
     run("adb", "start-server", check=True)
     emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
-         "-gpu", "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072")],
+         "-gpu", os.environ.get("EMULATOR_GPU") or "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072")],
         stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
     )
     for _ in range(180):

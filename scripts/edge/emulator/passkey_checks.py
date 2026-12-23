@@ -154,6 +154,7 @@ def main(t):
                 return None
             time.sleep(1)
         print("no answer:", t.run("adb", "logcat", "-d", "-v", "raw", "-s", "PASSKEY")[-800:])
+        t.system_crashes()
         return None
 
     def shop(user):
