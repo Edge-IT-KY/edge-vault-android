@@ -104,8 +104,7 @@ def main(t):
     # The stylus tip of newer versions covers the first field that gets the focus.
     t.sh("settings put secure stylus_handwriting_enabled 0; settings put secure show_ime_with_hard_keyboard 0")
     # Without an on-screen keyboard, typed characters go straight to the field. With one, some were lost.
-    for keyboard in t.sh("ime list -s").split():
-        t.sh(f"ime disable {keyboard}")
+    t.no_keyboards()
 
     # 1. Sign in.
     t.launch()

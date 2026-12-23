@@ -87,6 +87,19 @@ def install_first(apk):
     raise RuntimeError(f"{apk} could not be installed")
 
 
+def no_keyboards():
+    """Turns off the on-screen keyboards and returns their names. On newer versions one can come back after a while."""
+    found = []
+    for _ in range(4):
+        on = [x for x in sh("ime list -s").split() if "/" in x]
+        found += [x for x in on if x not in found]
+        for keyboard in on:
+            sh(f"ime disable {keyboard}")
+        time.sleep(5)
+    print("keyboards turned off:", found, "still on:", sh("ime list -s").split(), flush=True)
+    return found
+
+
 def texts():
     for _ in range(4):
         sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
