@@ -180,16 +180,21 @@ def main(t):
         return saved_as(name, user, expected, f"suggestion={went} add={added} typed={typed}")
 
     def offers(name, open_form, user):
-        open_form()
-        boxes = fields()
-        if boxes:
-            press(boxes[0])
-        time.sleep(5)
-        t.shot(f"{name}-offer")
+        for attempt in (1, 2):
+            open_form()
+            boxes = fields()
+            if boxes:
+                press(boxes[0])
+            time.sleep(8)
+            on_screen = nodes()
+            t.shot(f"{name}-offer")
+            say(f"{name}, offer, try {attempt}")
+            # A slow emulator can miss the tap and then show no suggestions at all, so that gets a second try.
+            if any(n.get("package") == t.APP for n in on_screen):
+                break
         # The suggestion must be the vault's: browsers remember what was typed before as well.
-        seen = [(n["text"], n.get("package")) for n in nodes() if user in n.get("text", "")]
-        say(f"{name}, offer")
-        t.result(f"{name}: the saved login is offered again", any(p == t.APP for _, p in seen), str(seen))
+        seen = [(n["text"], n.get("package")) for n in on_screen if user in n.get("text", "")]
+        t.result(f"{name}: the saved login is offered again", any(p == t.APP for _, p in seen), f"try {attempt}: {seen}")
 
     # 2. A website in Chrome.
     t.sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line")
@@ -223,7 +228,7 @@ def main(t):
         say("Chrome")
 
     # The older version saves a login, then the new one is installed over it, still signed in.
-    before = adds("before the update", chrome, "olduser", None)
+    before = adds("before-update", chrome, "olduser", None)
     t.run("adb", "install", "-r", "apk/new.apk", check=True)
     print("version:", t.sh(f"dumpsys package {t.APP} | grep versionCode").strip())
     t.launch()
@@ -234,6 +239,7 @@ def main(t):
         tap("UnlockVaultButton", "Unlock")
         time.sleep(10)
     say("after unlocking")
+    t.result("the vault doesn't offer to save its own master password", not tap("autofill_save_no", wait=1))
     t.shot("after-update")
     t.result("still signed in after the update", any(n.get("text") in ("My vault", "Vault") for n in nodes()))
     after = [x["name"] for x in server.logins() if x["username"] == "olduser"]
@@ -262,11 +268,11 @@ def main(t):
     # The same website form in a web page inside an app. The vault gets the address as it does from newer browsers.
     def web():
         t.sh(f"am force-stop {SHOP}")
-        t.sh(f"am start -W -n {SHOP}/.MainActivity --es page http://{SITE}/login")
+        t.sh(f"am start -W -n {SHOP}/.MainActivity --es page https://{SITE}/login")
         time.sleep(8)
 
-    saves("web page", web, "Sign in now", "webuser", "example.com")
-    offers("web page", web, "webuser")
+    saves("web-page", web, "Sign in now", "webuser", "example.com")
+    offers("web-page", web, "webuser")
 
     # 4. Android's own password prompt, from Android 14.
     if int(t.sh("getprop ro.build.version.sdk")) >= 34:

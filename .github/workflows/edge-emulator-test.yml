@@ -80,6 +80,9 @@ jobs:
           PKG="system-images;android-${{ matrix.api }};${{ matrix.image }};x86_64"
           (yes || true) | "$SDK/sdkmanager" --install emulator platform-tools "$PKG" > /dev/null
           echo no | "$SDK/avdmanager" create avd -n test -k "$PKG" -d pixel_5
+          # Android 17 fills the default disk by itself.
+          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
+          echo "disk.dataPartition.size=8G" >> "$ANDROID_AVD_HOME/test.avd/config.ini"
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" -q install mitmproxy pillow cryptography
           if [ "${{ matrix.mode }}" = vault ]; then
