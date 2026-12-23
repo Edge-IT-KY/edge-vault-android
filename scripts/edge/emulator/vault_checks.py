@@ -99,7 +99,8 @@ def main(t):
     # The stylus tip of newer versions covers the first field that gets the focus.
     t.sh("settings put secure stylus_handwriting_enabled 0; settings put secure show_ime_with_hard_keyboard 0")
     # Without an on-screen keyboard, typed characters go straight to the field. With one, some were lost.
-    for keyboard in t.sh("ime list -s").split():
+    keyboards = t.sh("ime list -s").split()
+    for keyboard in keyboards:
         t.sh(f"ime disable {keyboard}")
 
     # 1. Sign in.
@@ -126,9 +127,15 @@ def main(t):
         print("crashes:", t.sh("logcat -d -b crash | tail -40"))
         print("screen on:", t.sh("dumpsys window | grep -E 'mCurrentFocus|mAwake|isKeyguardShowing' | head -5"))
         return
-    # Older Chrome versions are only filled when Android allows them by name.
-    t.sh("settings put global autofill_compat_mode_allowed_packages 'com.android.chrome[url_bar]'")
-    t.sh("device_config put autofill compat_mode_allowed_packages 'com.android.chrome[url_bar]'")
+    # Older Chrome versions are only filled when Android allows them by name. Without the first line, Android can put
+    # its own list back later in the test.
+    t.sh("device_config set_sync_disabled_for_tests persistent")
+
+    def allow_old_chrome():
+        t.sh("settings put global autofill_compat_mode_allowed_packages 'com.android.chrome[url_bar]'")
+        t.sh("device_config put autofill compat_mode_allowed_packages 'com.android.chrome[url_bar]'")
+
+    allow_old_chrome()
     t.sh(f"settings put secure autofill_service {AUTOFILL}")
     t.sh("cmd autofill set log_level debug")
     print("autofill service:", t.sh("settings get secure autofill_service").strip())
@@ -183,6 +190,12 @@ def main(t):
 
     def offers(name, open_form, user):
         for attempt in (1, 2):
+            if attempt == 2:
+                # With a keyboard, as on a phone. Newer versions can then show the suggestions on it.
+                for keyboard in keyboards:
+                    t.sh(f"ime enable {keyboard}")
+                t.sh(f"settings put secure show_ime_with_hard_keyboard 1; ime set {keyboards[0]}" if keyboards else "true")
+                t.sh("cmd autofill set log_level verbose")
             open_form()
             # A web page's fields can take a while to be listed after the page itself.
             for _ in range(10):
@@ -199,9 +212,11 @@ def main(t):
             # A slow emulator can miss the tap and then show no suggestions at all, so that gets a second try.
             if any(n.get("package") == t.APP for n in on_screen):
                 break
+            print(f"{name}, windows:", sorted({n.get("package") for n in on_screen}),
+                  [n.get("text") or n.get("content-desc") for n in on_screen if n.get("package") not in ("com.android.systemui", SHOP)][:20])
             print(f"{name}, no suggestions: {len(boxes)} fields, in use:",
                   [n.get("bounds") for n in on_screen if n.get("focused") == "true"], flush=True)
-            log = t.sh("logcat -d -t 2000 | grep -iE 'autofill' | tail -30")
+            log = t.sh("logcat -d -t 2000 | grep -iE 'autofill' | tail -70")
             print("\n".join("autofill log: " + x[:260] for x in log.splitlines()), flush=True)
             # Leaving the field and coming back asks for suggestions again, as a person would.
             if len(boxes) > 1:
@@ -214,6 +229,9 @@ def main(t):
                 say(f"{name}, offer, try {attempt}, second tap")
                 if any(n.get("package") == t.APP for n in on_screen):
                     break
+        for keyboard in keyboards:
+            t.sh(f"ime disable {keyboard}")
+        t.sh("settings put secure show_ime_with_hard_keyboard 0; cmd autofill set log_level debug")
         # The suggestion must be the vault's: browsers remember what was typed before as well.
         seen = [(n["text"], n.get("package")) for n in on_screen if user in n.get("text", "")]
         t.result(f"{name}: the saved login is offered again", any(p == t.APP for _, p in seen), f"try {attempt}: {seen}")
@@ -243,6 +261,8 @@ def main(t):
         print("Chrome's settings could not be read; its own password prompt stays on")
 
     def chrome():
+        print("allowed browsers before:", t.sh("device_config get autofill compat_mode_allowed_packages").strip()[:200])
+        allow_old_chrome()
         t.sh("am force-stop com.android.chrome")
         t.sh(f"am start -W -a android.intent.action.VIEW -d https://{SITE}/login -p com.android.chrome")
         time.sleep(12)
