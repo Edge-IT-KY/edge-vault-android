@@ -34,6 +34,12 @@ def sh(cmd, **kw):
     return run("adb", "shell", cmd, **kw)
 
 
+def system_crashes():
+    """What crashed since the log was last cleared. A crash of Android's own screen drawing ends every open app."""
+    log = sh("logcat -d -b crash | grep -E 'FATAL|Fatal signal|Process: |Abort message|Exception' | tail -12").strip()
+    print("crashes:", log or "none", flush=True)
+
+
 def result(name, ok, detail=""):
     results.append((name, ok))
     print(f"{'PASS' if ok else 'FAIL'} | {name} | {detail}", flush=True)
@@ -64,6 +70,39 @@ def boot():
     for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         sh(f"settings put global {s} 0")
     sh("input keyevent 82")
+
+
+def install_first(apk):
+    """Installs an app right after the start. Android 17 restarts its system once, shortly after that."""
+    for _ in range(12):
+        out = run("adb", "install", "-r", apk)
+        if "Success" in out:
+            return
+        print("not installed yet:", out.strip()[:160], flush=True)
+        time.sleep(15)
+    raise RuntimeError(f"{apk} could not be installed")
+
+
+def no_keyboards():
+    """Turns off the on-screen keyboards and returns their names. On newer versions one can come back after a while."""
+    found = []
+    for _ in range(4):
+        on = [x for x in sh("ime list -s").split() if "/" in x]
+        found += [x for x in on if x not in found]
+        for keyboard in on:
+            sh(f"ime disable {keyboard}")
+        time.sleep(5)
+    if int(sh("getprop ro.build.version.sdk").strip() or 0) >= 36:
+        # From Android 16, Gboard still opens over the buttons after "ime disable", so switch the whole app off.
+        for package in {x.split("/")[0] for x in found if "inputmethod" in x.split("/")[0]}:
+            print(sh(f"pm disable-user --user 0 {package}").strip(), flush=True)
+    print("keyboards turned off:", found, "still on:", sh("ime list -s").split(), flush=True)
+    return found
+
+
+def keyboards_on(names):
+    for name in names:
+        sh(f"pm enable {name.split('/')[0]}; ime enable {name}")
 
 
 def texts():
@@ -215,7 +254,7 @@ def start_proxy():
     serve(real=True)
     env = dict(os.environ, WORK=WORK)
     subprocess.Popen(
-        ["mitmdump", "-q", "-p", "8080", "--set", f"confdir={WORK}/ca", "-s",
+        ["mitmdump", "-q", "-p", "8080", "--set", "connection_strategy=lazy", "--set", f"confdir={WORK}/ca", "-s",
          os.path.join(os.path.dirname(__file__), "min_json_proxy.py")],
         env=env, stdout=open(f"{WORK}/mitm.log", "w"), stderr=subprocess.STDOUT,
     )
@@ -363,9 +402,20 @@ def play():
     shot("play-link")
 
 
-boot()
-print("Android", sh("getprop ro.build.version.release").strip())
-{"full": full, "play": play}[os.environ["MODE"]]()
-failed = [name for name, ok in results if not ok]
-print(f"{len(results) - len(failed)} passed, {len(failed)} failed: {failed}")
-sys.exit(bool(failed))
+def vault():
+    import vault_checks
+    vault_checks.main(sys.modules[__name__])
+
+
+def passkey():
+    import passkey_checks
+    passkey_checks.main(sys.modules[__name__])
+
+
+if __name__ == "__main__":
+    boot()
+    print("Android", sh("getprop ro.build.version.release").strip())
+    {"full": full, "play": play, "vault": vault, "passkey": passkey}[os.environ["MODE"]]()
+    failed = [name for name, ok in results if not ok]
+    print(f"{len(results) - len(failed)} passed, {len(failed)} failed: {failed}")
+    sys.exit(bool(failed))

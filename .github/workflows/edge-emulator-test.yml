@@ -37,11 +37,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Not Android 16 QPR2 (36.1) or 17: their system process crashes on these runners as soon as an app leaves the
+        # front ("Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma", December 2026).
         include:
           - { name: "Android 11", api: 30, image: google_apis, mode: full }
           - { name: "Android 15", api: 35, image: google_apis, mode: full }
           - { name: "Android 16", api: 36, image: google_apis, mode: full }
           - { name: "Android 15 with Play Store", api: 35, image: google_apis_playstore, mode: play }
+          - { name: "Android 11, signed in", api: 30, image: google_apis, mode: vault }
+          - { name: "Android 15, signed in", api: 35, image: google_apis, mode: vault }
+          - { name: "Android 16, signed in", api: 36, image: google_apis, mode: vault }
+          - { name: "Android 14, passkeys", api: 34, image: google_apis, mode: passkey }
+          - { name: "Android 15, passkeys", api: 35, image: google_apis, mode: passkey }
+          - { name: "Android 16, passkeys", api: 36, image: google_apis, mode: passkey }
     env:
       GH_TOKEN: ${{ github.token }}
       IN_NEW: ${{ inputs.new_run }}
@@ -52,10 +60,22 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Skip this job if runs.env asks for others
+        env:
+          JOB_NAME: ${{ matrix.name }}
+        run: |
+          . scripts/edge/emulator/runs.env
+          if [[ "$GITHUB_EVENT_NAME" = push && -n "$ONLY" && ! "$JOB_NAME" =~ $ONLY ]]; then
+            echo "::notice::NOT TESTED in this run: $JOB_NAME (runs.env: ONLY=$ONLY)"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
       - name: Download the release APKs
+        if: env.SKIP != '1'
         run: |
           # Started by hand: the inputs. Started by a push: runs.env.
           . scripts/edge/emulator/runs.env
+          case "${{ matrix.mode }}" in full|play) OLD_RUN="${OLD_RUN_PLAIN:-$OLD_RUN}" ;; esac
           NEW_RUN="${IN_NEW:-$NEW_RUN}" OLD_RUN="${IN_OLD:-$OLD_RUN}"
           echo "CHECK=${IN_CHECK:-$CHECK}" >> "$GITHUB_ENV"
           gh run download "$NEW_RUN" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/new"
@@ -66,6 +86,7 @@ jobs:
           sha256sum apk/*.apk
 
       - name: Install the emulator and proxy
+        if: env.SKIP != '1'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -77,10 +98,17 @@ jobs:
           PKG="system-images;android-${{ matrix.api }};${{ matrix.image }};x86_64"
           (yes || true) | "$SDK/sdkmanager" --install emulator platform-tools "$PKG" > /dev/null
           echo no | "$SDK/avdmanager" create avd -n test -k "$PKG" -d pixel_5
+          # Android 17 fills the default disk by itself.
+          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
+          echo "disk.dataPartition.size=8G" >> "$ANDROID_AVD_HOME/test.avd/config.ini"
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" -q install mitmproxy pillow
+          "$RUNNER_TEMP/venv/bin/pip" -q install mitmproxy pillow cryptography webauthn
+          if [[ "${{ matrix.mode }}" = vault || "${{ matrix.mode }}" = passkey ]]; then
+            scripts/edge/emulator/sample-app/build.sh "$PWD/apk/shop.apk"
+          fi
 
       - name: Test
+        if: env.SKIP != '1'
         env:
           MODE: ${{ matrix.mode }}
         run: |
