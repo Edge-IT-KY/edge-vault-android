@@ -59,7 +59,18 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Skip this job if runs.env asks for others
+        env:
+          JOB_NAME: ${{ matrix.name }}
+        run: |
+          . scripts/edge/emulator/runs.env
+          if [[ "$GITHUB_EVENT_NAME" = push && -n "$ONLY" && ! "$JOB_NAME" =~ $ONLY ]]; then
+            echo "::notice::NOT TESTED in this run: $JOB_NAME (runs.env: ONLY=$ONLY)"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
       - name: Download the release APKs
+        if: env.SKIP != '1'
         run: |
           # Started by hand: the inputs. Started by a push: runs.env.
           . scripts/edge/emulator/runs.env
@@ -73,6 +84,7 @@ jobs:
           sha256sum apk/*.apk
 
       - name: Install the emulator and proxy
+        if: env.SKIP != '1'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -94,6 +106,7 @@ jobs:
           fi
 
       - name: Test
+        if: env.SKIP != '1'
         env:
           MODE: ${{ matrix.mode }}
           EMULATOR_MB: ${{ matrix.mb || '3072' }}
