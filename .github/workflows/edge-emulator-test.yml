@@ -92,6 +92,7 @@ jobs:
       - name: Test
         env:
           MODE: ${{ matrix.mode }}
+          EMULATOR_MB: ${{ matrix.api == '37.0' && '6144' || '3072' }}
         run: |
           export PATH="$RUNNER_TEMP/venv/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           python scripts/edge/emulator/emulator_test.py

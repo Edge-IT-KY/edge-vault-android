@@ -94,7 +94,15 @@ def main(t):
     server = TestServer()
     server.start()
     t.start_proxy()
-    print(t.run("adb", "install", "apk/old.apk", check=True))
+    # Android 17 restarts its system once, shortly after the first start.
+    for _ in range(12):
+        installed = t.run("adb", "install", "-r", "apk/old.apk")
+        if "Success" in installed:
+            break
+        print("not installed yet:", installed.strip()[:160], flush=True)
+        time.sleep(15)
+    else:
+        raise RuntimeError("the old version could not be installed")
     print("version:", t.sh(f"dumpsys package {t.APP} | grep versionCode").strip())
     # The stylus tip of newer versions covers the first field that gets the focus.
     t.sh("settings put secure stylus_handwriting_enabled 0; settings put secure show_ime_with_hard_keyboard 0")
@@ -192,6 +200,21 @@ def main(t):
             # A slow emulator can miss the tap and then show no suggestions at all, so that gets a second try.
             if any(n.get("package") == t.APP for n in on_screen):
                 break
+            print(f"{name}, no suggestions: {len(boxes)} fields, in use:",
+                  [n.get("bounds") for n in on_screen if n.get("focused") == "true"], flush=True)
+            log = t.sh("logcat -d -t 2000 | grep -iE 'autofill' | tail -30")
+            print("\n".join("autofill log: " + x[:260] for x in log.splitlines()), flush=True)
+            # Leaving the field and coming back asks for suggestions again, as a person would.
+            if len(boxes) > 1:
+                press(boxes[1])
+                time.sleep(3)
+                press(boxes[0])
+                time.sleep(5)
+                on_screen = nodes()
+                t.shot(f"{name}-offer")
+                say(f"{name}, offer, try {attempt}, second tap")
+                if any(n.get("package") == t.APP for n in on_screen):
+                    break
         # The suggestion must be the vault's: browsers remember what was typed before as well.
         seen = [(n["text"], n.get("package")) for n in on_screen if user in n.get("text", "")]
         t.result(f"{name}: the saved login is offered again", any(p == t.APP for _, p in seen), f"try {attempt}: {seen}")
