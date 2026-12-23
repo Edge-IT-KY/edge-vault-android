@@ -41,11 +41,6 @@ def main(t):
         end = time.time() + wait
         while True:
             on_screen = nodes()
-            if any(n.get("package") == "com.google.android.inputmethod.latin" for n in on_screen):
-                # A keyboard that could not be turned off covers the lower buttons.
-                t.sh("input keyevent 111")
-                time.sleep(2)
-                on_screen = nodes()
             for label in labels:
                 for n in on_screen:
                     if label in (n.get("text"), n.get("content-desc"), n.get("resource-id", "").split("/")[-1]):
