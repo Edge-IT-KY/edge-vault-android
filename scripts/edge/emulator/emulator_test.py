@@ -53,8 +53,7 @@ def boot():
     run("adb", "start-server", check=True)
     emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
-         "-gpu", os.environ.get("EMULATOR_GPU") or "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072"),
-         *(["-feature", os.environ["EMULATOR_FEATURE"]] if os.environ.get("EMULATOR_FEATURE") else [])],
+         "-gpu", "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072")],
         stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
     )
     for _ in range(180):
@@ -75,6 +74,16 @@ def boot():
                 break
             sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton")
             time.sleep(6)
+        # The same crash comes when Android saves a picture of an app that leaves the front. A link that leads nowhere
+        # in place of the folder makes it skip that.
+        run("adb", "root")
+        run("adb", "wait-for-device")
+        time.sleep(3)
+        folder = "/data/system_ce/0/snapshots"
+        print("app pictures off:", sh(f"rm -rf {folder}; ln -s /data/no-such-folder/x {folder}; ls -ld {folder}").strip(), flush=True)
+        run("adb", "unroot")
+        run("adb", "wait-for-device")
+        time.sleep(3)
         print("navigation:", sh("cmd overlay list | grep navbar").split(), flush=True)
         time.sleep(30)
     time.sleep(10)
