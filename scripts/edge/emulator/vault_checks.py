@@ -94,15 +94,7 @@ def main(t):
     server = TestServer()
     server.start()
     t.start_proxy()
-    # Android 17 restarts its system once, shortly after the first start.
-    for _ in range(12):
-        installed = t.run("adb", "install", "-r", "apk/old.apk")
-        if "Success" in installed:
-            break
-        print("not installed yet:", installed.strip()[:160], flush=True)
-        time.sleep(15)
-    else:
-        raise RuntimeError("the old version could not be installed")
+    t.install_first("apk/old.apk")
     print("version:", t.sh(f"dumpsys package {t.APP} | grep versionCode").strip())
     # The stylus tip of newer versions covers the first field that gets the focus.
     t.sh("settings put secure stylus_handwriting_enabled 0; settings put secure show_ime_with_hard_keyboard 0")
@@ -131,6 +123,8 @@ def main(t):
     t.result("signs in with email and master password", signed_in, seen[:200])
     t.shot("signed-in")
     if not signed_in:
+        print("crashes:", t.sh("logcat -d -b crash | tail -40"))
+        print("screen on:", t.sh("dumpsys window | grep -E 'mCurrentFocus|mAwake|isKeyguardShowing' | head -5"))
         return
     # Older Chrome versions are only filled when Android allows them by name.
     t.sh("settings put global autofill_compat_mode_allowed_packages 'com.android.chrome[url_bar]'")
@@ -190,7 +184,12 @@ def main(t):
     def offers(name, open_form, user):
         for attempt in (1, 2):
             open_form()
-            boxes = fields()
+            # A web page's fields can take a while to be listed after the page itself.
+            for _ in range(10):
+                boxes = fields()
+                if boxes:
+                    break
+                time.sleep(3)
             if boxes:
                 press(boxes[0])
             time.sleep(8)
@@ -258,6 +257,11 @@ def main(t):
     time.sleep(12)
     say("after the update")
     if fields():
+        press(fields()[0])
+        time.sleep(4)
+        own = [n["text"] for n in nodes() if n.get("text") in ("Vault is locked", "Go to my vault")]
+        t.shot("own-field")
+        t.result("the vault offers no suggestions on its own unlock screen", not own, own)
         write(0, server.password, secret=True)
         tap("UnlockVaultButton", "Unlock")
         time.sleep(10)
@@ -267,6 +271,25 @@ def main(t):
     t.result("still signed in after the update", any(n.get("text") in ("My vault", "Vault") for n in nodes()))
     after = [x["name"] for x in server.logins() if x["username"] == "olduser"]
     t.result("a login saved before the update keeps its name", len(before) == 1 and after == before, f"{before} -> {after}")
+
+    # The shortcuts shown by pressing and holding the app icon, started the way the home screen does.
+    listed = t.sh(f"dumpsys shortcut {t.APP}")
+    for shortcut, target, expected in (
+        ("bitwarden_password_generator", "bitwarden://password_generator", "Generator"),
+        ("bitwarden_my_vault", "bitwarden://my_vault", "My vault"),
+    ):
+        part = listed.split(f"id={shortcut}", 1)[-1][:1500] if shortcut in listed else ""
+        t.result(f"the shortcut {shortcut} points at this app", f"{t.APP}/" in part and target in part,
+                 re.findall(r"cmp=\S+", part)[:1])
+        t.sh("input keyevent 3")
+        out = t.sh(f"am start -W -a android.intent.action.VIEW -d {target} -n {t.APP}/com.x8bit.bitwarden.MainActivity")
+        time.sleep(6)
+        shown = [n for n in nodes() if n.get("package") == t.APP]
+        on = [n.get("text") or n.get("content-desc") for n in shown if n.get("text") or n.get("content-desc")]
+        t.shot(f"shortcut-{expected.replace(' ', '-')}")
+        # The generator screen has a length setting; the vault's own list shows its item types.
+        proof = "Length" if expected == "Generator" else "TYPES"
+        t.result(f"the shortcut {shortcut} opens its screen", any(proof in x for x in on), f"{on[:12]} {out[-80:]!r}")
 
     # Before Chrome 135 the vault can't see the website, and never offers to save: Android masks the password.
     # So there the best name is the browser's own.

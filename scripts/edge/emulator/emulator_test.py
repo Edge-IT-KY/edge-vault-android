@@ -47,7 +47,7 @@ def boot():
     run("adb", "start-server", check=True)
     emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
-         "-gpu", "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072")],
+         "-gpu", os.environ.get("EMULATOR_GPU", "swiftshader_indirect"), "-memory", os.environ.get("EMULATOR_MB", "3072")],
         stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
     )
     for _ in range(180):
@@ -64,6 +64,17 @@ def boot():
     for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         sh(f"settings put global {s} 0")
     sh("input keyevent 82")
+
+
+def install_first(apk):
+    """Installs an app right after the start. Android 17 restarts its system once, shortly after that."""
+    for _ in range(12):
+        out = run("adb", "install", "-r", apk)
+        if "Success" in out:
+            return
+        print("not installed yet:", out.strip()[:160], flush=True)
+        time.sleep(15)
+    raise RuntimeError(f"{apk} could not be installed")
 
 
 def texts():
@@ -368,10 +379,15 @@ def vault():
     vault_checks.main(sys.modules[__name__])
 
 
+def passkey():
+    import passkey_checks
+    passkey_checks.main(sys.modules[__name__])
+
+
 if __name__ == "__main__":
     boot()
     print("Android", sh("getprop ro.build.version.release").strip())
-    {"full": full, "play": play, "vault": vault}[os.environ["MODE"]]()
+    {"full": full, "play": play, "vault": vault, "passkey": passkey}[os.environ["MODE"]]()
     failed = [name for name, ok in results if not ok]
     print(f"{len(results) - len(failed)} passed, {len(failed)} failed: {failed}")
     sys.exit(bool(failed))

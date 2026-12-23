@@ -5,10 +5,16 @@ import android.credentials.CreateCredentialException;
 import android.credentials.CreateCredentialRequest;
 import android.credentials.CreateCredentialResponse;
 import android.credentials.CredentialManager;
+import android.credentials.CredentialOption;
+import android.credentials.GetCredentialException;
+import android.credentials.GetCredentialRequest;
+import android.credentials.GetCredentialResponse;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.OutcomeReceiver;
 import android.text.InputType;
+import android.util.Base64;
+import android.util.Log;
 import android.view.View;
 import android.view.autofill.AutofillManager;
 import android.webkit.WebView;
@@ -58,7 +64,88 @@ public class MainActivity extends Activity {
             system.setOnClickListener(v -> saveWithAndroid(user.getText().toString(), password.getText().toString()));
             form.addView(system);
         }
+        String name = getIntent().getStringExtra("user");
+        if (name != null) {
+            form.removeAllViews();
+            form.addView(passkeyButton("Make passkey", v -> makePasskey(name)));
+            form.addView(passkeyButton("Use passkey", v -> usePasskey(getIntent().getStringExtra("allow"))));
+        }
         setContentView(form);
+    }
+
+    private static final String KEY = "androidx.credentials.BUNDLE_KEY_";
+    private static final String TYPE = "androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL";
+    private static final String CHALLENGE = "dGVzdC1jaGFsbGVuZ2UtdGVzdC1jaGFsbGVuZ2U";
+
+    private Button passkeyButton(String text, View.OnClickListener action) {
+        Button button = new Button(this);
+        button.setAllCaps(false);
+        button.setText(text);
+        button.setOnClickListener(action);
+        return button;
+    }
+
+    private static Bundle passkeyData(String subtype, String json) {
+        Bundle data = new Bundle();
+        data.putString(KEY + "SUBTYPE", "androidx.credentials.BUNDLE_VALUE_SUBTYPE_" + subtype);
+        data.putString(KEY + "REQUEST_JSON", json);
+        return data;
+    }
+
+    /** Logs a long text in pieces, because a log line has a size limit. */
+    private static void log(String kind, String text) {
+        for (int i = 0; i * 1000 < text.length(); i++) {
+            Log.i("PASSKEY", kind + " " + i + " " + text.substring(i * 1000, Math.min(text.length(), (i + 1) * 1000)));
+        }
+        Log.i("PASSKEY", kind + " END");
+    }
+
+    private void makePasskey(String user) {
+        String id = Base64.encodeToString(user.getBytes(), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+        String json = "{\"challenge\":\"" + CHALLENGE + "\",\"rp\":{\"name\":\"Edge Test Shop\",\"id\":\"example.com\"},"
+                + "\"user\":{\"id\":\"" + id + "\",\"name\":\"" + user + "\",\"displayName\":\"" + user + "\"},"
+                + "\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7}],\"timeout\":120000,\"attestation\":\"none\","
+                + "\"excludeCredentials\":[],\"authenticatorSelection\":{\"residentKey\":\"required\","
+                + "\"requireResidentKey\":true,\"userVerification\":\"discouraged\"}}";
+        Bundle data = passkeyData("CREATE_PUBLIC_KEY_CREDENTIAL_REQUEST", json);
+        Bundle display = new Bundle();
+        display.putCharSequence(KEY + "USER_ID", user);
+        Bundle query = new Bundle(data);
+        data.putBundle(KEY + "REQUEST_DISPLAY_INFO", display);
+        getSystemService(CredentialManager.class).createCredential(this,
+                new CreateCredentialRequest.Builder(TYPE, data, query).setAlwaysSendAppInfoToProvider(true).build(),
+                null, getMainExecutor(), new OutcomeReceiver<CreateCredentialResponse, CreateCredentialException>() {
+                    @Override
+                    public void onResult(CreateCredentialResponse response) {
+                        log("MAKE", response.getData().getString(KEY + "REGISTRATION_RESPONSE_JSON"));
+                    }
+
+                    @Override
+                    public void onError(CreateCredentialException e) {
+                        Log.i("PASSKEY", "MAKE ERROR " + e.getType() + " " + e.getMessage());
+                    }
+                });
+    }
+
+    private void usePasskey(String allow) {
+        String json = "{\"challenge\":\"" + CHALLENGE + "\",\"rpId\":\"example.com\",\"timeout\":120000,"
+                + "\"userVerification\":\"discouraged\",\"allowCredentials\":[{\"type\":\"public-key\",\"id\":\"" + allow + "\"}]}";
+        Bundle data = passkeyData("GET_PUBLIC_KEY_CREDENTIAL_OPTION", json);
+        GetCredentialRequest request = new GetCredentialRequest.Builder(new Bundle())
+                .addCredentialOption(new CredentialOption.Builder(TYPE, data, new Bundle(data)).build())
+                .build();
+        getSystemService(CredentialManager.class).getCredential(this, request, null, getMainExecutor(),
+                new OutcomeReceiver<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse response) {
+                        log("USE", response.getCredential().getData().getString(KEY + "AUTHENTICATION_RESPONSE_JSON"));
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException e) {
+                        Log.i("PASSKEY", "USE ERROR " + e.getType() + " " + e.getMessage());
+                    }
+                });
     }
 
     /** Asks Android's password prompt to save the login. The names are those of androidx.credentials. */
