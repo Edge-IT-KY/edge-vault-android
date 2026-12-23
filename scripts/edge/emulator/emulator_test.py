@@ -53,7 +53,7 @@ def boot():
     run("adb", "start-server", check=True)
     emulator = subprocess.Popen(
         ["emulator", "-avd", "test", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot",
-         "-gpu", "swiftshader_indirect", "-memory", os.environ.get("EMULATOR_MB", "3072")],
+         "-gpu", "swiftshader_indirect", "-memory", "3072"],
         stdout=open(f"{WORK}/emulator.log", "w"), stderr=subprocess.STDOUT,
     )
     for _ in range(180):
@@ -66,26 +66,6 @@ def boot():
         with open(f"{WORK}/emulator.log") as f:
             print(f.read()[-6000:])
         raise RuntimeError(f"emulator did not boot (exit code {emulator.poll()})")
-    if os.environ.get("NAV_BUTTONS"):
-        # On newer images the emulator's software graphics crash when Android samples the screen's colors under the
-        # gesture bar, and all of Android restarts with it. The three buttons don't sample.
-        for _ in range(20):
-            if "threebutton" in sh("cmd overlay list | grep '\\[x\\].*navbar'"):
-                break
-            sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton")
-            time.sleep(6)
-        # The same crash comes when Android saves a picture of an app that leaves the front. A link that leads nowhere
-        # in place of the folder makes it skip that.
-        run("adb", "root")
-        run("adb", "wait-for-device")
-        time.sleep(3)
-        folder = "/data/system_ce/0/snapshots"
-        print("app pictures off:", sh(f"rm -rf {folder}; ln -s /data/no-such-folder/x {folder}; ls -ld {folder}").strip(), flush=True)
-        run("adb", "unroot")
-        run("adb", "wait-for-device")
-        time.sleep(3)
-        print("navigation:", sh("cmd overlay list | grep navbar").split(), flush=True)
-        time.sleep(30)
     time.sleep(10)
     for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         sh(f"settings put global {s} 0")
@@ -112,17 +92,13 @@ def no_keyboards():
         for keyboard in on:
             sh(f"ime disable {keyboard}")
         time.sleep(5)
-    if os.environ.get("NAV_BUTTONS"):
-        # Here Gboard still opens its clipboard page over the buttons after "ime disable", so switch the whole app off.
-        for package in {x.split("/")[0] for x in found if "inputmethod" in x.split("/")[0]}:
-            print(sh(f"pm disable-user --user 0 {package}").strip(), flush=True)
     print("keyboards turned off:", found, "still on:", sh("ime list -s").split(), flush=True)
     return found
 
 
 def keyboards_on(names):
     for name in names:
-        sh(f"pm enable {name.split('/')[0]}; ime enable {name}")
+        sh(f"ime enable {name}")
 
 
 def texts():
