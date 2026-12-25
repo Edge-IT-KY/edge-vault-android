@@ -35,7 +35,8 @@ def main(t):
             on_screen = nodes()
             for label in wanted:
                 for n in on_screen:
-                    if label in (n.get("text"), n.get("content-desc"), n.get("resource-id", "").split("/")[-1]):
+                    seen = (n.get("text"), n.get("content-desc"), n.get("resource-id", "").split("/")[-1])
+                    if label.lower() in [(x or "").lower() for x in seen]:
                         t.sh(f"input tap {n['at'][0]} {n['at'][1]}")
                         time.sleep(2)
                         return label
@@ -104,8 +105,9 @@ def main(t):
 
     def unlock_with_password():
         if "UnlockVaultButton" in str([n.get("resource-id") for n in nodes()]) or "Unlock" in labels():
-            t.sh("input keyevent 4")  # a fingerprint prompt, if one is up
-            time.sleep(2)
+            if not any(n.get("class") == "android.widget.EditText" for n in nodes()):
+                t.sh("input keyevent 4")  # a fingerprint prompt covers the field
+                time.sleep(2)
             write(0, server.password, secret=True)
             tap("UnlockVaultButton", "Unlock")
             time.sleep(8)
@@ -138,7 +140,8 @@ def main(t):
         return
 
     seen = account_security("no-fingerprint")
-    result("without a fingerprint on the phone the switch is hidden", SWITCH not in seen)
+    result("without a fingerprint on the phone the switch is hidden",
+           "Unlock with PIN code" in seen and SWITCH not in seen)
 
     # Add a screen lock and a fingerprint, the way the phone's own settings do.
     print(t.sh(f"locksettings set-pin {PIN}").strip())
