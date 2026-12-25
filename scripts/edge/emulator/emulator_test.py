@@ -407,6 +407,11 @@ def vault():
     vault_checks.main(sys.modules[__name__])
 
 
+def biometric():
+    import biometric_checks
+    biometric_checks.main(sys.modules[__name__])
+
+
 def passkey():
     import passkey_checks
     passkey_checks.main(sys.modules[__name__])
@@ -415,7 +420,7 @@ def passkey():
 if __name__ == "__main__":
     boot()
     print("Android", sh("getprop ro.build.version.release").strip())
-    {"full": full, "play": play, "vault": vault, "passkey": passkey}[os.environ["MODE"]]()
+    {"full": full, "play": play, "vault": vault, "passkey": passkey, "biometric": biometric}[os.environ["MODE"]]()
     failed = [name for name, ok in results if not ok]
     print(f"{len(results) - len(failed)} passed, {len(failed)} failed: {failed}")
     sys.exit(bool(failed))

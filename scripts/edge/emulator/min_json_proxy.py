@@ -11,7 +11,7 @@ import time
 from mitmproxy import http
 
 WORK = os.environ["WORK"]
-VAULT = os.environ.get("MODE") in ("vault", "passkey")
+VAULT = os.environ.get("MODE") in ("vault", "passkey", "biometric")
 FORM = """<!doctype html><html><head><title>Example shop</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"></head><body><h1>Example shop</h1>
 <form method="post" action="/welcome">
