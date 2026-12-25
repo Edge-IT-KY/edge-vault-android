@@ -5,6 +5,14 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## Unreleased
+
+- Fixed: a passkey request that lists the accepted credential IDs with base64 padding or in the standard base64
+  alphabet now matches the saved passkey. Not confirmed to be the cause of the "no passkey" report after scanning a
+  computer's QR code.
+- New: the passkey lookup writes counts (never names, IDs or websites) to the Android log under `EdgePasskey`, so that
+  report can be traced on a release build. Code: `BitwardenCredentialManagerImpl.kt`.
+
 ## 0.5.7 (2026-12-23), based on upstream v2026.11.1-bwpm
 
 - New: the Emulator test workflow also runs signed-in checks on a throwaway server with a made-up account: still signed

@@ -1200,6 +1200,75 @@ class BitwardenCredentialManagerTest {
             assertTrue(result.getOrNull()?.first() is PublicKeyCredentialEntry)
         }
 
+    @Test
+    fun `getCredentialEntries should match an allowed id sent as padded standard base64`() =
+        runTest {
+            val option = mockk<BeginGetPublicKeyCredentialOption> {
+                every { requestJson } returns DEFAULT_FIDO2_AUTH_REQUEST_JSON
+            }
+            val request = mockk<GetCredentialsRequest> {
+                every { callingAppInfo } returns mockCallingAppInfo
+                every { beginGetPublicKeyCredentialOptions } returns listOf(option)
+                every { beginGetPasswordOptions } returns emptyList()
+                every { userId } returns "mockUserId"
+            }
+            val saved = createMockFido2CredentialAutofillView(
+                number = 1,
+                cipherId = "mockId-1",
+                rpId = "mockRpId-1",
+            )
+            val assertionOptions = createMockPasskeyAssertionOptions(number = 1).let {
+                it.copy(
+                    allowCredentials = it.allowCredentials?.map { descriptor ->
+                        descriptor.copy(id = "ab+/cd==")
+                    },
+                )
+            }
+            every {
+                json.decodeFromStringOrNull<PasskeyAssertionOptions>(any())
+            } returns assertionOptions
+            every { Base64.encodeToString(any(), any()) } returns "ab-_cd"
+            coEvery {
+                mockVaultSdkSource.silentlyDiscoverCredentials(
+                    userId = "mockUserId",
+                    fido2CredentialStore = any(),
+                    relyingPartyId = "mockRpId-1",
+                    userHandle = null,
+                )
+            } returns listOf(saved).asSuccess()
+            every {
+                mockCredentialEntryBuilder.buildPublicKeyCredentialEntries(
+                    userId = "mockUserId",
+                    fido2CredentialAutofillViews = listOf(saved),
+                    beginGetPublicKeyCredentialOptions = listOf(option),
+                    isUserVerified = false,
+                )
+            } returns listOf(mockk<PublicKeyCredentialEntry>())
+            coEvery {
+                mockCipherMatchingManager.filterCiphersForMatches(
+                    cipherListViews = any(),
+                    matchUri = any(),
+                )
+            } returns emptyList()
+            mutableDecryptCipherListResultStateFlow.value = DataState.Loaded(
+                createMockDecryptCipherListResult(
+                    number = 1,
+                    successes = listOf(
+                        createMockCipherListView(
+                            number = 1,
+                            type = CipherListViewType.Login(
+                                createMockLoginListView(number = 1, hasFido2 = true),
+                            ),
+                        ),
+                    ),
+                ),
+            )
+
+            val result = bitwardenCredentialManager.getCredentialEntries(request)
+
+            assertEquals(1, result.getOrNull()?.size)
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `getCredentialEntries should build password credential entries`() =
