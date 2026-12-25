@@ -5,7 +5,7 @@ name: Emulator test
 
 on:
   push:
-    branches: [claude/project-thread-mi6pln]
+    branches: [claude/project-thread-mi6pln, claude/vault-fingerprint-switch]
     paths: [.github/workflows/edge-emulator-test.yml, scripts/edge/emulator/**]
   workflow_dispatch:
     inputs:
@@ -50,6 +50,8 @@ jobs:
           - { name: "Android 14, passkeys", api: 34, image: google_apis, mode: passkey }
           - { name: "Android 15, passkeys", api: 35, image: google_apis, mode: passkey }
           - { name: "Android 16, passkeys", api: 36, image: google_apis, mode: passkey }
+          - { name: "Android 15, fingerprint", api: 35, image: google_apis, mode: biometric }
+          - { name: "Android 16, fingerprint", api: 36, image: google_apis, mode: biometric }
     env:
       GH_TOKEN: ${{ github.token }}
       IN_NEW: ${{ inputs.new_run }}
