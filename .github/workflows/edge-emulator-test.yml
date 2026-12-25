@@ -5,7 +5,7 @@ name: Emulator test
 
 on:
   push:
-    branches: [claude/project-thread-mi6pln, claude/vault-fingerprint-switch]
+    branches: [claude/project-thread-mi6pln]
     paths: [.github/workflows/edge-emulator-test.yml, scripts/edge/emulator/**]
   workflow_dispatch:
     inputs:
