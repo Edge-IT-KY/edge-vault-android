@@ -1,6 +1,7 @@
 package com.x8bit.bitwarden.data.credentials.manager
 
 import android.util.Base64
+import android.util.Log
 import androidx.credentials.CreatePublicKeyCredentialRequest
 import androidx.credentials.GetPublicKeyCredentialOption
 import androidx.credentials.exceptions.GetCredentialUnknownException
@@ -34,6 +35,7 @@ import com.x8bit.bitwarden.data.credentials.model.GetCredentialsRequest
 import com.x8bit.bitwarden.data.credentials.model.PasskeyAssertionOptions
 import com.x8bit.bitwarden.data.credentials.model.PasskeyAttestationOptions
 import com.x8bit.bitwarden.data.credentials.model.UserVerificationRequirement
+import com.x8bit.bitwarden.data.credentials.util.EDGE_PASSKEY_LOG_TAG
 import com.x8bit.bitwarden.data.credentials.sanitizer.PasskeyAttestationOptionsSanitizer
 import com.x8bit.bitwarden.data.platform.manager.ciphermatching.CipherMatchingManager
 import com.x8bit.bitwarden.data.platform.util.getAppOrigin
@@ -187,7 +189,10 @@ class BitwardenCredentialManagerImpl(
                 }
             }
             .filter { it.isActiveWithFido2Credentials || it.isActiveWithCopyablePassword }
-            .ifEmpty { return@withContext emptyList<CredentialEntry>().asSuccess() }
+            .ifEmpty {
+                Log.i(EDGE_PASSKEY_LOG_TAG, "Lookup: the vault has no usable logins.")
+                return@withContext emptyList<CredentialEntry>().asSuccess()
+            }
 
         val passwordCredentialResult = getCredentialsRequest
             .callingAppInfo
@@ -230,6 +235,7 @@ class BitwardenCredentialManagerImpl(
         val assertionOptions = this
             .mapNotNull { getPasskeyAssertionOptionsOrNull(it.requestJson) }
             .ifEmpty {
+                Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup: the request could not be read.")
                 return GetCredentialUnknownException(
                     "Passkey assertion options required.",
                 )
@@ -240,6 +246,7 @@ class BitwardenCredentialManagerImpl(
             .mapNotNull { it.relyingPartyId }
             .toSet()
             .ifEmpty {
+                Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup: the request names no website.")
                 return GetCredentialUnknownException("Relying party id required.").asFailure()
             }
 
@@ -247,7 +254,7 @@ class BitwardenCredentialManagerImpl(
             .flatMap { option ->
                 option
                     .allowCredentials
-                    ?.map { it.id }
+                    ?.map { it.id.toBase64Url() }
                     .orEmpty()
             }
 
@@ -264,21 +271,37 @@ class BitwardenCredentialManagerImpl(
                         onSuccess = { it },
                         onFailure = {
                             Timber.e(it, "Failed to discover credentials.")
+                            Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup failed: ${it.javaClass.name}")
                             emptyList()
                         },
                     )
             }
+        val offeredCredentials = discoveredCredentials
             .filterAllowedCredentialsIfNecessary(allowedCredentials)
+        // Counts only, so a "no passkey" report can be traced on a release build.
+        Log.i(
+            EDGE_PASSKEY_LOG_TAG,
+            "Lookup: ${discoveredCredentials.size} saved for this website, " +
+                "${allowedCredentials.size} asked for, ${offeredCredentials.size} offered.",
+        )
 
         return credentialEntryBuilder
             .buildPublicKeyCredentialEntries(
                 userId = userId,
-                fido2CredentialAutofillViews = discoveredCredentials,
+                fido2CredentialAutofillViews = offeredCredentials,
                 beginGetPublicKeyCredentialOptions = this,
                 isUserVerified = isUserVerified,
             )
             .asSuccess()
     }
+
+    /**
+     * Credential ids are compared as unpadded base64url text, so accept an id that a caller sends
+     * with padding or in the standard base64 alphabet.
+     */
+    private fun String.toBase64Url(): String = trimEnd('=')
+        .replace('+', '-')
+        .replace('/', '_')
 
     private fun List<Fido2CredentialAutofillView>.filterAllowedCredentialsIfNecessary(
         allowedCredentialIds: List<String>,

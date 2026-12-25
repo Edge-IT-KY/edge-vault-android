@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.OutcomeReceiver
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -34,6 +35,7 @@ import com.x8bit.bitwarden.data.auth.repository.model.UserState
 import com.x8bit.bitwarden.data.credentials.manager.BitwardenCredentialManager
 import com.x8bit.bitwarden.data.credentials.manager.CredentialManagerPendingIntentManager
 import com.x8bit.bitwarden.data.credentials.model.GetCredentialsRequest
+import com.x8bit.bitwarden.data.credentials.util.EDGE_PASSKEY_LOG_TAG
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -93,6 +95,11 @@ class CredentialProviderProcessorImpl(
         callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>,
     ) {
         Timber.d("Get credential request received.")
+        Log.i(
+            EDGE_PASSKEY_LOG_TAG,
+            "Request from the system. Vault unlocked: " +
+                "${authRepository.userStateFlow.value?.activeAccount?.isVaultUnlocked}",
+        )
         // If the user is not logged in, return an error.
         val userState = authRepository.userStateFlow.value
         if (userState == null) {

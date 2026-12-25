@@ -198,7 +198,8 @@ subprojects {
         useJUnitPlatform()
         @Suppress("MagicNumber")
         forkEvery = 500
-        maxHeapSize = "2g"
+        // 2g ran out of memory in VaultViewModelTest on the CI runner.
+        maxHeapSize = "3g"
         maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
         @Suppress("UselessCallOnNotNull")
         jvmArgs = jvmArgs.orEmpty() + "-XX:+UseParallelGC" +
