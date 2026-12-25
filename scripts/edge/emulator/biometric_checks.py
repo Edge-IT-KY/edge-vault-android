@@ -46,15 +46,33 @@ def main(t):
     def say(where):
         print(f"screen, {where}:", labels()[:30], flush=True)
 
-    def write(number, text):
-        boxes = [n for n in nodes() if n.get("class") == "android.widget.EditText"]
-        if len(boxes) <= number:
-            return
-        t.sh(f"input tap {boxes[number]['at'][0]} {boxes[number]['at'][1]}")
-        time.sleep(3)
-        for i in range(0, len(text), 3):
-            t.sh(f"input text {text[i:i + 3]}")
-        time.sleep(2)
+    def write(number, text, secret=False):
+        """Types [text], and again if a slow emulator dropped characters (as vault_checks does)."""
+
+        def boxes():
+            return [n for n in nodes() if n.get("class") == "android.widget.EditText"]
+
+        for _ in range(4):
+            found = boxes()
+            if len(found) <= number:
+                time.sleep(3)
+                continue
+            t.sh(f"input tap {found[number]['at'][0]} {found[number]['at'][1]}")
+            time.sleep(3)
+            if found[number].get("text"):
+                t.sh("input keyevent 123; input keyevent " + " ".join(["67"] * 45))
+                time.sleep(1)
+            parts = [text[0], text[1]] + [text[i:i + 3] for i in range(2, len(text), 3)]
+            t.sh(f"input text {parts[0]}; sleep 2; input text {parts[1]}; sleep 2; "
+                 + "; ".join(f"input text {x}" for x in parts[2:]))
+            time.sleep(2)
+            found = boxes()
+            got = found[number].get("text", "") if len(found) > number else ""
+            if (len(got) == len(text)) if secret else (got == text):
+                return True
+            print(f"field {number}: wrote {len(text)} characters, it shows", len(got), flush=True)
+        t.shot(f"typing-field-{number}")
+        return False
 
     def finger():
         t.run("adb", "emu", "finger", "touch", "1")
@@ -88,7 +106,7 @@ def main(t):
         if "UnlockVaultButton" in str([n.get("resource-id") for n in nodes()]) or "Unlock" in labels():
             t.sh("input keyevent 4")  # a fingerprint prompt, if one is up
             time.sleep(2)
-            write(0, server.password)
+            write(0, server.password, secret=True)
             tap("UnlockVaultButton", "Unlock")
             time.sleep(8)
 
@@ -106,7 +124,7 @@ def main(t):
     write(0, server.email)
     tap("MasterPasswordLoginButton", "Log in with master password")
     time.sleep(5)
-    write(0, server.password)
+    write(0, server.password, secret=True)
     tap("LogInWithMasterPasswordButton", "Log in with master password")
     for _ in range(8):
         time.sleep(4)
