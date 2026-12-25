@@ -12,6 +12,7 @@ client compatibility.
   computer's QR code.
 - New: the passkey lookup writes counts (never names, IDs or websites) to the Android log under `EdgePasskey`, so that
   report can be traced on a release build. Code: `BitwardenCredentialManagerImpl.kt`.
+- Changed: unit tests get 3 GB of memory instead of 2 GB, because the test run on GitHub ran out. Code: `build.gradle.kts`.
 - New: the Emulator test workflow checks fingerprint unlock on Android 15 and 16 against a throwaway server: the switch
   in Account security is hidden until the phone has a fingerprint, then turns on and unlocks the vault. No app changes.
 
