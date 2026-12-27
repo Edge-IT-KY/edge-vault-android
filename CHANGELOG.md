@@ -5,6 +5,10 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## CI only (2026-12-27, emulator workflow)
+
+- The emulator test workflow is now manual only; removed an old branch trigger. No app change.
+
 ## 0.5.9 (2026-12-27), based on upstream v2026.11.1-bwpm
 
 - Fixed: account recovery enrollment uses a connection tied to the account it is enrolling.
