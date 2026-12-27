@@ -160,11 +160,12 @@ class MainViewModel @Inject constructor(
         merge(
             authRepository
                 .userStateFlow
-                .drop(count = 1)
                 // Trigger an action whenever the current user changes or we go into/out of a
                 // pending account state (which acts like switching to a temporary user).
                 .map { it?.activeUserId to it?.hasPendingAccountAddition }
-                .distinctUntilChanged(),
+                .distinctUntilChanged()
+                // Skip the starting value, after it has been recorded for comparison.
+                .drop(count = 1),
             vaultRepository
                 .vaultStateEventFlow
                 .filter { it is VaultStateEvent.Locked },

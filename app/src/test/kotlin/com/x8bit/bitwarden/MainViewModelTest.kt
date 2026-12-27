@@ -89,6 +89,8 @@ import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -318,6 +320,28 @@ class MainViewModelTest : BaseViewModelTest() {
             assertEquals(MainEvent.Recreate, awaitItem())
         }
         verify(exactly = 3) {
+            garbageCollectionManager.tryCollect()
+        }
+    }
+
+    @Test
+    fun `user state updates for the same user should not emit Recreate event`() = runTest {
+        mutableUserStateFlow.value = DEFAULT_USER_STATE
+        val viewModel = createViewModel()
+
+        viewModel.eventFlow.test {
+            // We skip the first 2 events because they are the default appTheme and appLanguage
+            skipItems(2)
+
+            mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+                accounts = listOf(DEFAULT_ACCOUNT.copy(name = "Updated User")),
+            )
+            // Move past the debounce delay
+            advanceTimeBy(delayTimeMillis = 1_000L)
+            runCurrent()
+            expectNoEvents()
+        }
+        verify(exactly = 0) {
             garbageCollectionManager.tryCollect()
         }
     }
