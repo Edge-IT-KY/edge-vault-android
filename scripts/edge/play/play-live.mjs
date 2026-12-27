@@ -1,6 +1,6 @@
 // Edge IT Vault (Android): prints the highest version code that is fully live (status "completed") on the Google Play
 // PRODUCTION track, as one number on stdout. Read-only (it opens an edit and throws it away). Prints 0 when nothing is
-// live or Play does not let this service account read the production track. Used by the "Force update" workflow.
+// live; exits with an error when Play cannot be read. Used by the "Force update" workflow.
 // Usage: node play-live.mjs <service-account.json> <package>
 import { readFileSync } from 'node:fs';
 import { jwt } from './play-jwt.mjs';
@@ -18,10 +18,10 @@ const get = async (url, init = {}) => {
   return { ok: r.ok, status: r.status, json: (() => { try { return JSON.parse(text); } catch { return {}; } })(), text };
 };
 const edit = await get(`${base}/edits`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
-if (!edit.ok) { console.error(`Play edit refused (${edit.status}): ${edit.text.slice(0, 200)}`); console.log(0); process.exit(0); }
+if (!edit.ok) { console.error(`Play edit refused (${edit.status}): ${edit.text.slice(0, 200)}`); process.exit(1); }
 const track = await get(`${base}/edits/${edit.json.id}/tracks/production`);
 await get(`${base}/edits/${edit.json.id}`, { method: 'DELETE' });
-if (!track.ok) { console.error(`Production track not readable (${track.status}): ${track.text.slice(0, 200)}`); console.log(0); process.exit(0); }
+if (!track.ok) { console.error(`Production track not readable (${track.status}): ${track.text.slice(0, 200)}`); process.exit(1); }
 let best = 0;
 for (const r of track.json.releases || []) {
   if (r.status !== 'completed') continue;
