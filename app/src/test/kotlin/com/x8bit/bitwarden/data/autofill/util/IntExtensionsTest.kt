@@ -69,6 +69,21 @@ class IntExtensionsTest {
     }
 
     @Test
+    fun `isPasswordInputType returns false for other text variations`() {
+        listOf(
+            InputType.TYPE_TEXT_VARIATION_FILTER,
+            InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT,
+            InputType.TYPE_TEXT_VARIATION_PHONETIC,
+            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+        )
+            .forEach { variation ->
+                val int = InputType.TYPE_CLASS_TEXT or variation
+
+                assertFalse(int.isPasswordInputType, "variation $variation")
+            }
+    }
+
+    @Test
     fun `isUsernameInputType returns false when not TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS`() {
         // Setup
         val int = InputType.TYPE_CLASS_PHONE
