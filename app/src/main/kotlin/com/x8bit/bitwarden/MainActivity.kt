@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden
 
-import android.app.ComponentCaller
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -140,12 +139,6 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         val newIntent = intent.validate()
         super.onNewIntent(newIntent)
-        mainViewModel.trySendAction(action = MainAction.ReceiveNewIntent(intent = newIntent))
-    }
-
-    override fun onNewIntent(intent: Intent, caller: ComponentCaller) {
-        val newIntent = intent.validate()
-        super.onNewIntent(newIntent, caller)
         mainViewModel.trySendAction(action = MainAction.ReceiveNewIntent(intent = newIntent))
     }
 
