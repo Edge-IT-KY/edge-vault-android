@@ -44,24 +44,25 @@ jobs:
           kotlin.compiler.execution.strategy=in-process
           PROPS
 
-      - name: Decode upload key (if configured)
+      # Only builds of main are signed with the upload key; all other builds use the public debug key.
+      - name: Decode upload key (main only)
         id: key
         env:
-          KEYSTORE_B64: ${{ secrets.EDGE_UPLOAD_KEYSTORE_B64 }}
+          KEYSTORE_B64: ${{ github.ref == 'refs/heads/main' && secrets.EDGE_UPLOAD_KEYSTORE_B64 || '' }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/edge-upload.jks"
             echo "signed=edge" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No EDGE_UPLOAD_KEYSTORE_B64 secret; signing with the public debug key (test builds only)."
+            echo "::notice::Signing with the public debug key (test builds only)."
             echo "signed=test" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build release APK and AAB
         env:
-          STORE_PASSWORD: ${{ secrets.EDGE_UPLOAD_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.EDGE_UPLOAD_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.EDGE_UPLOAD_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.EDGE_UPLOAD_KEYSTORE_PASSWORD || '' }}
+          KEY_ALIAS: ${{ github.ref == 'refs/heads/main' && secrets.EDGE_UPLOAD_KEY_ALIAS || '' }}
+          KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.EDGE_UPLOAD_KEY_PASSWORD || '' }}
         run: |
           if [ "${{ steps.key.outputs.signed }}" = "edge" ]; then
             STORE_FILE="$RUNNER_TEMP/edge-upload.jks"
