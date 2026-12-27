@@ -26,6 +26,23 @@ class AutofillValueExtensionsTest {
     }
 
     @Test
+    fun `extractMonthValue should return null when placeholder selected and options size 13`() {
+        // Setup
+        val autofillOptions = List(13) { "option-$it" }
+        val autofillValue: AutofillValue = mockk {
+            every { isList } returns true
+            every { isText } returns false
+            every { listValue } returns 0
+        }
+
+        // Test
+        val actual = autofillValue.extractMonthValue(autofillOptions)
+
+        // Verify
+        assertNull(actual)
+    }
+
+    @Test
     fun `extractMonthValue should return listValue plus one when isList and options size 12`() {
         // Setup
         val autofillOptions = List(12) { "option-$it" }
