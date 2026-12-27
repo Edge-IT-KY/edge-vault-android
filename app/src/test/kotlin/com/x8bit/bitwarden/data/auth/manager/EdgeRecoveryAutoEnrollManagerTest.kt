@@ -69,7 +69,9 @@ class EdgeRecoveryAutoEnrollManagerTest {
         authDiskSource = authDiskSource,
         authSdkSource = authSdkSource,
         vaultSdkSource = vaultSdkSource,
-        organizationService = organizationService,
+        organizationServiceForUser = { userId ->
+            organizationService.takeIf { userId == USER_ID }
+        },
         syncService = syncService,
         dispatcherManager = FakeDispatcherManager(),
     )
@@ -115,6 +117,18 @@ class EdgeRecoveryAutoEnrollManagerTest {
         val enrolled = manager.enroll(userId = USER_ID, masterPassword = PASSWORD)
 
         assertTrue(enrolled.isEmpty())
+        coVerify(exactly = 0) { organizationService.getOrganizationKeys(any()) }
+    }
+
+    @Test
+    fun `enroll should send nothing when the synced profile is another user`() = runTest {
+        coEvery { syncService.sync() } returns syncWith(
+            organizations = listOf(org(id = "auto")),
+            policies = listOf(autoEnrollPolicy(orgId = "auto")),
+            profileId = "user-2",
+        ).asSuccess()
+
+        assertTrue(manager.enroll(userId = USER_ID, masterPassword = PASSWORD).isEmpty())
         coVerify(exactly = 0) { organizationService.getOrganizationKeys(any()) }
     }
 
@@ -180,9 +194,11 @@ class EdgeRecoveryAutoEnrollManagerTest {
     private fun syncWith(
         organizations: List<com.bitwarden.network.model.SyncResponseJson.Profile.Organization>,
         policies: List<com.bitwarden.network.model.SyncResponseJson.Policy>,
+        profileId: String = USER_ID,
     ) = createMockSyncResponse(
         number = 1,
-        profile = createMockProfile(number = 1, organizations = organizations),
+        profile = createMockProfile(number = 1, organizations = organizations)
+            .copy(id = profileId),
         policies = policies,
     )
 

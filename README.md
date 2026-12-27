@@ -29,8 +29,9 @@ GitHub Actions (`.github/workflows/edge-build.yml`) runs the tests for the Edge 
 builds `app:assembleFdroidRelease` on every pull request. The APK is attached to the run as
 `edge-it-vault-apk`.
 
-- Without signing secrets the APK is signed with the public debug key. That is fine for
-  testing, but it is **not** a release build.
+- Pull request builds (and any build without signing secrets) are signed with the public debug key.
+  That is fine for testing, but it is **not** a release build. Such an APK does not install over a
+  release-signed one.
 - For release builds, add these repository secrets: `EDGE_UPLOAD_KEYSTORE_B64` (the keystore,
   base64), `EDGE_UPLOAD_KEYSTORE_PASSWORD`, `EDGE_UPLOAD_KEY_ALIAS`, `EDGE_UPLOAD_KEY_PASSWORD`.
   Never commit a keystore or password to the repo.

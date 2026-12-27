@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden
 
-import android.app.ComponentCaller
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -143,12 +142,6 @@ class MainActivity : AppCompatActivity() {
         mainViewModel.trySendAction(action = MainAction.ReceiveNewIntent(intent = newIntent))
     }
 
-    override fun onNewIntent(intent: Intent, caller: ComponentCaller) {
-        val newIntent = intent.validate()
-        super.onNewIntent(newIntent, caller)
-        mainViewModel.trySendAction(action = MainAction.ReceiveNewIntent(intent = newIntent))
-    }
-
     override fun onResume() {
         super.onResume()
         // When the app resumes check for any app specific language which may have been
@@ -276,7 +269,7 @@ private fun MainActivityContent(
             theme = state.theme,
             dynamicColor = state.isDynamicColorsEnabled,
         ) {
-            EdgeForceUpdateGate {
+            EdgeForceUpdateGate(onSplashScreenRemoved = onSplashScreenRemoved) {
                 NavHost(
                     navController = navController,
                     startDestination = OverlayNavRoute,

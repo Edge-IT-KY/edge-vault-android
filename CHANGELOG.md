@@ -5,6 +5,19 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.9 (2026-12-27), based on upstream v2026.11.1-bwpm
+
+- Fixed: account recovery enrollment uses a connection tied to the account it is enrolling.
+- Fixed: the main screen no longer restarts on an unrelated account update.
+- Fixed: the update screen always shows at startup when an update is required.
+- Fixed: more precise autofill field detection and card expiry month handling.
+- Fixed: small reliability fix when the app is opened again while already open.
+- Changed: checks and build workflows (secret scan, signing of builds, store screenshots). No app change from these.
+
+## Unreleased
+
+- Fixed: the update screen now always shows when the app starts. Code: `EdgeForceUpdate.kt`.
+
 ## 0.5.8 (2026-12-25), based on upstream v2026.11.1-bwpm
 
 - Fixed: a passkey request that lists the accepted credential IDs with base64 padding or in the standard base64

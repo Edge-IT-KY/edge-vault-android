@@ -26,7 +26,7 @@ class EdgeRecoveryAutoEnrollManagerImpl(
     private val authDiskSource: AuthDiskSource,
     private val authSdkSource: AuthSdkSource,
     private val vaultSdkSource: VaultSdkSource,
-    private val organizationService: OrganizationService,
+    private val organizationServiceForUser: (userId: String) -> OrganizationService?,
     private val syncService: SyncService,
     dispatcherManager: DispatcherManager,
 ) : EdgeRecoveryAutoEnrollManager {
@@ -61,6 +61,7 @@ class EdgeRecoveryAutoEnrollManagerImpl(
                     Timber.w("EdgeRecoveryAutoEnroll: sync failed, skipped")
                     return enrolled
                 }
+            if (sync.profile.id != userId) return enrolled
             val orgIds = pendingOrganizationIds(sync)
             if (orgIds.isEmpty()) return enrolled
 
@@ -81,6 +82,7 @@ class EdgeRecoveryAutoEnrollManagerImpl(
                 )
                 .getOrElse { return enrolled }
 
+            val organizationService = organizationServiceForUser(userId) ?: return enrolled
             for (orgId in orgIds) {
                 organizationService
                     .getOrganizationKeys(organizationId = orgId)

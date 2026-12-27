@@ -11,7 +11,8 @@ fun AutofillValue.extractMonthValue(
 ): String? =
     when {
         this.isList && autofillOptions.size == 13 -> {
-            this.listValue.toString()
+            // Index 0 is the list's placeholder entry, not a month.
+            this.listValue.takeIf { it > 0 }?.toString()
         }
 
         this.isList && autofillOptions.size == 12 -> {

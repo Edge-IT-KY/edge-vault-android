@@ -75,18 +75,27 @@ object EdgeForceUpdate {
 /**
  * Shows [content] normally, or only the "Update now" screen when this build is older than the minimum.
  * Checked every time the app comes to the front.
+ *
+ * The splash screen stays up until [onSplashScreenRemoved] is called. [content] normally does that, so the gate
+ * calls it itself when it shows the "Update now" screen instead.
  */
 @Composable
-fun EdgeForceUpdateGate(content: @Composable () -> Unit) {
+fun EdgeForceUpdateGate(
+    onSplashScreenRemoved: () -> Unit,
+    versionCode: Int = BuildConfig.VERSION_CODE,
+    fetchMinCode: suspend () -> Int? = EdgeForceUpdate::fetchMinCode,
+    content: @Composable () -> Unit,
+) {
     var blocked by remember { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            val minCode = EdgeForceUpdate.fetchMinCode() ?: return@repeatOnLifecycle
-            blocked = EdgeForceUpdate.isBlocked(versionCode = BuildConfig.VERSION_CODE, minCode = minCode)
+            val minCode = fetchMinCode() ?: return@repeatOnLifecycle
+            blocked = EdgeForceUpdate.isBlocked(versionCode = versionCode, minCode = minCode)
         }
     }
     if (blocked) {
+        LaunchedEffect(Unit) { onSplashScreenRemoved() }
         EdgeForceUpdateScreen()
     } else {
         content()
