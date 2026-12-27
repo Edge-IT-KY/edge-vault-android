@@ -32,7 +32,7 @@ builds `app:assembleFdroidRelease` on every pull request. The APK is attached to
 - Pull request builds (and any build without signing secrets) are signed with the public debug key.
   That is fine for testing, but it is **not** a release build. Such an APK does not install over a
   release-signed one.
-- For release builds, add these repository secrets: `EDGE_UPLOAD_KEYSTORE_B64` (the keystore,
+- For release builds, add these secrets to the GitHub Environment `signing` (limited to `main` and `v*` tags): `EDGE_UPLOAD_KEYSTORE_B64` (the keystore,
   base64), `EDGE_UPLOAD_KEYSTORE_PASSWORD`, `EDGE_UPLOAD_KEY_ALIAS`, `EDGE_UPLOAD_KEY_PASSWORD`.
   Never commit a keystore or password to the repo.
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Creates the Edge IT Vault Google Play upload key and stores it as GitHub repository secrets.
+  Creates the Edge IT Vault Google Play upload key and stores it in GitHub.
 
 .DESCRIPTION
   Run once, on Jeff's PC, from any folder:
@@ -13,9 +13,8 @@
        by default in %USERPROFILE%\EdgeIT-Keys\edge-vault-upload.jks.
     3. Exports the public upload certificate (edge-vault-upload-cert.pem) next to it.
        Google Play support asks for this file if the upload key ever has to be reset.
-    4. Sets the four repository secrets the release workflow needs, through the GitHub CLI:
-       EDGE_UPLOAD_KEYSTORE_B64, EDGE_UPLOAD_KEYSTORE_PASSWORD, EDGE_UPLOAD_KEY_ALIAS,
-       EDGE_UPLOAD_KEY_PASSWORD. Values go to gh on stdin, never on the command line.
+    4. Runs Set-SigningEnvironment.ps1, which stores the four signing secrets in the GitHub
+       Environment "signing".
 
   Afterwards: save the .jks file and the password as an item in the Edge IT vault (attach the
   file), and keep one offline copy. Never commit the keystore or the password.
@@ -106,19 +105,9 @@ finally {
 }
 
 # --- GitHub secrets -----------------------------------------------------------------------
-$b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($jks))
-$secrets = [ordered]@{
-    EDGE_UPLOAD_KEYSTORE_B64      = $b64
-    EDGE_UPLOAD_KEYSTORE_PASSWORD = $pw1
-    EDGE_UPLOAD_KEY_ALIAS         = $Alias
-    EDGE_UPLOAD_KEY_PASSWORD      = $pw1   # PKCS12 keystores use one password for store and key
-}
-foreach ($name in $secrets.Keys) {
-    $secrets[$name] | gh secret set $name --repo $Repo
-    if ($LASTEXITCODE -ne 0) { throw "Could not set secret $name." }
-    Write-Host "Set secret $name"
-}
-$pw1 = $null; $pw2 = $null; $b64 = $null; $secrets = $null
+$pw1 = $null; $pw2 = $null
+Write-Host 'Storing the new key in GitHub. Type the password once more.'
+& (Join-Path $PSScriptRoot 'Set-SigningEnvironment.ps1') -Repo $Repo -Jks $jks -Alias $Alias
 
 Write-Host ''
 Write-Host 'Done.' -ForegroundColor Green

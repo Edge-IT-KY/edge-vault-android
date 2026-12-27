@@ -21,6 +21,8 @@ jobs:
     name: Test and build APK
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    # The signing secrets live in this environment, which only main and v* tags may use.
+    environment: ${{ github.ref == 'refs/heads/main' && 'signing' || '' }}
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
