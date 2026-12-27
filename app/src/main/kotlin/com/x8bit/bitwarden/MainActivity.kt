@@ -276,7 +276,7 @@ private fun MainActivityContent(
             theme = state.theme,
             dynamicColor = state.isDynamicColorsEnabled,
         ) {
-            EdgeForceUpdateGate {
+            EdgeForceUpdateGate(onSplashScreenRemoved = onSplashScreenRemoved) {
                 NavHost(
                     navController = navController,
                     startDestination = OverlayNavRoute,
