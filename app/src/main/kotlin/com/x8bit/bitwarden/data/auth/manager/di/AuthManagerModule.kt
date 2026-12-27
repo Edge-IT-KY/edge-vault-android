@@ -3,6 +3,8 @@ package com.x8bit.bitwarden.data.auth.manager.di
 import android.content.Context
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
 import com.bitwarden.core.data.manager.toast.ToastManager
+import com.bitwarden.network.bitwardenServiceClient
+import com.bitwarden.network.model.BitwardenServiceClientConfig
 import com.bitwarden.network.service.AccountsService
 import com.bitwarden.network.service.AuthRequestsService
 import com.bitwarden.network.service.DevicesService
@@ -35,6 +37,7 @@ import com.x8bit.bitwarden.data.auth.manager.UserLogoutManager
 import com.x8bit.bitwarden.data.auth.manager.UserLogoutManagerImpl
 import com.x8bit.bitwarden.data.auth.manager.UserStateManager
 import com.x8bit.bitwarden.data.auth.manager.UserStateManagerImpl
+import com.x8bit.bitwarden.data.auth.manager.forAccount
 import com.x8bit.bitwarden.data.platform.datasource.disk.PushDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import com.x8bit.bitwarden.data.platform.manager.CredentialExchangeRegistryManager
@@ -55,6 +58,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import javax.inject.Singleton
+import kotlinx.serialization.json.Json
 
 /**
  * Provides managers in the auth package.
@@ -223,14 +227,19 @@ object AuthManagerModule {
         authDiskSource: AuthDiskSource,
         authSdkSource: AuthSdkSource,
         vaultSdkSource: VaultSdkSource,
-        organizationService: OrganizationService,
+        serviceClientConfig: BitwardenServiceClientConfig,
+        json: Json,
         syncService: SyncService,
         dispatcherManager: DispatcherManager,
     ): EdgeRecoveryAutoEnrollManager = EdgeRecoveryAutoEnrollManagerImpl(
         authDiskSource = authDiskSource,
         authSdkSource = authSdkSource,
         vaultSdkSource = vaultSdkSource,
-        organizationService = organizationService,
+        organizationServiceForUser = { userId ->
+            serviceClientConfig
+                .forAccount(userId = userId, authDiskSource = authDiskSource)
+                ?.let { bitwardenServiceClient(config = it, json = json).organizationService }
+        },
         syncService = syncService,
         dispatcherManager = dispatcherManager,
     )
