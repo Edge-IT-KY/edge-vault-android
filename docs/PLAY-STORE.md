@@ -67,8 +67,9 @@ key is ever lost, Play support can reset it, so it is not a single point of fail
    ```
 
    It asks for a new password (one `*` per character), creates
-   `%USERPROFILE%\EdgeIT-Keys\edge-vault-upload.jks`, exports the public certificate next to it and sets the four
-   GitHub secrets. It needs a JDK (`winget install Microsoft.OpenJDK.21`) and the GitHub CLI signed in
+   `%USERPROFILE%\EdgeIT-Keys\edge-vault-upload.jks`, exports the public certificate next to it and stores the four
+   signing secrets in the GitHub Environment `signing`. For an existing key, run
+   `scripts\edge\Set-SigningEnvironment.ps1` instead. It needs a JDK (`winget install Microsoft.OpenJDK.21`) and the GitHub CLI signed in
    (`winget install GitHub.cli`, then `gh auth login`).
 2. Save the `.jks` file and its password as an item in the Edge IT vault (attach the file), and keep one offline copy.
 3. GitHub > edge-vault-android > **Actions** > **Release build** > **Run workflow** (or push a tag `v0.2.0`).

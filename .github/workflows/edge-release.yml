@@ -8,7 +8,8 @@
 # Both files are signed with the Edge IT *upload* key. Google Play re-signs the app with the app
 # signing key it holds (Play App Signing), so losing the upload key is recoverable through Play support.
 #
-# Needs these repository secrets (scripts/edge/New-UploadKey.ps1 creates the key and sets them):
+# Needs these secrets in the GitHub Environment "signing", which only main and v* tags may use
+# (scripts/edge/Set-SigningEnvironment.ps1 sets it up; New-UploadKey.ps1 creates a new key):
 #   EDGE_UPLOAD_KEYSTORE_B64, EDGE_UPLOAD_KEYSTORE_PASSWORD, EDGE_UPLOAD_KEY_ALIAS, EDGE_UPLOAD_KEY_PASSWORD
 # Google Play: after the build it uploads the AAB to the INTERNAL testing track and sets the store listing
 # (text, icon, feature graphic, phone screenshots) from fastlane/metadata/android/en-US/, through the shared
@@ -41,6 +42,7 @@ jobs:
     name: Signed AAB and APK
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    environment: signing
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -76,7 +78,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.EDGE_UPLOAD_KEYSTORE_B64 }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::The EDGE_UPLOAD_KEYSTORE_B64 secret is not set. Run scripts/edge/New-UploadKey.ps1 first."
+            echo "::error::The EDGE_UPLOAD_KEYSTORE_B64 secret is not set. Run scripts/edge/Set-SigningEnvironment.ps1 first."
             exit 1
           fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/edge-upload.jks"
