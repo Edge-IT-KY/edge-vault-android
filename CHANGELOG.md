@@ -8,6 +8,9 @@ client compatibility.
 ## CI only (2026-12-27, force update check)
 
 - The Force update workflow now fails, and leaves the published minimum unchanged, when it cannot read the live version. No app change.
+## CI only (2026-12-27, emulator workflow)
+
+- The emulator test workflow is now manual only; removed an old branch trigger. No app change.
 
 ## 0.5.9 (2026-12-27), based on upstream v2026.11.1-bwpm
 
