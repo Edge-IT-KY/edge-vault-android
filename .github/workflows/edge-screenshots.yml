@@ -1,7 +1,8 @@
 # Edge IT Vault: makes the phone screenshots for the Google Play listing.
 # Renders real app screens (vault, password generator, sign-in) with sample data in a Robolectric
 # test (app/src/test/kotlin/com/x8bit/bitwarden/edge/EdgePlayScreenshotsTest.kt), then saves the
-# PNG files as the "play-screenshots" artifact and on the "edge-screenshots" branch.
+# PNG files as the "play-screenshots" artifact. A manual run also saves them on the
+# "edge-screenshots" branch.
 name: Store screenshots
 
 on:
@@ -15,7 +16,7 @@ on:
       - .github/workflows/edge-screenshots.yml
 
 permissions:
-  contents: write # pushes the images to the edge-screenshots branch
+  contents: read
   packages: read # the Bitwarden SDK is downloaded from GitHub Packages
 
 jobs:
@@ -28,6 +29,8 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Android build
         uses: ./.github/actions/setup-android-build
@@ -55,13 +58,30 @@ jobs:
           path: app/build/edge-screenshots/
           retention-days: 30
 
+  publish:
+    name: Save screenshots
+    needs: screenshots
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the images to the edge-screenshots branch
+    steps:
+      - name: Download screenshots
+        uses: actions/download-artifact@v4
+        with:
+          name: play-screenshots
+          path: ${{ runner.temp }}/rendered
+
       - name: Save screenshots to the edge-screenshots branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          ls -la app/build/edge-screenshots
+          ls -la "$RUNNER_TEMP/rendered"
           out="$RUNNER_TEMP/shots"
           git init -q "$out"
-          cp app/build/edge-screenshots/*.png "$out/"
+          cp "$RUNNER_TEMP"/rendered/*.png "$out/"
           cd "$out"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
