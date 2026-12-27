@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden
 
-import android.app.ComponentCaller
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -76,13 +75,6 @@ class CredentialProviderActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         val newIntent = intent.validate()
         super.onNewIntent(newIntent)
-        viewModel.trySendAction(CredentialProviderAction.ReceiveNewIntent(newIntent))
-        launchMainActivityForResult()
-    }
-
-    override fun onNewIntent(intent: Intent, caller: ComponentCaller) {
-        val newIntent = intent.validate()
-        super.onNewIntent(newIntent, caller)
         viewModel.trySendAction(CredentialProviderAction.ReceiveNewIntent(newIntent))
         launchMainActivityForResult()
     }
