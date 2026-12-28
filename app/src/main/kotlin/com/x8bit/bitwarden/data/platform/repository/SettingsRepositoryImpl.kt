@@ -67,7 +67,7 @@ class SettingsRepositoryImpl(
     private val vaultSdkSource: VaultSdkSource,
     flightRecorderManager: FlightRecorderManager,
     accessibilityEnabledManager: AccessibilityEnabledManager,
-    policyManager: PolicyManager,
+    private val policyManager: PolicyManager,
     dispatcherManager: DispatcherManager,
 ) : SettingsRepository,
     FlightRecorderManager by flightRecorderManager {
