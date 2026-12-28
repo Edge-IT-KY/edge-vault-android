@@ -203,7 +203,8 @@ class BitwardenCredentialManagerImpl(
                     .toPasswordCredentialEntries(
                         userId = getCredentialsRequest.userId,
                         cipherListViews = cipherMatchingManager.filterCiphersForMatches(
-                            cipherListViews = cipherListViews,
+                            cipherListViews = cipherListViews
+                                .filter { it.isActiveWithCopyablePassword },
                             matchUri = packageName.toAndroidAppUriString(),
                         ),
                     )

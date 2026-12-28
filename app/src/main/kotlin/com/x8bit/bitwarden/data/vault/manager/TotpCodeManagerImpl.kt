@@ -41,6 +41,8 @@ class TotpCodeManagerImpl(
         userId: String,
         cipherListViews: List<CipherListView>,
     ): StateFlow<DataState<List<VerificationCodeItem>>> {
+        // `combine` never emits for an empty list, which would leave the state loading.
+        if (cipherListViews.isEmpty()) return MutableStateFlow(DataState.Loaded(emptyList()))
         // Generate state flows
         val stateFlows = cipherListViews.map { cipherListView ->
             getTotpCodeStateFlowInternal(userId, cipherListView)

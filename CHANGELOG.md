@@ -5,6 +5,10 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.10 (2026-12-28), based on upstream v2026.11.1-bwpm
+
+- Reliability fixes.
+
 ## CI only (2026-12-27, force update check)
 
 - The Force update workflow now fails, and leaves the published minimum unchanged, when it cannot read the live version. No app change.

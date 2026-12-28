@@ -91,6 +91,14 @@ class TotpCodeManagerTest {
                 }
         }
 
+    @Test
+    fun `getTotpCodesForCipherListViewsStateFlow should be loaded for an empty list`() =
+        runTest {
+            totpCodeManager.getTotpCodesForCipherListViewsStateFlow(userId, emptyList()).test {
+                assertEquals(DataState.Loaded(emptyList<VerificationCodeItem>()), awaitItem())
+            }
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `getTotpCodesForCipherListViewsStateFlow should have loaded data with empty list if unable to generate auth code`() =
