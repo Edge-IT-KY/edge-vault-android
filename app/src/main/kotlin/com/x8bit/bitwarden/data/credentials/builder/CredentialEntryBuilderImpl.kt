@@ -48,6 +48,11 @@ class CredentialEntryBuilderImpl(
     ): List<PasswordCredentialEntry> = beginGetPasswordCredentialOptions
         .flatMap { option ->
             cipherListViews
+                // An empty set means the caller accepts any user name.
+                .filter { cipherView ->
+                    option.allowedUserIds.isEmpty() ||
+                        cipherView.login?.username in option.allowedUserIds
+                }
                 .toPasswordCredentialEntryList(
                     userId = userId,
                     option = option,

@@ -960,6 +960,33 @@ class VaultSyncManagerTest {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `sync should check the stamp of the synced account after an account switch`() = runTest {
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+        val userId = "mockId-1"
+        val account = requireNotNull(MOCK_USER_STATE.accounts[userId])
+        val otherAccount = account.copy(
+            profile = account.profile.copy(userId = "otherId", stamp = "newStamp"),
+        )
+        coEvery { syncService.sync() } coAnswers {
+            fakeAuthDiskSource.userState = MOCK_USER_STATE.copy(
+                activeUserId = "otherId",
+                accounts = MOCK_USER_STATE.accounts + ("otherId" to otherAccount),
+            )
+            createMockSyncResponse(
+                number = 1,
+                profile = createMockProfile(number = 1, securityStamp = "newStamp"),
+            )
+                .asSuccess()
+        }
+
+        vaultSyncManager.sync()
+
+        coVerify(exactly = 1) {
+            userLogoutManager.logout(userId = userId, reason = LogoutReason.SecurityStamp)
+        }
+    }
+
+    @Test
     fun `sync with syncService Success with a different security stamp should logout and return early`() =
         runTest {
             fakeAuthDiskSource.userState = MOCK_USER_STATE

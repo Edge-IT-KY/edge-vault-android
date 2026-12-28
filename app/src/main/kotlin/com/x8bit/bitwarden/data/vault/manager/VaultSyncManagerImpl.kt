@@ -310,7 +310,13 @@ internal class VaultSyncManagerImpl(
         return syncService.sync().fold(
             onSuccess = { syncResponse ->
                 userStateManager.userStateTransaction {
-                    val localSecurityStamp = authDiskSource.userState?.activeAccount?.profile?.stamp
+                    // The active account may have changed while the request was running, so
+                    // look up the account this sync is for.
+                    val account = authDiskSource.userState?.accounts?.get(userId)
+                        ?: return@userStateTransaction SyncVaultDataResult.Error(
+                            NoActiveUserException(),
+                        )
+                    val localSecurityStamp = account.profile.stamp
                     val serverSecurityStamp = syncResponse.profile.securityStamp
                     // Log the user out if the stamps do not match
                     localSecurityStamp?.let {
