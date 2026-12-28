@@ -55,7 +55,9 @@ class CredentialEntryBuilderTest {
     }
     private val mockAuthRepository = mockk<AuthRepository>()
     private val mockBeginGetPublicKeyOption = mockk<BeginGetPublicKeyCredentialOption>()
-    private val mockBeginGetPasswordOption = mockk<BeginGetPasswordOption>()
+    private val mockBeginGetPasswordOption = mockk<BeginGetPasswordOption> {
+        every { allowedUserIds } returns emptySet()
+    }
     private val credentialEntryBuilder = CredentialEntryBuilderImpl(
         context = mockContext,
         pendingIntentManager = mockPendingIntentManager,
@@ -320,6 +322,22 @@ class CredentialEntryBuilderTest {
 
                 anyConstructed<PasswordCredentialEntry.Builder>().setIcon(mockIcon)
             }
+        }
+
+    @Test
+    fun `buildPasswordCredentialEntries should skip user names the caller did not allow`() =
+        runTest {
+            every { mockBeginGetPasswordOption.allowedUserIds } returns setOf("someoneElse")
+
+            val result = credentialEntryBuilder
+                .buildPasswordCredentialEntries(
+                    userId = "userId",
+                    cipherListViews = listOf(createMockCipherListView(number = 1)),
+                    beginGetPasswordCredentialOptions = listOf(mockBeginGetPasswordOption),
+                    isUserVerified = true,
+                )
+
+            assertTrue(result.isEmpty())
         }
 
     @Test

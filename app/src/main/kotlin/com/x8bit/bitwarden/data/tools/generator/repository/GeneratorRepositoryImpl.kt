@@ -112,8 +112,10 @@ class GeneratorRepositoryImpl(
     override suspend fun generatePassword(
         passwordGeneratorRequest: PasswordGeneratorRequest,
         shouldSave: Boolean,
-    ): GeneratedPasswordResult =
-        generatorSdkSource
+    ): GeneratedPasswordResult {
+        // Read before generating, so the result is saved for the account that asked for it.
+        val userId = authDiskSource.userState?.activeUserId
+        return generatorSdkSource
             .generatePassword(passwordGeneratorRequest)
             .fold(
                 onSuccess = { generatedPassword ->
@@ -124,18 +126,21 @@ class GeneratorRepositoryImpl(
 
                     if (shouldSave) {
                         scope.launch {
-                            storePasswordHistory(passwordHistoryView)
+                            storePasswordHistory(userId, passwordHistoryView)
                         }
                     }
                     GeneratedPasswordResult.Success(generatedPassword)
                 },
                 onFailure = { GeneratedPasswordResult.InvalidRequest(error = it) },
             )
+    }
 
     override suspend fun generatePassphrase(
         passphraseGeneratorRequest: PassphraseGeneratorRequest,
-    ): GeneratedPassphraseResult =
-        generatorSdkSource
+    ): GeneratedPassphraseResult {
+        // Read before generating, so the result is saved for the account that asked for it.
+        val userId = authDiskSource.userState?.activeUserId
+        return generatorSdkSource
             .generatePassphrase(passphraseGeneratorRequest)
             .fold(
                 onSuccess = { generatedPassphrase ->
@@ -144,12 +149,13 @@ class GeneratorRepositoryImpl(
                         lastUsedDate = clock.instant(),
                     )
                     scope.launch {
-                        storePasswordHistory(passwordHistoryView)
+                        storePasswordHistory(userId, passwordHistoryView)
                     }
                     GeneratedPassphraseResult.Success(generatedPassphrase)
                 },
                 onFailure = { GeneratedPassphraseResult.InvalidRequest(error = it) },
             )
+    }
 
     override suspend fun generatePlusAddressedEmail(
         plusAddressedEmailGeneratorRequest: UsernameGeneratorRequest.Subaddress,
@@ -225,7 +231,14 @@ class GeneratorRepositoryImpl(
     }
 
     override suspend fun storePasswordHistory(passwordHistoryView: PasswordHistoryView) {
-        val userId = authDiskSource.userState?.activeUserId ?: return
+        storePasswordHistory(authDiskSource.userState?.activeUserId, passwordHistoryView)
+    }
+
+    private suspend fun storePasswordHistory(
+        userId: String?,
+        passwordHistoryView: PasswordHistoryView,
+    ) {
+        if (userId == null) return
         val encryptedPasswordHistory = vaultSdkSource
             .encryptPasswordHistory(
                 userId = userId,

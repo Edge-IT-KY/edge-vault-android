@@ -1317,12 +1317,25 @@ class BitwardenCredentialManagerTest {
             mutableDecryptCipherListResultStateFlow.value = DataState.Loaded(
                 createMockDecryptCipherListResult(
                     number = 1,
-                    successes = cipherListViews,
+                    // A login with a passkey and no password is not offered as a password.
+                    successes = cipherListViews + createMockCipherListView(
+                        number = 2,
+                        copyableFields = emptyList(),
+                        type = CipherListViewType.Login(
+                            createMockLoginListView(number = 2, hasFido2 = true),
+                        ),
+                    ),
                 ),
             )
 
             bitwardenCredentialManager.getCredentialEntries(mockGetCredentialsRequest)
 
+            coVerify(exactly = 1) {
+                mockCipherMatchingManager.filterCiphersForMatches(
+                    cipherListViews = cipherListViews,
+                    matchUri = any(),
+                )
+            }
             verify(exactly = 1) {
                 mockCredentialEntryBuilder.buildPasswordCredentialEntries(
                     userId = "mockUserId",

@@ -75,6 +75,9 @@ class SettingsRepositoryTest {
         every {
             getActivePoliciesFlow(type = PolicyType.MAXIMUM_VAULT_TIMEOUT)
         } returns mutableActivePolicyFlow
+        every {
+            getUserPolicies(userId = any(), type = PolicyType.MAXIMUM_VAULT_TIMEOUT)
+        } returns emptyList()
     }
     private val flightRecorderManager = mockk<FlightRecorderManager>()
     private val buildInfoManager: BuildInfoManager = mockk {
@@ -456,7 +459,7 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `vaultTimeout should always be fifteen minutes for the current user`() {
+    fun `vaultTimeout should never be longer than fifteen minutes for the current user`() {
         fakeAuthDiskSource.userState = null
         assertEquals(
             VaultTimeout.Never,
@@ -465,23 +468,22 @@ class SettingsRepositoryTest {
 
         fakeAuthDiskSource.userState = MOCK_USER_STATE
 
-        // Edge IT Vault: auto-lock is locked to 15 minutes, whatever is stored on disk.
-        VAULT_TIMEOUT_MAP.forEach { (_, vaultTimeoutInMinutes) ->
+        // Edge IT Vault: a shorter value on disk is kept, anything else reads as 15 minutes.
+        VAULT_TIMEOUT_MAP.forEach { (vaultTimeout, vaultTimeoutInMinutes) ->
             fakeSettingsDiskSource.storeVaultTimeoutInMinutes(
                 userId = USER_ID,
                 vaultTimeoutInMinutes = vaultTimeoutInMinutes,
             )
             assertEquals(
-                VaultTimeout.FifteenMinutes,
+                vaultTimeout.toExpectedEdgeTimeout(),
                 settingsRepository.vaultTimeout,
             )
         }
 
-        // Setting another value still stores 15 minutes.
         VAULT_TIMEOUT_MAP.forEach { (vaultTimeout, _) ->
             settingsRepository.vaultTimeout = vaultTimeout
             assertEquals(
-                15,
+                vaultTimeout.toExpectedEdgeTimeout().vaultTimeoutInMinutes,
                 fakeSettingsDiskSource.getVaultTimeoutInMinutes(userId = USER_ID),
             )
         }
@@ -520,8 +522,29 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `getVaultTimeoutStateFlow should always be fifteen minutes`() = runTest {
-        // Edge IT Vault: auto-lock is locked to 15 minutes, whatever is stored on disk.
+    fun `setDefaultsIfNecessary should keep a shorter policy timeout`() {
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+        every {
+            policyManager.getUserPolicies(
+                userId = USER_ID,
+                type = PolicyType.MAXIMUM_VAULT_TIMEOUT,
+            )
+        } returns listOf(
+            createMockSdkPolicy(
+                type = PolicyType.MAXIMUM_VAULT_TIMEOUT,
+                data = createMockVaultTimeoutPolicyJsonString(
+                    vaultTimeout = createMockVaultTimeoutPolicy(minutes = 5),
+                ),
+            ),
+        )
+
+        settingsRepository.setDefaultsIfNecessary(userId = USER_ID)
+
+        fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 5)
+    }
+
+    @Test
+    fun `getVaultTimeoutStateFlow should never be longer than fifteen minutes`() = runTest {
         settingsRepository
             .getVaultTimeoutStateFlow(userId = USER_ID)
             .test {
@@ -529,26 +552,27 @@ class SettingsRepositoryTest {
                     VaultTimeout.FifteenMinutes,
                     awaitItem(),
                 )
-                VAULT_TIMEOUT_MAP.forEach { (_, vaultTimeoutInMinutes) ->
+                listOf(1, 5, 240).forEach {
                     fakeSettingsDiskSource.storeVaultTimeoutInMinutes(
                         userId = USER_ID,
-                        vaultTimeoutInMinutes = vaultTimeoutInMinutes,
+                        vaultTimeoutInMinutes = it,
                     )
                 }
-                expectNoEvents()
+                assertEquals(VaultTimeout.OneMinute, awaitItem())
+                assertEquals(VaultTimeout.FiveMinutes, awaitItem())
+                assertEquals(VaultTimeout.FifteenMinutes, awaitItem())
             }
     }
 
     @Test
-    fun `storeVaultTimeout should always store fifteen minutes`() {
-        // Edge IT Vault: auto-lock is locked to 15 minutes.
+    fun `storeVaultTimeout should never store more than fifteen minutes`() {
         VAULT_TIMEOUT_MAP.forEach { (vaultTimeout, _) ->
             settingsRepository.storeVaultTimeout(
                 userId = USER_ID,
                 vaultTimeout = vaultTimeout,
             )
             assertEquals(
-                15,
+                vaultTimeout.toExpectedEdgeTimeout().vaultTimeoutInMinutes,
                 fakeSettingsDiskSource.getVaultTimeoutInMinutes(userId = USER_ID),
             )
         }
@@ -1563,7 +1587,7 @@ class SettingsRepositoryTest {
         }
 
     @Test
-    fun `mutableActivePolicyFlow emissions should keep the vault timeout at fifteen minutes`() =
+    fun `mutableActivePolicyFlow emissions should only shorten the vault timeout`() =
         runTest {
             fakeAuthDiskSource.userState = MOCK_USER_STATE
             fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = null)
@@ -1580,8 +1604,7 @@ class SettingsRepositoryTest {
                 ).apply { println(this) },
             )
             mutableActivePolicyFlow.emit(listOf(nullTypeWithMinutesPolicy))
-            // Edge IT Vault: auto-lock stays at 15 minutes whatever the policy says.
-            fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 15)
+            fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 5)
 
             val customMinutesPolicy = createMockSdkPolicy(
                 type = PolicyType.MAXIMUM_VAULT_TIMEOUT,
@@ -1593,8 +1616,7 @@ class SettingsRepositoryTest {
                 ),
             )
             mutableActivePolicyFlow.emit(listOf(customMinutesPolicy))
-            // Edge IT Vault: auto-lock stays at 15 minutes whatever the policy says.
-            fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 15)
+            fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 5)
 
             val onSystemLockPolicy = createMockSdkPolicy(
                 type = PolicyType.MAXIMUM_VAULT_TIMEOUT,
@@ -1606,7 +1628,6 @@ class SettingsRepositoryTest {
                 ),
             )
             mutableActivePolicyFlow.emit(listOf(onSystemLockPolicy))
-            // Edge IT Vault: auto-lock stays at 15 minutes whatever the policy says.
             fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 15)
 
             val onAppRestartPolicy = createMockSdkPolicy(
@@ -1619,7 +1640,6 @@ class SettingsRepositoryTest {
                 ),
             )
             mutableActivePolicyFlow.emit(listOf(onAppRestartPolicy))
-            // Edge IT Vault: auto-lock stays at 15 minutes whatever the policy says.
             fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 15)
 
             val immediatePolicy = createMockSdkPolicy(
@@ -1632,8 +1652,7 @@ class SettingsRepositoryTest {
                 ),
             )
             mutableActivePolicyFlow.emit(listOf(immediatePolicy))
-            // Edge IT Vault: auto-lock stays at 15 minutes whatever the policy says.
-            fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 15)
+            fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 0)
 
             val neverPolicy = createMockSdkPolicy(
                 type = PolicyType.MAXIMUM_VAULT_TIMEOUT,
@@ -1645,10 +1664,15 @@ class SettingsRepositoryTest {
                 ),
             )
             mutableActivePolicyFlow.emit(listOf(neverPolicy))
-            // Edge IT Vault: auto-lock stays at 15 minutes whatever the policy says.
             fakeSettingsDiskSource.assertVaultTimeoutInMinutes(userId = USER_ID, expected = 15)
         }
 }
+
+private fun VaultTimeout.toExpectedEdgeTimeout(): VaultTimeout =
+    when (this) {
+        VaultTimeout.OneMinute, VaultTimeout.FiveMinutes -> this
+        else -> VaultTimeout.FifteenMinutes
+    }
 
 private const val USER_ID: String = "userId"
 private const val AUTHENTICATION_SYNC_KEY = "authSyncKey"

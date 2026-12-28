@@ -47,7 +47,8 @@ private val DEFAULT_IS_SCREEN_CAPTURE_ALLOWED = BuildConfig.DEBUG
 
 /**
  * Edge IT Vault: settings that Edge IT sets for every user and that cannot be changed in the app.
- * Auto-lock after 15 minutes, screen capture blocked, copied values cleared after 1 minute.
+ * Auto-lock after 15 minutes (an organization policy can only shorten it), screen capture blocked,
+ * copied values cleared after 1 minute.
  */
 internal val EDGE_LOCKED_VAULT_TIMEOUT: VaultTimeout = VaultTimeout.FifteenMinutes
 internal val EDGE_LOCKED_CLEAR_CLIPBOARD: ClearClipboardFrequency = ClearClipboardFrequency.ONE_MINUTE
@@ -66,7 +67,7 @@ class SettingsRepositoryImpl(
     private val vaultSdkSource: VaultSdkSource,
     flightRecorderManager: FlightRecorderManager,
     accessibilityEnabledManager: AccessibilityEnabledManager,
-    policyManager: PolicyManager,
+    private val policyManager: PolicyManager,
     dispatcherManager: DispatcherManager,
 ) : SettingsRepository,
     FlightRecorderManager by flightRecorderManager {
@@ -470,7 +471,7 @@ class SettingsRepositoryImpl(
             !hasBiometrics &&
             !hasMasterPassword
         // Edge IT Vault: the locked settings are written for every user, every time.
-        storeVaultTimeout(userId, EDGE_LOCKED_VAULT_TIMEOUT)
+        storeVaultTimeout(userId, getPolicyVaultTimeout(userId) ?: EDGE_LOCKED_VAULT_TIMEOUT)
         settingsDiskSource.storeClearClipboardFrequencySeconds(
             userId,
             EDGE_LOCKED_CLEAR_CLIPBOARD.frequencySeconds,
@@ -492,18 +493,23 @@ class SettingsRepositoryImpl(
     override fun getVaultTimeoutStateFlow(userId: String): StateFlow<VaultTimeout> =
         settingsDiskSource
             .getVaultTimeoutInMinutesFlow(userId = userId)
-            .map { EDGE_LOCKED_VAULT_TIMEOUT }
+            .map { it.toEdgeVaultTimeout() }
             .stateIn(
                 scope = unconfinedScope,
                 started = SharingStarted.Eagerly,
-                initialValue = EDGE_LOCKED_VAULT_TIMEOUT,
+                initialValue = settingsDiskSource
+                    .getVaultTimeoutInMinutes(userId = userId)
+                    .toEdgeVaultTimeout(),
             )
 
     override fun storeVaultTimeout(userId: String, vaultTimeout: VaultTimeout) {
-        // Edge IT Vault: auto-lock is always 15 minutes.
+        // Edge IT Vault: auto-lock is never longer than 15 minutes.
         settingsDiskSource.storeVaultTimeoutInMinutes(
             userId = userId,
-            vaultTimeoutInMinutes = EDGE_LOCKED_VAULT_TIMEOUT.vaultTimeoutInMinutes,
+            vaultTimeoutInMinutes = vaultTimeout
+                .vaultTimeoutInMinutes
+                .toEdgeVaultTimeout()
+                .vaultTimeoutInMinutes,
         )
     }
 
@@ -759,6 +765,27 @@ class SettingsRepositoryImpl(
     }
 
     /**
+     * The timeout an organization policy asks of the given user, if it names a length of time.
+     */
+    private fun getPolicyVaultTimeout(userId: String): VaultTimeout? {
+        val policy = policyManager
+            .getUserPolicies(userId = userId, type = PolicyType.MAXIMUM_VAULT_TIMEOUT)
+            .firstOrNull()
+            ?.policyInformation as? PolicyInformation.VaultTimeout
+        return when (policy?.type) {
+            PolicyInformation.VaultTimeout.Type.IMMEDIATELY -> VaultTimeout.Immediately
+            PolicyInformation.VaultTimeout.Type.CUSTOM,
+            null,
+                -> policy?.minutes?.let { VaultTimeout.Custom(it) }
+
+            PolicyInformation.VaultTimeout.Type.NEVER,
+            PolicyInformation.VaultTimeout.Type.ON_APP_RESTART,
+            PolicyInformation.VaultTimeout.Type.ON_SYSTEM_LOCK,
+                -> null
+        }
+    }
+
+    /**
      * Check the parameters of the vault unlock policy against the user's
      * settings to determine whether to update the user's settings.
      */
@@ -809,6 +836,16 @@ class SettingsRepositoryImpl(
         }
     }
 }
+
+/**
+ * Converts a number of minutes to the [VaultTimeout] Edge IT Vault allows: anything from zero up
+ * to the locked value is kept, and everything else becomes the locked value.
+ */
+private fun Int?.toEdgeVaultTimeout(): VaultTimeout =
+    this
+        ?.takeIf { it in 0 until requireNotNull(EDGE_LOCKED_VAULT_TIMEOUT.vaultTimeoutInMinutes) }
+        ?.toVaultTimeout()
+        ?: EDGE_LOCKED_VAULT_TIMEOUT
 
 /**
  * Converts a stored [Int] representing a vault timeout in minutes to a [VaultTimeout].
