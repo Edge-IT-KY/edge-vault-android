@@ -6211,6 +6211,20 @@ class AuthRepositoryTest {
     }
 
     @Test
+    fun `setSsoCallbackResult should be held until it is collected, and delivered once`() =
+        runTest {
+            val result = SsoCallbackResult.Success(state = "mockk_state", code = "mockk_code")
+            repository.setSsoCallbackResult(result)
+
+            repository.ssoCallbackResultFlow.test {
+                assertEquals(result, awaitItem())
+            }
+            repository.ssoCallbackResultFlow.test {
+                expectNoEvents()
+            }
+        }
+
+    @Test
     fun `setCookieCallbackResult should change the value of cookieCallbackResultFlow`() = runTest {
         repository.cookieCallbackResultFlow.test {
             repository.setCookieCallbackResult(

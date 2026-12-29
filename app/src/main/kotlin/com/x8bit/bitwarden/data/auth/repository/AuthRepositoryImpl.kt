@@ -237,9 +237,11 @@ internal class AuthRepositoryImpl(
     private val webAuthResultChannel = Channel<WebAuthResult>(capacity = Int.MAX_VALUE)
     override val webAuthResultFlow: Flow<WebAuthResult> = webAuthResultChannel.receiveAsFlow()
 
-    private val mutableSsoCallbackResultFlow = bufferedMutableSharedFlow<SsoCallbackResult>()
+    // Edge IT Vault: hold the answer until the sign-on screen takes it. It can arrive before the
+    // screen is rebuilt after Android closed the app.
+    private val ssoCallbackResultChannel = Channel<SsoCallbackResult>(Channel.CONFLATED)
     override val ssoCallbackResultFlow: Flow<SsoCallbackResult> =
-        mutableSsoCallbackResultFlow.asSharedFlow()
+        ssoCallbackResultChannel.receiveAsFlow()
 
     private val mutableCookieCallbackResultFlow = bufferedMutableSharedFlow<CookieCallbackResult>()
     override val cookieCallbackResultFlow: Flow<CookieCallbackResult> =
@@ -1316,7 +1318,7 @@ internal class AuthRepositoryImpl(
         )
 
     override fun setSsoCallbackResult(result: SsoCallbackResult) {
-        mutableSsoCallbackResultFlow.tryEmit(result)
+        ssoCallbackResultChannel.trySend(result)
     }
 
     override fun setCookieCallbackResult(result: CookieCallbackResult) {
