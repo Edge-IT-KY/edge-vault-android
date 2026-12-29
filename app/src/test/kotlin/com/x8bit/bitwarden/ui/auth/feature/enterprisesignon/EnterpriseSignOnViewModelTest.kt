@@ -297,6 +297,22 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `ssoCallbackResultFlow MissingCode before sign-in has started should be ignored`() {
+        val viewModel = createViewModel()
+        mutableSsoCallbackResultFlow.tryEmit(SsoCallbackResult.MissingCode)
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
+    fun `ssoCallbackResultFlow Success before sign-in has started should be ignored`() {
+        val viewModel = createViewModel()
+        mutableSsoCallbackResultFlow.tryEmit(
+            SsoCallbackResult.Success(state = "abc", code = "lmn"),
+        )
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
     fun `ssoCallbackResultFlow MissingCode should show an error dialog`() {
         val viewModel = createViewModel(
             ssoData = DEFAULT_SSO_DATA,

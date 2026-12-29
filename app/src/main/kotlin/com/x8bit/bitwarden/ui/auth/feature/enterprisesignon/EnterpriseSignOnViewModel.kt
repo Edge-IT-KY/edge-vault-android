@@ -319,7 +319,8 @@ class EnterpriseSignOnViewModel @Inject constructor(
 
     private fun attemptLogin() {
         val ssoCallbackResult = requireNotNull(savedSsoCallbackResult)
-        val ssoData = requireNotNull(ssoResponseData)
+        // An answer can arrive before this screen has started its own sign-in; ignore it.
+        val ssoData = ssoResponseData ?: return
 
         when (ssoCallbackResult) {
             is SsoCallbackResult.MissingCode -> {
