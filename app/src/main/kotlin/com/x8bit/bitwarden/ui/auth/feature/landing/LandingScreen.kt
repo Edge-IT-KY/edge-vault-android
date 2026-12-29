@@ -53,6 +53,7 @@ import com.bitwarden.ui.platform.components.util.rememberVectorPainter
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
+import com.x8bit.bitwarden.ui.edge.DemoLandingSignIn
 
 /**
  * The top level composable for the Landing screen.
@@ -270,6 +271,11 @@ private fun LandingScreenContent(
                 .testTag("MasterPasswordLoginButton")
                 .standardHorizontalMargin()
                 .fillMaxWidth(),
+        )
+
+        DemoLandingSignIn(
+            onEmailChange = onEmailInputChange,
+            onContinueWithPassword = onMasterPasswordLoginClick,
         )
 
         Spacer(modifier = Modifier.height(height = 24.dp))

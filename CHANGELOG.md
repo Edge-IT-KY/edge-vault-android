@@ -8,6 +8,9 @@ client compatibility.
 ## 0.5.11 (2026-12-29), based on upstream v2026.11.1-bwpm
 
 - Reliability fixes.
+## Test builds only (2026-12-29, demo sign-in)
+
+- Debug builds have a "Use demo account" button for testing (docs/TEST-BUILD.md). Store builds do not contain it, and CI fails if they do.
 
 ## 0.5.10 (2026-12-28), based on upstream v2026.11.1-bwpm
 
