@@ -89,6 +89,26 @@ jobs:
           path: dist/
           retention-days: 30
 
+      # The test build: the debug build type, which alone has the "Use demo account" button
+      # (docs/TEST-BUILD.md). It carries no sign-in, so it is safe as a public artifact.
+      - name: Build test APK (debug)
+        run: |
+          ./gradlew app:assembleFdroidDebug
+          mkdir -p dist-test
+          cp "$(ls app/build/outputs/apk/fdroid/debug/*.apk | head -1)" dist-test/edge-it-vault-test.apk
+
+      - name: Check the demo button is only in the test build
+        run: |
+          scripts/edge/check-demo-button.sh present dist-test/edge-it-vault-test.apk
+          scripts/edge/check-demo-button.sh absent dist/*.apk app/build/outputs/bundle/fdroidRelease/*.aab
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-it-vault-test-apk
+          path: dist-test/
+          retention-days: 14
+
   unit-tests:
     # All unit tests of the app and the shared UI module, so a change that breaks upstream behaviour
     # we rely on (or a test we forgot to update) fails the pull request.

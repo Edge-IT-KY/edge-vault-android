@@ -5,6 +5,10 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## Test builds only (2026-12-29, demo sign-in)
+
+- Debug builds have a "Use demo account" button for testing (docs/TEST-BUILD.md). Store builds do not contain it, and CI fails if they do.
+
 ## 0.5.10 (2026-12-28), based on upstream v2026.11.1-bwpm
 
 - Reliability fixes.

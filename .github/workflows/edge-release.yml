@@ -140,6 +140,8 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --print-certs "dist/edge-it-vault-$EDGE.apk" | grep -iE "certificate (DN|SHA-256)" || true
           "$BT/aapt2" dump badging "dist/edge-it-vault-$EDGE.apk" | grep -E "package:|sdkVersion" || true
+          # No store build may contain the test builds' demo sign-in button.
+          scripts/edge/check-demo-button.sh absent "dist/edge-it-vault-$EDGE.apk" "dist/edge-it-vault-$EDGE.aab"
           (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Remove key file

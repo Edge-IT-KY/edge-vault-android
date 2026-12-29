@@ -61,6 +61,7 @@ import com.x8bit.bitwarden.ui.auth.feature.vaultunlock.util.unlockScreenTitle
 import com.x8bit.bitwarden.ui.credentials.manager.CredentialProviderCompletionManager
 import com.x8bit.bitwarden.ui.credentials.manager.model.AssertFido2CredentialResult
 import com.x8bit.bitwarden.ui.credentials.manager.model.GetCredentialsResult
+import com.x8bit.bitwarden.ui.edge.DemoUnlockSignIn
 import com.x8bit.bitwarden.ui.platform.composition.LocalBiometricsManager
 import com.x8bit.bitwarden.ui.platform.composition.LocalCredentialProviderCompletionManager
 import com.x8bit.bitwarden.ui.platform.manager.biometrics.BiometricsManager
@@ -343,6 +344,13 @@ fun VaultUnlockScreen(
                         .testTag("UnlockVaultButton")
                         .standardHorizontalMargin()
                         .fillMaxWidth(),
+                )
+                DemoUnlockSignIn(
+                    email = state.email,
+                    onPasswordChange = {
+                        viewModel.trySendAction(VaultUnlockAction.InputChanged(it))
+                    },
+                    onUnlock = { viewModel.trySendAction(VaultUnlockAction.UnlockClick) },
                 )
             }
             Spacer(modifier = Modifier.navigationBarsPadding())
