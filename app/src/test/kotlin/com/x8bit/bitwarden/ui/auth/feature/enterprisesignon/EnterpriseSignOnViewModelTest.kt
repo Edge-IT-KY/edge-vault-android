@@ -297,6 +297,75 @@ class EnterpriseSignOnViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `ssoCallbackResultFlow MissingCode before sign-in has started should be ignored`() {
+        val viewModel = createViewModel()
+        mutableSsoCallbackResultFlow.tryEmit(SsoCallbackResult.MissingCode)
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
+    fun `ssoCallbackResultFlow Success before sign-in has started should be ignored`() {
+        val viewModel = createViewModel()
+        mutableSsoCallbackResultFlow.tryEmit(
+            SsoCallbackResult.Success(state = "abc", code = "lmn"),
+        )
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
+    fun `a pending sign-in should not be started again when the screen is restored`() {
+        val viewModel = createViewModel(
+            ssoData = DEFAULT_SSO_DATA.copy(organizationIdentifier = "Bitwarden"),
+            dismissInitialDialog = false,
+        )
+
+        assertEquals(
+            DEFAULT_STATE.copy(orgIdentifierInput = "Bitwarden"),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) {
+            authRepository.getVerifiedOrganizationDomainSsoDetails(any())
+            authRepository.prevalidateSso(any())
+        }
+    }
+
+    @Test
+    fun `an answer to a restored sign-in should log in with the saved values`() = runTest {
+        coEvery {
+            authRepository.login(any(), any(), any(), any(), any())
+        } just awaits
+        createViewModel(
+            ssoData = DEFAULT_SSO_DATA.copy(organizationIdentifier = "Bitwarden"),
+            dismissInitialDialog = false,
+        )
+
+        mutableSsoCallbackResultFlow.tryEmit(
+            SsoCallbackResult.Success(state = "abc", code = "lmn"),
+        )
+
+        coVerify(exactly = 1) {
+            authRepository.login(
+                email = DEFAULT_EMAIL,
+                ssoCode = "lmn",
+                ssoCodeVerifier = "def",
+                ssoRedirectUri = DEFAULT_SSO_DATA.redirectUri,
+                organizationIdentifier = "Bitwarden",
+            )
+        }
+    }
+
+    @Test
+    fun `an answer with no sign-in waiting should be ignored`() {
+        val viewModel = createViewModel()
+
+        mutableSsoCallbackResultFlow.tryEmit(
+            SsoCallbackResult.Success(state = "abc", code = "lmn"),
+        )
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
     fun `ssoCallbackResultFlow MissingCode should show an error dialog`() {
         val viewModel = createViewModel(
             ssoData = DEFAULT_SSO_DATA,

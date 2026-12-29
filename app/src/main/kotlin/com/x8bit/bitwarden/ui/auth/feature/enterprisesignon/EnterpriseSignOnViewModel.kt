@@ -79,7 +79,11 @@ class EnterpriseSignOnViewModel @Inject constructor(
             }
             .launchIn(viewModelScope)
 
-        checkOrganizationDomainSsoDetails()
+        // Edge IT Vault: saved SSO data means a sign-in was already started before the app was
+        // closed in the background. Keep it, so the pending answer still matches.
+        ssoResponseData
+            ?.let { restorePendingSignIn(it) }
+            ?: checkOrganizationDomainSsoDetails()
     }
 
     override fun handleAction(action: EnterpriseSignOnAction) {
@@ -319,7 +323,8 @@ class EnterpriseSignOnViewModel @Inject constructor(
 
     private fun attemptLogin() {
         val ssoCallbackResult = requireNotNull(savedSsoCallbackResult)
-        val ssoData = requireNotNull(ssoResponseData)
+        // Edge IT Vault: an answer can be left over with no sign-in waiting for it.
+        val ssoData = ssoResponseData ?: return
 
         when (ssoCallbackResult) {
             is SsoCallbackResult.MissingCode -> {
@@ -361,6 +366,17 @@ class EnterpriseSignOnViewModel @Inject constructor(
         prevalidateSso()
     }
 
+    /**
+     * Edge IT Vault: puts back the identifier for the pending sign-in, which the login request
+     * and the retry button both need.
+     */
+    private fun restorePendingSignIn(ssoData: SsoResponseData) {
+        mutableStateFlow.update {
+            val saved = ssoData.organizationIdentifier
+            it.copy(orgIdentifierInput = saved.ifBlank { it.orgIdentifierInput })
+        }
+    }
+
     private fun checkOrganizationDomainSsoDetails() {
         mutableStateFlow.update {
             it.copy(
@@ -397,6 +413,7 @@ class EnterpriseSignOnViewModel @Inject constructor(
                     redirectUri = authTabData.callbackUrl,
                     codeVerifier = codeVerifier,
                     state = it,
+                    organizationIdentifier = organizationIdentifier,
                 )
             }
 
@@ -630,12 +647,14 @@ sealed class EnterpriseSignOnAction {
  * the server is valid and matches what was originally sent in the request.
  * @property codeVerifier A random string used to generate the code challenge for the initial SSO
  * request.
+ * @property organizationIdentifier The organization identifier used in the SSO request.
  */
 @Parcelize
 data class SsoResponseData(
     val redirectUri: String,
     val state: String,
     val codeVerifier: String,
+    val organizationIdentifier: String = "",
 ) : Parcelable
 
 /** Edge IT Vault: used when the server does not return an organization identifier. */

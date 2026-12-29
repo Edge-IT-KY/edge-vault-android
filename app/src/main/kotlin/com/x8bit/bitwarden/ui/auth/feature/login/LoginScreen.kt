@@ -49,6 +49,7 @@ import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.R
+import com.x8bit.bitwarden.ui.edge.DemoLoginSignIn
 import kotlinx.collections.immutable.persistentListOf
 
 /**
@@ -244,6 +245,12 @@ private fun LoginScreenContent(
                 .testTag("LogInWithMasterPasswordButton")
                 .standardHorizontalMargin()
                 .fillMaxWidth(),
+        )
+
+        DemoLoginSignIn(
+            email = state.emailAddress,
+            onPasswordChange = onPasswordInputChanged,
+            onLogin = onLoginButtonClick,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
