@@ -372,7 +372,8 @@ class EnterpriseSignOnViewModel @Inject constructor(
      */
     private fun restorePendingSignIn(ssoData: SsoResponseData) {
         mutableStateFlow.update {
-            it.copy(orgIdentifierInput = ssoData.organizationIdentifier)
+            val saved = ssoData.organizationIdentifier
+            it.copy(orgIdentifierInput = saved.ifBlank { it.orgIdentifierInput })
         }
     }
 
