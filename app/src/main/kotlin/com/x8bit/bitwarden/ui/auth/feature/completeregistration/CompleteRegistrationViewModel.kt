@@ -80,6 +80,12 @@ class CompleteRegistrationViewModel @Inject constructor(
      */
     private var passwordStrengthJob: Job = Job().apply { complete() }
 
+    /**
+     * The entered password whose strength rating has not arrived yet, if any. While set, the
+     * rating in the state belongs to an earlier input.
+     */
+    private var unratedPassword: String? = null
+
     init {
         verifyEmailAddress()
         // As state updates, write to saved state handle:
@@ -154,25 +160,39 @@ class CompleteRegistrationViewModel @Inject constructor(
     }
 
     private fun handlePasswordStrengthResult(action: ReceivePasswordStrengthResult) {
-        when (val result = action.result) {
-            is PasswordStrengthResult.Success -> {
-                val updatedState = when (result.passwordStrength) {
-                    PasswordStrength.LEVEL_0 -> PasswordStrengthState.WEAK_1
-                    PasswordStrength.LEVEL_1 -> PasswordStrengthState.WEAK_2
-                    PasswordStrength.LEVEL_2 -> PasswordStrengthState.WEAK_3
-                    PasswordStrength.LEVEL_3 -> PasswordStrengthState.GOOD
-                    PasswordStrength.LEVEL_4 -> PasswordStrengthState.STRONG
-                }
-                mutableStateFlow.update { oldState ->
-                    oldState.copy(
-                        passwordStrengthState = updatedState,
-                    )
-                }
-            }
-
-            is PasswordStrengthResult.Error -> Unit
+        // The input may have changed since this rating was requested.
+        if (action.password != state.passwordInput) return
+        unratedPassword = null
+        mutableStateFlow.update { oldState ->
+            oldState.copy(passwordStrengthState = action.result.toStrengthState())
         }
     }
+
+    private fun PasswordStrengthResult.toStrengthState(): PasswordStrengthState =
+        when (this) {
+            is PasswordStrengthResult.Success -> when (passwordStrength) {
+                PasswordStrength.LEVEL_0 -> PasswordStrengthState.WEAK_1
+                PasswordStrength.LEVEL_1 -> PasswordStrengthState.WEAK_2
+                PasswordStrength.LEVEL_2 -> PasswordStrengthState.WEAK_3
+                PasswordStrength.LEVEL_3 -> PasswordStrengthState.GOOD
+                PasswordStrength.LEVEL_4 -> PasswordStrengthState.STRONG
+            }
+
+            is PasswordStrengthResult.Error -> PasswordStrengthState.NONE
+        }
+
+    /**
+     * Whether [password] is strong, rating it now if the state does not hold its rating yet.
+     */
+    private suspend fun isStrongPassword(password: String): Boolean =
+        if (password != unratedPassword) {
+            state.isMasterPasswordStrong
+        } else {
+            val strength = authRepository
+                .getPasswordStrength(email = state.userEmail, password = password)
+                .toStrengthState()
+            state.copy(passwordStrengthState = strength).isMasterPasswordStrong
+        }
 
     @Suppress("LongMethod", "MaxLineLength")
     private fun handleReceiveRegisterAccountResult(
@@ -373,13 +393,14 @@ class CompleteRegistrationViewModel @Inject constructor(
         viewModelScope.launch {
             // Update region accordingly to a user email
             environmentRepository.loadEnvironmentForEmail(state.userEmail)
+            val password = state.passwordInput
             val result = authRepository.register(
                 shouldCheckDataBreaches = shouldCheckForDataBreaches,
                 isMasterPasswordStrong = shouldIgnorePasswordStrength ||
-                    state.isMasterPasswordStrong,
+                    isStrongPassword(password),
                 emailVerificationToken = state.emailVerificationToken,
                 email = state.userEmail,
-                masterPassword = state.passwordInput,
+                masterPassword = password,
                 masterPasswordHint = state.passwordHintInput.ifBlank { null },
             )
             sendAction(
@@ -393,6 +414,7 @@ class CompleteRegistrationViewModel @Inject constructor(
     private fun checkPasswordStrength(input: String) {
         // Update password strength:
         passwordStrengthJob.cancel()
+        unratedPassword = input.ifEmpty { null }
         if (input.isEmpty()) {
             mutableStateFlow.update {
                 it.copy(passwordStrengthState = PasswordStrengthState.NONE)
@@ -403,7 +425,7 @@ class CompleteRegistrationViewModel @Inject constructor(
                     email = state.userEmail,
                     password = input,
                 )
-                trySendAction(ReceivePasswordStrengthResult(result))
+                trySendAction(ReceivePasswordStrengthResult(result, input))
             }
         }
     }
@@ -591,10 +613,11 @@ sealed class CompleteRegistrationAction {
         ) : Internal()
 
         /**
-         * Indicates a password strength result has been received.
+         * Indicates a password strength result has been received for [password].
          */
         data class ReceivePasswordStrengthResult(
             val result: PasswordStrengthResult,
+            val password: String,
         ) : Internal()
 
         /**
