@@ -11,12 +11,7 @@ import org.junit.jupiter.api.Test
 
 class LegacySecureStorageMigratorTest {
 
-    private val legacySecureStorage: LegacySecureStorage = mockk {
-        every { getRawKeys() } returns setOf(READABLE_KEY, UNREADABLE_KEY)
-        every { get(READABLE_KEY) } returns "value"
-        every { get(UNREADABLE_KEY) } returns null
-        every { remove(any()) } just runs
-    }
+    private val legacySecureStorage = mockk<LegacySecureStorage>()
     private val sharedPreferences = FakeSharedPreferences()
     private val migrator = LegacySecureStorageMigratorImpl(
         legacySecureStorage = legacySecureStorage,
@@ -25,6 +20,13 @@ class LegacySecureStorageMigratorTest {
 
     @Test
     fun `migrateIfNecessary should move readable values and keep unreadable ones`() {
+        every {
+            legacySecureStorage.getRawKeys()
+        } returns setOf(READABLE_KEY, UNREADABLE_KEY)
+        every { legacySecureStorage.get(READABLE_KEY) } returns "value"
+        every { legacySecureStorage.get(UNREADABLE_KEY) } returns null
+        every { legacySecureStorage.remove(any()) } just runs
+
         migrator.migrateIfNecessary()
 
         assertEquals("value", sharedPreferences.getString(READABLE_KEY, null))
