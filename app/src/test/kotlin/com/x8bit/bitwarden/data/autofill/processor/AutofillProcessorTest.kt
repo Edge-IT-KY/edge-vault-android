@@ -616,6 +616,34 @@ class AutofillProcessorTest {
             filledDataBuilder.build(autofillRequest = autofillRequest)
         }
     }
+
+    @Test
+    fun `a late cancel of an older request should not stop the newer one`() {
+        val olderSignal: CancellationSignal = mockk()
+        val olderListener = slot<CancellationSignal.OnCancelListener>()
+        every { olderSignal.setOnCancelListener(capture(olderListener)) } just runs
+        every { cancellationSignal.setOnCancelListener(any()) } just runs
+        val fillRequest: FillRequest = mockk {
+            every { id } returns 55
+        }
+        every {
+            parser.parse(autofillAppInfo = appInfo, fillRequest = fillRequest)
+        } returns AutofillRequest.Unfillable
+        every { fillCallback.onSuccess(null) } just runs
+
+        listOf(olderSignal, cancellationSignal).forEach { signal ->
+            autofillProcessor.processFillRequest(
+                autofillAppInfo = appInfo,
+                cancellationSignal = signal,
+                fillCallback = fillCallback,
+                request = fillRequest,
+            )
+        }
+        olderListener.captured.onCancel()
+        testDispatcher.scheduler.runCurrent()
+
+        verify(exactly = 1) { fillCallback.onSuccess(null) }
+    }
 }
 
 private const val PACKAGE_NAME: String = "com.google"
