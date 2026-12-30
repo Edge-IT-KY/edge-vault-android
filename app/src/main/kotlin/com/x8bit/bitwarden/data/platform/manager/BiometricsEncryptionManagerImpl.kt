@@ -55,9 +55,9 @@ class BiometricsEncryptionManagerImpl(
         }
         // Instantiate integrity values.
         createIntegrityValues(userId = userId)
-        // This should never fail to initialize / return false because the cipher is newly generated
-        cipher.initializeCipher(userId = userId, secretKey = secretKey)
-        return cipher
+        // A newly generated key should always initialize, but never hand back an unusable cipher.
+        val isCipherInitialized = cipher.initializeCipher(userId = userId, secretKey = secretKey)
+        return cipher.takeIf { isCipherInitialized }
     }
 
     override fun createCipherForUpdateOrNull(userId: String): Cipher? {
@@ -221,7 +221,7 @@ class BiometricsEncryptionManagerImpl(
             // User has no key
             Timber.w(ike, "initializeCipher failed to initialize cipher")
             destroyBiometrics(userId = userId)
-            true
+            false
         }
 
     /**
