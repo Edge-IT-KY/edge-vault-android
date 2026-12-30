@@ -77,6 +77,8 @@ export async function shell(command: string): Promise<string> {
  * Dump UI hierarchy to device, then pull to local path.
  */
 export async function dumpHierarchy(outputPath: string): Promise<void> {
+  // Remove the old file first, so a failed dump can't return the previous screen.
+  await shell('rm -f /sdcard/view.xml');
   await shell('uiautomator dump /sdcard/view.xml');
   await exec(['pull', '/sdcard/view.xml', outputPath]);
 }
@@ -85,6 +87,7 @@ export async function dumpHierarchy(outputPath: string): Promise<void> {
  * Capture screenshot to device, then pull to local path.
  */
 export async function screenshot(outputPath: string): Promise<void> {
+  await shell('rm -f /sdcard/screen.png');
   await shell('screencap -p /sdcard/screen.png');
   await exec(['pull', '/sdcard/screen.png', outputPath]);
 }
