@@ -97,7 +97,9 @@ class OrganizationEventManagerTest {
             coEvery {
                 eventService.sendOrganizationEvents(events = events)
             } returns Unit.asSuccess()
-            coEvery { eventDiskSource.deleteOrganizationEvents(userId = USER_ID) } just runs
+            coEvery {
+                eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
+            } just runs
 
             fakeLifecycleOwner.lifecycle.dispatchOnStart()
 
@@ -105,14 +107,14 @@ class OrganizationEventManagerTest {
             coVerify(exactly = 1) {
                 eventDiskSource.getOrganizationEvents(userId = USER_ID)
                 eventService.sendOrganizationEvents(events = events)
-                eventDiskSource.deleteOrganizationEvents(userId = USER_ID)
+                eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
             }
 
             dispatcher.advanceTimeByAndRunCurrent(delayTimeMillis = 300_000L)
             coVerify(exactly = 2) {
                 eventDiskSource.getOrganizationEvents(userId = USER_ID)
                 eventService.sendOrganizationEvents(events = events)
-                eventDiskSource.deleteOrganizationEvents(userId = USER_ID)
+                eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
             }
         }
 
@@ -127,7 +129,9 @@ class OrganizationEventManagerTest {
         val events = listOf(organizationEvent)
         coEvery { eventDiskSource.getOrganizationEvents(userId = USER_ID) } returns events
         coEvery { eventService.sendOrganizationEvents(events = events) } returns Unit.asSuccess()
-        coEvery { eventDiskSource.deleteOrganizationEvents(userId = USER_ID) } just runs
+        coEvery {
+            eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
+        } just runs
 
         fakeLifecycleOwner.lifecycle.dispatchOnStop()
 
@@ -135,7 +139,7 @@ class OrganizationEventManagerTest {
         coVerify(exactly = 1) {
             eventDiskSource.getOrganizationEvents(userId = USER_ID)
             eventService.sendOrganizationEvents(events = events)
-            eventDiskSource.deleteOrganizationEvents(userId = USER_ID)
+            eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
         }
     }
 

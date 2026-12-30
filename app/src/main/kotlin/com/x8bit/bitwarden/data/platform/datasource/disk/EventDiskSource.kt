@@ -7,9 +7,9 @@ import com.bitwarden.network.model.OrganizationEventJson
  */
 interface EventDiskSource {
     /**
-     * Deletes all organization events associated with the given [userId].
+     * Deletes the [count] oldest organization events associated with the given [userId].
      */
-    suspend fun deleteOrganizationEvents(userId: String)
+    suspend fun deleteOrganizationEvents(userId: String, count: Int)
 
     /**
      * Adds a new organization event associated with the given [userId].
@@ -17,7 +17,7 @@ interface EventDiskSource {
     suspend fun addOrganizationEvent(userId: String, event: OrganizationEventJson)
 
     /**
-     * Retrieves all organization events associated with the given [userId].
+     * Retrieves all organization events associated with the given [userId], oldest first.
      */
     suspend fun getOrganizationEvents(userId: String): List<OrganizationEventJson>
 }

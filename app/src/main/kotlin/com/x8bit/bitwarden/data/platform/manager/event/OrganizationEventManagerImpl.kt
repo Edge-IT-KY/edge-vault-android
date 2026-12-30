@@ -19,6 +19,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 
 /**
@@ -49,6 +51,12 @@ internal class OrganizationEventManagerImpl(
 ) : OrganizationEventManager {
     private val ioScope = CoroutineScope(dispatcherManager.io)
     private var job: Job = Job().apply { complete() }
+
+    /**
+     * Allows only one upload at a time, so that the events removed after an upload are always
+     * the ones that it sent.
+     */
+    private val uploadMutex = Mutex()
 
     private val activeUserId: String? get() = authDiskSource.userState?.activeUserId
 
@@ -91,14 +99,18 @@ internal class OrganizationEventManagerImpl(
     }
 
     private suspend fun uploadEvents() {
-        val userId = activeUserId ?: return
-        val events = eventDiskSource
-            .getOrganizationEvents(userId = userId)
-            .takeUnless { it.isEmpty() }
-            ?: return
-        eventService
-            .sendOrganizationEvents(events = events)
-            .onSuccess { eventDiskSource.deleteOrganizationEvents(userId = userId) }
+        uploadMutex.withLock {
+            val userId = activeUserId ?: return
+            val events = eventDiskSource
+                .getOrganizationEvents(userId = userId)
+                .takeUnless { it.isEmpty() }
+                ?: return
+            eventService
+                .sendOrganizationEvents(events = events)
+                .onSuccess {
+                    eventDiskSource.deleteOrganizationEvents(userId = userId, count = events.size)
+                }
+        }
     }
 
     private fun start() {

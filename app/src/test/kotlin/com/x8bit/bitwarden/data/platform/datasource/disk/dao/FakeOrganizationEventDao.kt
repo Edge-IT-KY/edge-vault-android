@@ -8,11 +8,11 @@ class FakeOrganizationEventDao : OrganizationEventDao {
     var isDeleteCalled = false
     var isInsertCalled = false
 
-    override suspend fun deleteOrganizationEvents(userId: String): Int {
-        val count = storedEvents.count { it.userId == userId }
-        storedEvents.removeAll { it.userId == userId }
+    override suspend fun deleteOrganizationEvents(userId: String, count: Int): Int {
+        val deleted = storedEvents.filter { it.userId == userId }.take(count)
+        storedEvents.removeAll(deleted)
         isDeleteCalled = true
-        return count
+        return deleted.size
     }
 
     override suspend fun getOrganizationEvents(
