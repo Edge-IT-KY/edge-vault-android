@@ -197,7 +197,7 @@ The Release build workflow publishes to Play by itself, the same way the Command
   Console (Users and permissions) it has Edge IT Vault in its app permissions and can release to testing tracks only.
   Production is always a manual step.
 - The service account's key lives only in R2 at `edge-app-keys/android/play-service-account.json`. The workflow reads it
-  with the `CLOUDFLARE_API_TOKEN` repository secret (the same token the edge-crm repo uses). Without that secret both Play
+  with the `CLOUDFLARE_API_TOKEN` secret of the GitHub Environment `signing`. Without that secret both Play
   steps print a notice and pass.
 - While the app has never been published, Play only takes draft releases through the API. The upload then saves a draft
   release, and it is rolled out once by hand in Play Console. Listing changes through the API can also be refused on a
