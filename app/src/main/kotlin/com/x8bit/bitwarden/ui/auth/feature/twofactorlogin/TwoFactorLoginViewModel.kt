@@ -548,6 +548,7 @@ class TwoFactorLoginViewModel @Inject constructor(
         mutableStateFlow.update {
             it.copy(
                 authMethod = authMethod,
+                codeInput = "",
                 isContinueButtonEnabled = authMethod.isContinueButtonEnabled,
             )
         }

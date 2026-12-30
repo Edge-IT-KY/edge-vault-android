@@ -1032,6 +1032,21 @@ class TwoFactorLoginViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `SelectAuthMethod should clear the code input`() {
+        val viewModel = createViewModel()
+        viewModel.trySendAction(TwoFactorLoginAction.CodeInputChanged("123456"))
+
+        viewModel.trySendAction(
+            TwoFactorLoginAction.SelectAuthMethod(TwoFactorAuthMethod.YUBI_KEY),
+        )
+
+        assertEquals(
+            DEFAULT_STATE.copy(authMethod = TwoFactorAuthMethod.YUBI_KEY),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
     @Suppress("MaxLineLength")
     fun `ReceiveResendEmailResult with ResendEmailResult Success and isUserInitiated true should ShowSnackbar`() =
         runTest {
