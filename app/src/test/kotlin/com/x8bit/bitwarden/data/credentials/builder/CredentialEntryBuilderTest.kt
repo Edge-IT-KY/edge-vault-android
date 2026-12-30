@@ -154,7 +154,7 @@ class CredentialEntryBuilderTest {
                 mockPendingIntentManager.createFido2GetCredentialPendingIntent(
                     userId = "userId",
                     cipherId = "mockCipherId-1",
-                    credentialId = fido2AutofillViews.first().credentialId.toString(),
+                    credentialId = "bW9ja0NyZWRlbnRpYWxJZC0x",
                     isUserVerified = false,
                 )
 

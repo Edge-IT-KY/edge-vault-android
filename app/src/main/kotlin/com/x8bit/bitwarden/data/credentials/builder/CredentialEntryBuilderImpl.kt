@@ -15,6 +15,7 @@ import com.x8bit.bitwarden.data.auth.repository.AuthRepository
 import com.x8bit.bitwarden.data.autofill.util.login
 import com.x8bit.bitwarden.data.credentials.manager.CredentialManagerPendingIntentManager
 import com.x8bit.bitwarden.data.credentials.util.setBiometricPromptDataIfSupported
+import java.util.Base64
 
 /**
  * Primary implementation of [CredentialEntryBuilder].
@@ -73,7 +74,10 @@ class CredentialEntryBuilderImpl(
                         ?: context.getString(BitwardenString.no_username),
                     pendingIntent = pendingIntentManager.createFido2GetCredentialPendingIntent(
                         userId = userId,
-                        credentialId = fido2AutofillView.credentialId.toString(),
+                        credentialId = Base64
+                            .getUrlEncoder()
+                            .withoutPadding()
+                            .encodeToString(fido2AutofillView.credentialId),
                         cipherId = fido2AutofillView.cipherId,
                         isUserVerified = isUserVerified,
                     ),
