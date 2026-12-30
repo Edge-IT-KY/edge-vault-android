@@ -13,6 +13,7 @@ import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.auth.datasource.sdk.util.toKdfRequestModel
 import com.x8bit.bitwarden.data.auth.repository.model.UpdateKdfMinimumsResult
 import com.x8bit.bitwarden.data.auth.repository.util.toUserStateJsonKdfUpdatedMinimums
+import com.x8bit.bitwarden.data.auth.repository.util.updateMasterPasswordUnlock
 import com.x8bit.bitwarden.data.auth.util.KdfParamsConstants.DEFAULT_PBKDF2_ITERATIONS
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
@@ -64,13 +65,21 @@ class KdfManagerImpl(
                 password = password,
                 kdf = Kdf.Pbkdf2(iterations = DEFAULT_PBKDF2_ITERATIONS.toUInt()),
             )
-            .flatMap {
-                accountsService.updateKdf(createUpdateKdfRequest(it))
+            .flatMap { response ->
+                accountsService
+                    .updateKdf(createUpdateKdfRequest(response))
+                    .map { response.masterPasswordUnlockData }
             }
             .fold(
-                onSuccess = {
+                onSuccess = { unlockData ->
+                    // Save the new settings and the matching unlock data together, for the
+                    // account they were made for even if another one is active by now.
                     authDiskSource.userState = authDiskSource.userState
-                        ?.toUserStateJsonKdfUpdatedMinimums()
+                        ?.toUserStateJsonKdfUpdatedMinimums(userId = userId)
+                        ?.updateMasterPasswordUnlock(
+                            userId = userId,
+                            masterPasswordUnlock = unlockData,
+                        )
                     Timber.d("[Auth] Upgraded user's KDF to minimums")
                     UpdateKdfMinimumsResult.Success
                 },

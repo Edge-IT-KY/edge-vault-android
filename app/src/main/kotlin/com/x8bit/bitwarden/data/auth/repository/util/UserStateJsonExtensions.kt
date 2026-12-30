@@ -190,9 +190,11 @@ fun UserStateJson.updateKdf(
 /**
  * Updates the [UserStateJson] KDF settings to minimum requirements.
  */
-fun UserStateJson.toUserStateJsonKdfUpdatedMinimums(): UserStateJson =
+fun UserStateJson.toUserStateJsonKdfUpdatedMinimums(
+    userId: String = this.activeUserId,
+): UserStateJson =
     this.updateKdf(
-        userId = this.activeUserId,
+        userId = userId,
         kdf = KdfJson(
             kdfType = KdfTypeJson.PBKDF2_SHA256,
             iterations = DEFAULT_PBKDF2_ITERATIONS,

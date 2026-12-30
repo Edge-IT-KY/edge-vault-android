@@ -359,6 +359,43 @@ class KdfManagerTest {
             assertNull(updatedProfile?.kdfMemory)
             assertNull(updatedProfile?.kdfParallelism)
         }
+
+    @Test
+    fun `updateKdfToMinimumsIfNeeded should save the new unlock data for the same account`() =
+        runTest {
+            coEvery {
+                vaultSdkSource.makeUpdateKdf(
+                    userId = any(),
+                    password = any(),
+                    kdf = any(),
+                )
+            } returns UPDATE_KDF_RESPONSE.asSuccess()
+            coEvery { accountsService.updateKdf(any()) } answers {
+                // Another account becomes active while the request is in flight.
+                fakeAuthDiskSource.userState = fakeAuthDiskSource.userState?.copy(
+                    activeUserId = USER_ID_1,
+                )
+                Unit.asSuccess()
+            }
+            fakeAuthDiskSource.userState = UserStateJson(
+                activeUserId = USER_ID_2,
+                accounts = mapOf(
+                    USER_ID_1 to ACCOUNT_1,
+                    USER_ID_2 to ACCOUNT_2,
+                ),
+            )
+
+            manager.updateKdfToMinimumsIfNeeded(password = PASSWORD)
+
+            val accounts = fakeAuthDiskSource.userState?.accounts
+            val updated = accounts?.get(USER_ID_2)?.profile
+            assertEquals(600000, updated?.kdfIterations)
+            assertEquals(
+                "mockKey",
+                updated?.userDecryptionOptions?.masterPasswordUnlock?.masterKeyWrappedUserKey,
+            )
+            assertEquals(ACCOUNT_1, accounts?.get(USER_ID_1))
+        }
 }
 
 private const val CONTAINED_KEY_ID = "mockContainedKeyId"
