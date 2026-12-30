@@ -51,11 +51,15 @@ fun BitwardenUnlockWithPinSwitch(
         modifier = modifier,
     )
 
+    // The PIN is deliberately not saved across a screen rebuild, so it must be entered again if it
+    // was lost while the confirmation dialog was showing.
+    val isPinLost = shouldShowPinConfirmationDialog && pin.isEmpty()
     when {
-        shouldShowPinInputDialog -> {
+        shouldShowPinInputDialog || isPinLost -> {
             PinInputDialog(
                 onCancelClick = {
                     shouldShowPinInputDialog = false
+                    shouldShowPinConfirmationDialog = false
                     onUnlockWithPinToggleAction(UnlockWithPinState.Disabled)
                     pin = ""
                 },
@@ -67,6 +71,7 @@ fun BitwardenUnlockWithPinSwitch(
                             shouldShowPinConfirmationDialog = true
                             onUnlockWithPinToggleAction(UnlockWithPinState.PendingEnabled)
                         } else {
+                            shouldShowPinConfirmationDialog = false
                             onUnlockWithPinToggleAction(
                                 UnlockWithPinState.Enabled(
                                     pin = pin,
@@ -76,11 +81,13 @@ fun BitwardenUnlockWithPinSwitch(
                         }
                     } else {
                         shouldShowPinInputDialog = false
+                        shouldShowPinConfirmationDialog = false
                         onUnlockWithPinToggleAction(UnlockWithPinState.Disabled)
                     }
                 },
                 onDismissRequest = {
                     shouldShowPinInputDialog = false
+                    shouldShowPinConfirmationDialog = false
                     onUnlockWithPinToggleAction(UnlockWithPinState.Disabled)
                     pin = ""
                 },
