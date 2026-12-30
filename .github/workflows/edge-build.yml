@@ -137,7 +137,20 @@ jobs:
           PROPS
 
       - name: Run unit tests
-        run: ./gradlew app:testFdroidDebugUnitTest ui:testDebugUnitTest --continue
+        # TEMPORARY: find the hanging test. Revert before merge.
+        run: |
+          cat > /tmp/testlog.gradle <<'G'
+          allprojects {
+              tasks.withType(Test).configureEach {
+                  testLogging { events "started", "passed", "failed"; exceptionFormat "full" }
+                  timeout = java.time.Duration.ofMinutes(12)
+              }
+          }
+          G
+          ( sleep 900; for p in $(jps | awk '/Test|GradleWorkerMain/{print $1}'); do jstack "$p"; done ) &
+          ./gradlew -I /tmp/testlog.gradle app:testFdroidDebugUnitTest \
+            --tests '*CompleteRegistrationViewModelTest' --tests '*WebAuthUtilsTest' \
+            --tests '*TwoFactorLoginViewModelTest'
 
       - name: List failed tests
         if: failure()
