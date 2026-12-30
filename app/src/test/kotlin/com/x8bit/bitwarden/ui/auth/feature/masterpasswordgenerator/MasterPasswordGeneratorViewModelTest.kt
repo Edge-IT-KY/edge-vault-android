@@ -141,6 +141,29 @@ class MasterPasswordGeneratorViewModelTest : BaseViewModelTest() {
             }
         }
 
+    @Test
+    fun `SavePasswordClickAction is ignored while no password has been generated`() = runTest {
+        fakeGeneratorRepository.setMockGeneratePassphraseResult(
+            result = GeneratedPassphraseResult.InvalidRequest(error = Throwable("Fail")),
+        )
+        val viewModel = createViewModel()
+
+        fakeGeneratorRepository.generatorResultFlow.test {
+            val resultTurbine = this
+            viewModel.eventFlow.test {
+                assertEquals(
+                    MasterPasswordGeneratorEvent.ShowSnackbar(
+                        BitwardenString.an_error_has_occurred.asText(),
+                    ),
+                    awaitItem(),
+                )
+                viewModel.trySendAction(MasterPasswordGeneratorAction.SavePasswordClickAction)
+                expectNoEvents()
+            }
+            resultTurbine.expectNoEvents()
+        }
+    }
+
     // region helpers
 
     private fun createViewModel(
