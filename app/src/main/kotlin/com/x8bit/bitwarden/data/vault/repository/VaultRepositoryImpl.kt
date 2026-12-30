@@ -231,7 +231,12 @@ internal class VaultRepositoryImpl(
                                     .mapNullable { totpCodeDataState.data }
                             }
                     }
-                    ?: flowOf(DataState.Loaded(null))
+                    // Keep the loading or error state rather than reporting that there is no code.
+                    ?: flowOf(
+                        cipherDataState.mapNullable<CipherListView?, VerificationCodeItem?> {
+                            null
+                        },
+                    )
             }
             .stateInWhileSubscribed()
     }
