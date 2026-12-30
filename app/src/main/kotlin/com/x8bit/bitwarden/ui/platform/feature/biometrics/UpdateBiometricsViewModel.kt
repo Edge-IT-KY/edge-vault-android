@@ -93,10 +93,7 @@ class UpdateBiometricsViewModel @Inject constructor(
     private fun handleConfirmBiometricClick() {
         authRepository
             .activeUserId
-            ?.let {
-                authRepository.clearBiometrics(userId = it)
-                authRepository.createCipherOrNull(userId = it)
-            }
+            ?.let { authRepository.createCipherForUpdateOrNull(userId = it) }
             ?.let { sendEvent(UpdateBiometricsEvent.ShowBiometricsPrompt(cipher = it)) }
             ?: run {
                 mutableStateFlow.update {
