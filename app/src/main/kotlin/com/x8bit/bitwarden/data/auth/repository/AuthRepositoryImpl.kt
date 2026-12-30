@@ -2016,11 +2016,13 @@ internal class AuthRepositoryImpl(
                             method = AuthRequestMethod.UserKey(protectedUserKey = userKey),
                         ),
                     )
+                    // Only an approved request is used up. Otherwise keep it, since it may still
+                    // be approved or the lookup may just have failed.
+                    authDiskSource.storePendingAuthRequest(
+                        userId = userId,
+                        pendingAuthRequest = null,
+                    )
                 }
-            authDiskSource.storePendingAuthRequest(
-                userId = userId,
-                pendingAuthRequest = null,
-            )
             return vaultUnlockResult
         }
 

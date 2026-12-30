@@ -4609,6 +4609,10 @@ class AuthRepositoryTest {
                 accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
             )
             fakeAuthDiskSource.assertUserState(userState = SINGLE_USER_STATE_1)
+            fakeAuthDiskSource.assertPendingAuthRequest(
+                userId = USER_ID_1,
+                pendingAuthRequest = null,
+            )
             coVerify(exactly = 1) {
                 identityService.getToken(
                     email = EMAIL,
@@ -4637,6 +4641,60 @@ class AuthRepositoryTest {
                 userStateManager.hasPendingAccountAddition = false
                 settingsRepository.setDefaultsIfNecessary(userId = USER_ID_1)
             }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `SSO login get token succeeds without trusted device key should return Success, keep the pending request when it cannot be fetched`() =
+        runTest {
+            val pendingAuthRequest = PendingAuthRequestJson(
+                requestId = "requestId",
+                requestPrivateKey = "requestPrivateKey",
+                requestFingerprint = "fingerprint",
+                requestAccessCode = "accessCode",
+            )
+            val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.copy(
+                key = null,
+                userDecryptionOptions = USER_DECRYPTION_OPTIONS,
+            )
+            coEvery {
+                authRequestManager.getAuthRequestIfApproved(pendingAuthRequest.requestId)
+            } returns Throwable("Fail!").asFailure()
+            fakeAuthDiskSource.storePendingAuthRequest(USER_ID_1, pendingAuthRequest)
+            coEvery {
+                identityService.getToken(
+                    email = EMAIL,
+                    authModel = IdentityTokenAuthModel.SingleSignOn(
+                        ssoCode = SSO_CODE,
+                        ssoCodeVerifier = SSO_CODE_VERIFIER,
+                        ssoRedirectUri = SSO_REDIRECT_URI,
+                    ),
+                    uniqueAppId = UNIQUE_APP_ID,
+                    deeplinkScheme = DEEPLINK_SCHEME,
+                )
+            } returns successResponse.asSuccess()
+            coEvery { vaultRepository.syncIfNecessary() } just runs
+            every {
+                successResponse.toUserState(
+                    previousUserState = null,
+                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    passwordPassesPolicy = true,
+                )
+            } returns SINGLE_USER_STATE_1
+
+            val result = repository.login(
+                email = EMAIL,
+                ssoCode = SSO_CODE,
+                ssoCodeVerifier = SSO_CODE_VERIFIER,
+                ssoRedirectUri = SSO_REDIRECT_URI,
+                organizationIdentifier = ORGANIZATION_IDENTIFIER,
+            )
+
+            assertEquals(LoginResult.Success, result)
+            fakeAuthDiskSource.assertPendingAuthRequest(
+                userId = USER_ID_1,
+                pendingAuthRequest = pendingAuthRequest,
+            )
         }
 
     @Suppress("MaxLineLength")
