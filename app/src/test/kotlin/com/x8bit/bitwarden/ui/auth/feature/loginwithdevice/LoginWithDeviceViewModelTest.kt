@@ -103,7 +103,23 @@ class LoginWithDeviceViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `DismissDialog should clear the dialog state`() {
+    fun `DismissDialog with no content should clear the dialog and emit NavigateBack`() = runTest {
+        val viewModel = createViewModel(state = null)
+        mutableCreateAuthRequestWithUpdatesFlow.tryEmit(
+            CreateAuthRequestResult.Error(error = Throwable("Fail!")),
+        )
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(LoginWithDeviceAction.DismissDialog)
+            assertEquals(LoginWithDeviceEvent.NavigateBack, awaitItem())
+        }
+        assertEquals(
+            DEFAULT_STATE.copy(viewState = LoginWithDeviceState.ViewState.Loading),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `DismissDialog with content should clear the dialog state and stay`() = runTest {
         val initialState = DEFAULT_STATE.copy(
             dialogState = LoginWithDeviceState.DialogState.Error(
                 title = BitwardenString.an_error_has_occurred.asText(),
@@ -111,7 +127,10 @@ class LoginWithDeviceViewModelTest : BaseViewModelTest() {
             ),
         )
         val viewModel = createViewModel(initialState)
-        viewModel.trySendAction(LoginWithDeviceAction.DismissDialog)
+        viewModel.eventFlow.test {
+            viewModel.trySendAction(LoginWithDeviceAction.DismissDialog)
+            expectNoEvents()
+        }
         assertEquals(initialState.copy(dialogState = null), viewModel.stateFlow.value)
     }
 
