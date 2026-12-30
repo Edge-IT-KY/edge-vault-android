@@ -41,7 +41,16 @@ class ResetPasswordViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ResetPasswordState, ResetPasswordEvent, ResetPasswordAction>(
-    initialState = savedStateHandle[KEY_STATE]
+    initialState = savedStateHandle
+        .get<ResetPasswordState>(KEY_STATE)
+        // A check or request that was running is gone, so its loading dialog must not come back.
+        ?.let {
+            if (it.dialogState is ResetPasswordState.DialogState.Loading) {
+                it.copy(dialogState = null)
+            } else {
+                it
+            }
+        }
         ?: run {
             val policies = authRepository.passwordPolicies
             ResetPasswordState(
@@ -74,6 +83,10 @@ class ResetPasswordViewModel @Inject constructor(
     }
 
     override fun handleAction(action: ResetPasswordAction) {
+        // The reset reads the form after the checks, so it must not change while loading.
+        if (state.dialogState is ResetPasswordState.DialogState.Loading && action.isFormInput) {
+            return
+        }
         when (action) {
             ResetPasswordAction.ConfirmLogoutClick -> handleConfirmLogoutClick()
             ResetPasswordAction.SaveClick -> handleSaveClicked()
@@ -114,6 +127,12 @@ class ResetPasswordViewModel @Inject constructor(
             }
         }
     }
+
+    private val ResetPasswordAction.isFormInput: Boolean
+        get() = this is ResetPasswordAction.CurrentPasswordInputChanged ||
+            this is ResetPasswordAction.PasswordInputChanged ||
+            this is ResetPasswordAction.RetypePasswordInputChanged ||
+            this is ResetPasswordAction.PasswordHintInputChanged
 
     private fun handleLearnHowToPreventLockoutClick() {
         sendEvent(ResetPasswordEvent.NavigateToPreventAccountLockout)
@@ -186,6 +205,14 @@ class ResetPasswordViewModel @Inject constructor(
 
         // Check if the new password meets the policy requirements, if applicable.
         if (state.resetReason == ForcePasswordResetReason.WEAK_MASTER_PASSWORD_ON_LOGIN) {
+            // The loading dialog keeps the form from being changed until the checks are done.
+            mutableStateFlow.update {
+                it.copy(
+                    dialogState = ResetPasswordState.DialogState.Loading(
+                        message = BitwardenString.loading.asText(),
+                    ),
+                )
+            }
             viewModelScope.launch {
                 val result = authRepository.validatePasswordAgainstPolicies(state.passwordInput)
                 sendAction(

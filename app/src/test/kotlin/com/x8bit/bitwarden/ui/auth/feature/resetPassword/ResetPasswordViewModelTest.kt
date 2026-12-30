@@ -26,6 +26,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -288,6 +289,19 @@ class ResetPasswordViewModelTest : BaseViewModelTest() {
             assertEquals(
                 DEFAULT_STATE.copy(
                     dialogState = ResetPasswordState.DialogState.Loading(
+                        message = BitwardenString.loading.asText(),
+                    ),
+                    currentPasswordInput = currentPassword,
+                    passwordInput = password,
+                    retypePasswordInput = password,
+                    passwordStrengthState = PasswordStrengthState.WEAK_1,
+                ),
+                awaitItem(),
+            )
+
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    dialogState = ResetPasswordState.DialogState.Loading(
                         message = BitwardenString.updating_password.asText(),
                     ),
                     currentPasswordInput = currentPassword,
@@ -311,6 +325,76 @@ class ResetPasswordViewModelTest : BaseViewModelTest() {
 
             coVerify { authRepository.resetPassword(any(), any(), any()) }
         }
+    }
+
+    @Test
+    fun `SaveClick should ignore input while the passwords are being checked`() {
+        val currentPassword = "CurrentTest123"
+        val password = "Test123"
+        val policyResult = CompletableDeferred<Boolean>()
+        val passwordResult = CompletableDeferred<ValidatePasswordResult>()
+        coEvery {
+            authRepository.validatePasswordAgainstPolicies(password)
+        } coAnswers { policyResult.await() }
+        coEvery {
+            authRepository.validatePassword(currentPassword)
+        } coAnswers { passwordResult.await() }
+        coEvery {
+            authRepository.resetPassword(any(), any(), any())
+        } returns ResetPasswordResult.Success
+        val initialState = DEFAULT_STATE.copy(
+            currentPasswordInput = currentPassword,
+            passwordInput = password,
+            retypePasswordInput = password,
+            passwordHintInput = "hint",
+        )
+        savedStateHandle["state"] = initialState
+        val viewModel = createViewModel()
+        val loadingState = initialState.copy(
+            dialogState = ResetPasswordState.DialogState.Loading(
+                message = BitwardenString.loading.asText(),
+            ),
+        )
+        val changeInputs = {
+            listOf(
+                ResetPasswordAction.CurrentPasswordInputChanged("other"),
+                ResetPasswordAction.PasswordInputChanged("other"),
+                ResetPasswordAction.RetypePasswordInputChanged("other"),
+                ResetPasswordAction.PasswordHintInputChanged("other"),
+            )
+                .forEach { viewModel.trySendAction(it) }
+        }
+
+        viewModel.trySendAction(ResetPasswordAction.SaveClick)
+        changeInputs()
+        assertEquals(loadingState, viewModel.stateFlow.value)
+
+        policyResult.complete(true)
+        changeInputs()
+        assertEquals(loadingState, viewModel.stateFlow.value)
+
+        passwordResult.complete(ValidatePasswordResult.Success(isValid = true))
+
+        coVerify {
+            authRepository.resetPassword(
+                currentPassword = currentPassword,
+                newPassword = password,
+                passwordHint = "hint",
+            )
+        }
+    }
+
+    @Test
+    fun `initial state should not restore a loading dialog`() {
+        savedStateHandle["state"] = DEFAULT_STATE.copy(
+            dialogState = ResetPasswordState.DialogState.Loading(
+                message = BitwardenString.loading.asText(),
+            ),
+        )
+
+        val viewModel = createViewModel()
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
     }
 
     @Suppress("MaxLineLength")
