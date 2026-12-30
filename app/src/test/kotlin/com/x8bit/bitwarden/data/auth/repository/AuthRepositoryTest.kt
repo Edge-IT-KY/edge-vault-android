@@ -1043,6 +1043,79 @@ class AuthRepositoryTest {
             }
         }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `createNewSsoUser when unlock fails after postKeysForTdeRegistration returns failure`() =
+        runTest {
+            val shouldTrustDevice = true
+            val orgIdentifier = "rememberedOrgIdentifier"
+            val orgId = "organizationId"
+            val orgPublicKey = "organizationPublicKey"
+            val orgKeys = mapOf<String, String>()
+            val userKey = "userKey"
+            val privateKey = "privateKey"
+            val deviceKey = "deviceKey"
+            val orgAutoEnrollStatusResponse = OrganizationAutoEnrollStatusResponseJson(
+                organizationId = orgId,
+                isResetPasswordEnabled = false,
+            )
+            val orgKeysResponse = OrganizationKeysResponseJson(
+                privateKey = "privateKey",
+                publicKey = orgPublicKey,
+            )
+            val accountCryptographicState = WrappedAccountCryptographicState.V2(
+                privateKey = privateKey,
+                securityState = "securityState",
+                signedPublicKey = "signedPublicKey",
+                signingKey = "signingKey",
+            )
+            val response = TdeRegistrationResponse(
+                accountCryptographicState = accountCryptographicState,
+                deviceKey = deviceKey,
+                userKey = userKey,
+            )
+            val error = Throwable("Fail!")
+            fakeAuthDiskSource.userState = SINGLE_USER_STATE_1
+            fakeAuthDiskSource.rememberedOrgIdentifier = orgIdentifier
+            fakeAuthDiskSource.storeOrganizationKeys(userId = USER_ID_1, organizationKeys = orgKeys)
+            fakeAuthDiskSource.storeShouldTrustDevice(
+                userId = USER_ID_1,
+                shouldTrustDevice = shouldTrustDevice,
+            )
+            coEvery {
+                organizationService.getOrganizationAutoEnrollStatus(orgIdentifier)
+            } returns orgAutoEnrollStatusResponse.asSuccess()
+            coEvery {
+                organizationService.getOrganizationKeys(orgId)
+            } returns orgKeysResponse.asSuccess()
+            coEvery {
+                authSdkSource.postKeysForTdeRegistration(
+                    userId = USER_ID_1,
+                    organizationId = orgId,
+                    organizationPublicKey = orgPublicKey,
+                    deviceIdentifier = "testUniqueAppId",
+                    shouldTrustDevice = shouldTrustDevice,
+                )
+            } returns response.asSuccess()
+            coEvery {
+                vaultRepository.unlockVault(
+                    accountCryptographicState = accountCryptographicState,
+                    userId = USER_ID_1,
+                    email = SINGLE_USER_STATE_1.activeAccount.profile.email,
+                    kdf = SINGLE_USER_STATE_1.activeAccount.profile.toSdkParams(),
+                    initUserCryptoMethod = InitUserCryptoMethod.DecryptedKey(
+                        decryptedUserKey = userKey,
+                    ),
+                    organizationKeys = orgKeys,
+                )
+            } returns VaultUnlockResult.GenericError(error = error)
+
+            val result = repository.createNewSsoUser()
+
+            assertEquals(NewSsoUserResult.Failure(error = error), result)
+            fakeAuthDiskSource.assertDeviceKey(userId = USER_ID_1, deviceKey = null)
+        }
+
     @Test
     fun `createNewSsoUser when createAccountKeys fails returns failure for v1 encryption`() =
         runTest {
@@ -4609,6 +4682,10 @@ class AuthRepositoryTest {
                 accountCryptographicState = ACCOUNT_CRYPTOGRAPHIC_STATE_V2,
             )
             fakeAuthDiskSource.assertUserState(userState = SINGLE_USER_STATE_1)
+            fakeAuthDiskSource.assertPendingAuthRequest(
+                userId = USER_ID_1,
+                pendingAuthRequest = null,
+            )
             coVerify(exactly = 1) {
                 identityService.getToken(
                     email = EMAIL,
@@ -4637,6 +4714,60 @@ class AuthRepositoryTest {
                 userStateManager.hasPendingAccountAddition = false
                 settingsRepository.setDefaultsIfNecessary(userId = USER_ID_1)
             }
+        }
+
+    @Test
+    @Suppress("MaxLineLength")
+    fun `SSO login get token succeeds without trusted device key should return Success, keep the pending request when it cannot be fetched`() =
+        runTest {
+            val pendingAuthRequest = PendingAuthRequestJson(
+                requestId = "requestId",
+                requestPrivateKey = "requestPrivateKey",
+                requestFingerprint = "fingerprint",
+                requestAccessCode = "accessCode",
+            )
+            val successResponse = GET_TOKEN_WITH_ACCOUNT_KEYS_RESPONSE_SUCCESS.copy(
+                key = null,
+                userDecryptionOptions = USER_DECRYPTION_OPTIONS,
+            )
+            coEvery {
+                authRequestManager.getAuthRequestIfApproved(pendingAuthRequest.requestId)
+            } returns Throwable("Fail!").asFailure()
+            fakeAuthDiskSource.storePendingAuthRequest(USER_ID_1, pendingAuthRequest)
+            coEvery {
+                identityService.getToken(
+                    email = EMAIL,
+                    authModel = IdentityTokenAuthModel.SingleSignOn(
+                        ssoCode = SSO_CODE,
+                        ssoCodeVerifier = SSO_CODE_VERIFIER,
+                        ssoRedirectUri = SSO_REDIRECT_URI,
+                    ),
+                    uniqueAppId = UNIQUE_APP_ID,
+                    deeplinkScheme = DEEPLINK_SCHEME,
+                )
+            } returns successResponse.asSuccess()
+            coEvery { vaultRepository.syncIfNecessary() } just runs
+            every {
+                successResponse.toUserState(
+                    previousUserState = null,
+                    environmentUrlData = EnvironmentUrlDataJson.DEFAULT_US,
+                    passwordPassesPolicy = true,
+                )
+            } returns SINGLE_USER_STATE_1
+
+            val result = repository.login(
+                email = EMAIL,
+                ssoCode = SSO_CODE,
+                ssoCodeVerifier = SSO_CODE_VERIFIER,
+                ssoRedirectUri = SSO_REDIRECT_URI,
+                organizationIdentifier = ORGANIZATION_IDENTIFIER,
+            )
+
+            assertEquals(LoginResult.Success, result)
+            fakeAuthDiskSource.assertPendingAuthRequest(
+                userId = USER_ID_1,
+                pendingAuthRequest = pendingAuthRequest,
+            )
         }
 
     @Suppress("MaxLineLength")
@@ -6606,7 +6737,7 @@ class AuthRepositoryTest {
     fun `switchAccount when the userId is valid should update the current UserState and reset any pending account additions`() {
         val updatedUserId = USER_ID_2
         fakeAuthDiskSource.userState = MULTI_USER_STATE
-        fakeEnvironmentRepository.environment = Environment.Prod.Eu
+        fakeEnvironmentRepository.environment = Environment.Prod.Us
         repository.hasPendingAccountAddition = true
 
         assertEquals(

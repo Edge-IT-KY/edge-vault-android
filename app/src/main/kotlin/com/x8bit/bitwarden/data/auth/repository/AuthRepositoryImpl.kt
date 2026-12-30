@@ -500,6 +500,16 @@ internal class AuthRepositoryImpl(
                         }
                     }
             }
+            .flatMap { result ->
+                when (result) {
+                    is VaultUnlockError -> {
+                        (result.error ?: IllegalStateException("Vault unlock failed."))
+                            .asFailure()
+                    }
+
+                    VaultUnlockResult.Success -> result.asSuccess()
+                }
+            }
     }
 
     override suspend fun completeTdeLogin(
@@ -824,6 +834,15 @@ internal class AuthRepositoryImpl(
             // The requested user is not currently stored
             return SwitchAccountResult.NoChange
         }
+
+        // Update the server URLs before switching, so that requests made on behalf of the new user
+        // never go to the previous user's server.
+        environmentRepository.environment = currentUserState
+            .accounts
+            .getValue(userId)
+            .settings
+            .environmentUrlData
+            .toEnvironmentUrlsOrDefault()
 
         // Switch to the new user
         authDiskSource.userState = currentUserState.copy(activeUserId = userId)
@@ -2007,11 +2026,13 @@ internal class AuthRepositoryImpl(
                             method = AuthRequestMethod.UserKey(protectedUserKey = userKey),
                         ),
                     )
+                    // Only an approved request is used up. Otherwise keep it, since it may still
+                    // be approved or the lookup may just have failed.
+                    authDiskSource.storePendingAuthRequest(
+                        userId = userId,
+                        pendingAuthRequest = null,
+                    )
                 }
-            authDiskSource.storePendingAuthRequest(
-                userId = userId,
-                pendingAuthRequest = null,
-            )
             return vaultUnlockResult
         }
 
