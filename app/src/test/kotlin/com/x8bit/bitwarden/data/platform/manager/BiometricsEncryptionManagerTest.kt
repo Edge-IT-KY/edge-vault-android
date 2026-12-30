@@ -94,14 +94,20 @@ class BiometricsEncryptionManagerTest {
     )
 
     private fun mockKeyGenParameterSpecBuilder() {
-        val builder = mockk<KeyGenParameterSpec.Builder>()
         every {
             anyConstructed<KeyGenParameterSpec.Builder>().setBlockModes(any())
-        } returns builder
-        every { builder.setEncryptionPaddings(any()) } returns builder
-        every { builder.setUserAuthenticationRequired(any()) } returns builder
-        every { builder.setInvalidatedByBiometricEnrollment(any()) } returns builder
-        every { builder.build() } returns mockk()
+        } answers { self as KeyGenParameterSpec.Builder }
+        every {
+            anyConstructed<KeyGenParameterSpec.Builder>().setEncryptionPaddings(any())
+        } answers { self as KeyGenParameterSpec.Builder }
+        every {
+            anyConstructed<KeyGenParameterSpec.Builder>().setUserAuthenticationRequired(any())
+        } answers { self as KeyGenParameterSpec.Builder }
+        every {
+            anyConstructed<KeyGenParameterSpec.Builder>()
+                .setInvalidatedByBiometricEnrollment(any())
+        } answers { self as KeyGenParameterSpec.Builder }
+        every { anyConstructed<KeyGenParameterSpec.Builder>().build() } returns mockk()
     }
 }
 
