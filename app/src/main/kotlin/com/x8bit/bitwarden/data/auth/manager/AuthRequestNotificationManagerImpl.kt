@@ -9,7 +9,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
-import com.bitwarden.core.util.toPendingIntentMutabilityFlag
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
@@ -80,7 +79,7 @@ internal class AuthRequestNotificationManagerImpl(
             context,
             NOTIFICATION_REQUEST_CODE,
             createPasswordlessRequestDataIntent(context, data),
-            PendingIntent.FLAG_UPDATE_CURRENT.toPendingIntentMutabilityFlag(),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
     private fun NotificationManagerCompat.areNotificationsEnabled(
