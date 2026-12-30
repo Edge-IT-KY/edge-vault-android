@@ -35,6 +35,7 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -1317,6 +1318,52 @@ class AutofillParserTests {
             any<List<ViewNodeTraversalData>>().buildPackageNameOrNull(assistStructure)
             any<AutofillView>().buildUriOrNull(PACKAGE_NAME)
         }
+    }
+
+    @Test
+    fun `parse should normalize block list entries when matching`() {
+        val loginAutofillView: AutofillView.Login = AutofillView.Login.Username(
+            data = AutofillView.Data(
+                autofillId = loginAutofillId,
+                autofillOptions = emptyList(),
+                autofillType = AUTOFILL_TYPE,
+                isFocused = true,
+                textValue = null,
+                hasPasswordTerms = false,
+                website = URI,
+            ),
+        )
+        setupAssistStructure(login = loginAutofillView)
+        every { settingsRepository.blockedAutofillUris } returns listOf(
+            "https://Capitals.Example.com",
+            "https://path.example.com/login?next=/home",
+            "https://slash.example.com/",
+            "androidapp://com.Example.App",
+        )
+
+        fun parseWithUri(uri: String): AutofillRequest {
+            every { any<AutofillView>().buildUriOrNull(PACKAGE_NAME) } returns uri
+            return parser.parse(
+                autofillAppInfo = autofillAppInfo,
+                fillRequest = fillRequest,
+            )
+        }
+
+        listOf(
+            "https://capitals.example.com",
+            "https://path.example.com",
+            "https://slash.example.com",
+            "androidapp://com.example.app",
+        )
+            .forEach { assertEquals(AutofillRequest.Unfillable, parseWithUri(it), it) }
+
+        // Other hosts and schemes stay fillable.
+        listOf(
+            "https://example.com",
+            "https://sub.path.example.com",
+            "http://path.example.com",
+        )
+            .forEach { assertTrue(parseWithUri(it) is AutofillRequest.Fillable, it) }
     }
 
     @Suppress("MaxLineLength")
