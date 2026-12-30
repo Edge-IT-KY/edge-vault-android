@@ -24,6 +24,9 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment:
+      name: signing # release credentials; main and v* tags only
+      deployment: false
     env:
       SWITCH: ${{ vars.EDGE_FORCE_UPDATE }}
     steps:
@@ -47,7 +50,7 @@ jobs:
             fi
             rm -f "$KEY"
           else
-            echo "::notice::No CLOUDFLARE_API_TOKEN secret in this repo."
+            echo "::notice::No CLOUDFLARE_API_TOKEN secret for this run."
           fi
           if [ -z "$FOUND" ] && [ "$SWITCH" = "on" ]; then
             echo "::error::Could not read the live version code; min.json is left unchanged."; exit 1

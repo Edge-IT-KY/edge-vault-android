@@ -15,7 +15,7 @@
 # (text, icon, feature graphic, phone screenshots) from fastlane/metadata/android/en-US/, through the shared
 # Edge IT service account play-publisher@direct-album-514414-j6.iam.gserviceaccount.com (testing tracks only,
 # never production). Its JSON key is read from R2 edge-app-keys/android/play-service-account.json with the
-# CLOUDFLARE_API_TOKEN secret; without that secret both Play steps say so and pass. Production stays a manual
+# CLOUDFLARE_API_TOKEN secret of the same environment; without that secret both Play steps say so and pass. Production stays a manual
 # step in Play Console.
 name: Release build
 
