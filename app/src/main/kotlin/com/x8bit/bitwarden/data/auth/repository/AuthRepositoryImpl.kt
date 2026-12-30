@@ -500,6 +500,16 @@ internal class AuthRepositoryImpl(
                         }
                     }
             }
+            .flatMap { result ->
+                when (result) {
+                    is VaultUnlockError -> {
+                        (result.error ?: IllegalStateException("Vault unlock failed."))
+                            .asFailure()
+                    }
+
+                    VaultUnlockResult.Success -> result.asSuccess()
+                }
+            }
     }
 
     override suspend fun completeTdeLogin(
