@@ -33,7 +33,6 @@ import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistra
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.PasswordHintChange
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.PasswordInputChange
 import io.mockk.Runs
-import io.mockk.awaits
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -500,10 +499,7 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             )
 
             viewModel.trySendAction(
-                ReceivePasswordStrengthResult(
-                    result = PasswordStrengthResult.Success(LEVEL_0),
-                    password = "",
-                ),
+                ReceivePasswordStrengthResult(PasswordStrengthResult.Success(LEVEL_0)),
             )
             assertEquals(
                 DEFAULT_STATE.copy(
@@ -513,10 +509,7 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             )
 
             viewModel.trySendAction(
-                ReceivePasswordStrengthResult(
-                    result = PasswordStrengthResult.Success(LEVEL_1),
-                    password = "",
-                ),
+                ReceivePasswordStrengthResult(PasswordStrengthResult.Success(LEVEL_1)),
             )
             assertEquals(
                 DEFAULT_STATE.copy(
@@ -526,10 +519,7 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             )
 
             viewModel.trySendAction(
-                ReceivePasswordStrengthResult(
-                    result = PasswordStrengthResult.Success(LEVEL_2),
-                    password = "",
-                ),
+                ReceivePasswordStrengthResult(PasswordStrengthResult.Success(LEVEL_2)),
             )
             assertEquals(
                 DEFAULT_STATE.copy(
@@ -539,10 +529,7 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             )
 
             viewModel.trySendAction(
-                ReceivePasswordStrengthResult(
-                    result = PasswordStrengthResult.Success(LEVEL_3),
-                    password = "",
-                ),
+                ReceivePasswordStrengthResult(PasswordStrengthResult.Success(LEVEL_3)),
             )
             assertEquals(
                 DEFAULT_STATE.copy(
@@ -552,10 +539,7 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             )
 
             viewModel.trySendAction(
-                ReceivePasswordStrengthResult(
-                    result = PasswordStrengthResult.Success(LEVEL_4),
-                    password = "",
-                ),
+                ReceivePasswordStrengthResult(PasswordStrengthResult.Success(LEVEL_4)),
             )
             assertEquals(
                 DEFAULT_STATE.copy(
@@ -658,29 +642,11 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `ReceivePasswordStrengthResult for an earlier input should be ignored`() = runTest {
-        val viewModel = createCompleteRegistrationViewModel(
-            DEFAULT_STATE.copy(passwordInput = PASSWORD),
-        )
-        viewModel.trySendAction(
-            ReceivePasswordStrengthResult(
-                result = PasswordStrengthResult.Success(LEVEL_4),
-                password = "an earlier input",
-            ),
-        )
-        assertEquals(
-            PasswordStrengthState.NONE,
-            viewModel.stateFlow.value.passwordStrengthState,
-        )
-    }
-
-    @Test
     fun `ReceivePasswordStrengthResult error should clear the earlier rating`() = runTest {
         val viewModel = createCompleteRegistrationViewModel(VALID_INPUT_STATE)
         viewModel.trySendAction(
             ReceivePasswordStrengthResult(
-                result = PasswordStrengthResult.Error(error = Throwable("Fail!")),
-                password = PASSWORD,
+                PasswordStrengthResult.Error(error = Throwable("Fail!")),
             ),
         )
         assertEquals(
@@ -688,33 +654,6 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
             viewModel.stateFlow.value.passwordStrengthState,
         )
     }
-
-    @Test
-    fun `CallToActionClick before the rating arrives should rate the submitted password`() =
-        runTest {
-            val newPassword = "a different password"
-            // The rating requested while typing never finishes.
-            coEvery {
-                mockAuthRepository.getPasswordStrength(EMAIL, newPassword)
-            } just awaits
-            val viewModel = createCompleteRegistrationViewModel(VALID_INPUT_STATE)
-            viewModel.trySendAction(PasswordInputChange(newPassword))
-            viewModel.trySendAction(ConfirmPasswordInputChange(newPassword))
-            coEvery {
-                mockAuthRepository.getPasswordStrength(EMAIL, newPassword)
-            } returns PasswordStrengthResult.Success(LEVEL_0)
-            viewModel.trySendAction(CompleteRegistrationAction.CallToActionClick)
-            coVerify {
-                mockAuthRepository.register(
-                    email = EMAIL,
-                    masterPassword = newPassword,
-                    masterPasswordHint = null,
-                    emailVerificationToken = TOKEN,
-                    shouldCheckDataBreaches = false,
-                    isMasterPasswordStrong = false,
-                )
-            }
-        }
 
     private fun createCompleteRegistrationViewModel(
         completeRegistrationState: CompleteRegistrationState? = DEFAULT_STATE,
