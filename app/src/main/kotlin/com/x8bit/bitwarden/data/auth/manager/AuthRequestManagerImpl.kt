@@ -95,6 +95,7 @@ class AuthRequestManagerImpl(
         emit(CreateAuthRequestResult.Update(authRequest))
 
         var isComplete = false
+        var hasReportedError = false
         while (currentCoroutineContext().isActive && !isComplete) {
             delay(timeMillis = PASSWORDLESS_NOTIFICATION_RETRY_INTERVAL_MILLIS)
             newAuthRequestService
@@ -112,8 +113,22 @@ class AuthRequestManagerImpl(
                     )
                 }
                 .fold(
-                    onFailure = { emit(CreateAuthRequestResult.Error(error = it)) },
+                    onFailure = {
+                        // An admin request is kept: it may have been approved while offline.
+                        if (authRequestType != AuthRequestType.SSO_ADMIN_APPROVAL &&
+                            authRequest.isExpired()
+                        ) {
+                            clearPendingAuthRequest()
+                            isComplete = true
+                            emit(CreateAuthRequestResult.Expired)
+                        } else if (!hasReportedError) {
+                            // Report an outage once, not on every round.
+                            hasReportedError = true
+                            emit(CreateAuthRequestResult.Error(error = it))
+                        }
+                    },
                     onSuccess = { updateAuthRequest ->
+                        hasReportedError = false
                         when {
                             updateAuthRequest.requestApproved -> {
                                 clearPendingAuthRequest()
@@ -134,10 +149,7 @@ class AuthRequestManagerImpl(
                                 emit(CreateAuthRequestResult.Declined)
                             }
 
-                            updateAuthRequest
-                                .creationDate
-                                .plusMillis(PASSWORDLESS_NOTIFICATION_TIMEOUT_MILLIS)
-                                .isBefore(clock.instant()) -> {
+                            updateAuthRequest.isExpired() -> {
                                 clearPendingAuthRequest()
                                 isComplete = true
                                 emit(CreateAuthRequestResult.Expired)
@@ -152,6 +164,11 @@ class AuthRequestManagerImpl(
                 )
         }
     }
+
+    private fun AuthRequest.isExpired(): Boolean =
+        creationDate
+            .plusMillis(PASSWORDLESS_NOTIFICATION_TIMEOUT_MILLIS)
+            .isBefore(clock.instant())
 
     private fun clearPendingAuthRequest() {
         activeUserId?.let {
@@ -171,6 +188,7 @@ class AuthRequestManagerImpl(
         if (initialResult !is AuthRequestUpdatesResult.Update) return@flow
         val initialAuthRequest = initialResult.authRequest
         var isComplete = false
+        var latestAuthRequest = initialAuthRequest
         while (currentCoroutineContext().isActive && !isComplete) {
             delay(PASSWORDLESS_APPROVER_INTERVAL_MILLIS.milliseconds)
             authRequestsService
@@ -200,8 +218,16 @@ class AuthRequestManagerImpl(
                     }
                 }
                 .fold(
-                    onFailure = { emit(AuthRequestUpdatesResult.Error(error = it)) },
+                    onFailure = {
+                        if (latestAuthRequest.isExpired()) {
+                            isComplete = true
+                            emit(AuthRequestUpdatesResult.Expired)
+                        } else {
+                            emit(AuthRequestUpdatesResult.Error(error = it))
+                        }
+                    },
                     onSuccess = { updateAuthRequest ->
+                        latestAuthRequest = updateAuthRequest
                         when {
                             updateAuthRequest.requestApproved -> {
                                 isComplete = true
@@ -214,10 +240,7 @@ class AuthRequestManagerImpl(
                                 emit(AuthRequestUpdatesResult.Declined)
                             }
 
-                            updateAuthRequest
-                                .creationDate
-                                .plusMillis(PASSWORDLESS_NOTIFICATION_TIMEOUT_MILLIS)
-                                .isBefore(clock.instant()) -> {
+                            updateAuthRequest.isExpired() -> {
                                 isComplete = true
                                 emit(AuthRequestUpdatesResult.Expired)
                             }
