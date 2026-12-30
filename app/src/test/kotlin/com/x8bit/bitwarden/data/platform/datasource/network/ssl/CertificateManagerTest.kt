@@ -274,10 +274,8 @@ class CertificateManagerTest {
         val certChain = arrayOf(mockk<X509Certificate>())
         val pkcs12Bytes = "key.p12".toByteArray()
         val password = "password"
-        every { mockPkcs12KeyStore.aliases() } returns mockk {
-            every { hasMoreElements() } returns true
-            every { nextElement() } returns internalAlias
-        }
+        every { mockPkcs12KeyStore.aliases() } returns Vector(listOf(internalAlias)).elements()
+        every { mockPkcs12KeyStore.isKeyEntry(internalAlias) } returns true
         every {
             mockPkcs12KeyStore.setKeyEntry(
                 internalAlias,
@@ -308,6 +306,35 @@ class CertificateManagerTest {
                 key = pkcs12Bytes,
                 alias = expectedAlias,
                 password = password,
+            ),
+        )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `importMutualTlsCertificate should import the key entry when a certificate entry is listed first`() {
+        setupMockAndroidKeyStore()
+        setupMockPkcs12KeyStore()
+        val privateKey = mockk<PrivateKey>()
+        val certChain = arrayOf(mockk<X509Certificate>())
+        every {
+            mockPkcs12KeyStore.aliases()
+        } returns Vector(listOf("certificateOnly", "keyAlias")).elements()
+        every { mockPkcs12KeyStore.isKeyEntry("certificateOnly") } returns false
+        every { mockPkcs12KeyStore.isKeyEntry("keyAlias") } returns true
+        every { mockPkcs12KeyStore.getKey("certificateOnly", any()) } returns null
+        every { mockPkcs12KeyStore.getKey("keyAlias", any()) } returns privateKey
+        every { mockPkcs12KeyStore.getCertificateChain("keyAlias") } returns certChain
+        every {
+            mockAndroidKeyStore.setKeyEntry("mockAlias", privateKey, null, certChain)
+        } just runs
+
+        assertEquals(
+            ImportPrivateKeyResult.Success(alias = "mockAlias"),
+            certificateManager.importMutualTlsCertificate(
+                key = "key.p12".toByteArray(),
+                alias = "mockAlias",
+                password = "password",
             ),
         )
     }
@@ -450,10 +477,8 @@ class CertificateManagerTest {
 
         every {
             mockPkcs12KeyStore.aliases()
-        } returns mockk {
-            every { hasMoreElements() } returns true
-            every { nextElement() } returns "mockInternalAlias"
-        }
+        } answers { Vector(listOf("mockInternalAlias")).elements() }
+        every { mockPkcs12KeyStore.isKeyEntry("mockInternalAlias") } returns true
         val error = UnrecoverableKeyException()
         every {
             mockPkcs12KeyStore.getKey(
@@ -497,10 +522,10 @@ class CertificateManagerTest {
         val pkcs12Bytes = "key.p12".toByteArray()
         val password = "password"
 
-        every { mockPkcs12KeyStore.aliases() } returns mockk {
-            every { hasMoreElements() } returns true
-            every { nextElement() } returns "mockInternalAlias"
+        every { mockPkcs12KeyStore.aliases() } answers {
+            Vector(listOf("mockInternalAlias")).elements()
         }
+        every { mockPkcs12KeyStore.isKeyEntry("mockInternalAlias") } returns true
         every {
             mockPkcs12KeyStore.getKey(
                 "mockInternalAlias",
@@ -549,10 +574,10 @@ class CertificateManagerTest {
         val password = "password"
         val error = KeyStoreException()
 
-        every { mockPkcs12KeyStore.aliases() } returns mockk {
-            every { hasMoreElements() } returns true
-            every { nextElement() } returns "mockInternalAlias"
+        every { mockPkcs12KeyStore.aliases() } answers {
+            Vector(listOf("mockInternalAlias")).elements()
         }
+        every { mockPkcs12KeyStore.isKeyEntry("mockInternalAlias") } returns true
 
         every {
             mockPkcs12KeyStore.getKey(

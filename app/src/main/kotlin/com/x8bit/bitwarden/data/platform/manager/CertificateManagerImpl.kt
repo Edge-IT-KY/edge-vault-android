@@ -102,10 +102,11 @@ class CertificateManagerImpl(
                 }
             }
 
-        // Step 2: Get a list of aliases and choose the first one.
-        val internalAlias = pkcs12KeyStore.aliases()
-            ?.takeIf { it.hasMoreElements() }
-            ?.nextElement()
+        // Step 2: Get a list of aliases and choose the first one holding a key. A file may list
+        // certificate-only entries first. Without any key entry, Step 3 reports the error.
+        val aliases = pkcs12KeyStore.aliases()?.toList().orEmpty()
+        val internalAlias = aliases.firstOrNull { pkcs12KeyStore.isKeyEntry(it) }
+            ?: aliases.firstOrNull()
             ?: return ImportPrivateKeyResult.Error.UnsupportedKey(
                 throwable = MissingPropertyException("Internal Alias"),
             )
