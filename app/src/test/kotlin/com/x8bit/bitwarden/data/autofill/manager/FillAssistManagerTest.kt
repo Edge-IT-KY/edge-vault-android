@@ -401,6 +401,20 @@ class FillAssistManagerTest {
     }
 
     @Test
+    fun `parseSingleSelector extracts unquoted attribute values`() {
+        assertEquals(
+            FillAssistRules.SelectorClause(
+                tag = "input",
+                id = null,
+                name = "user.name",
+                type = "text",
+                role = null,
+            ),
+            parseSingleSelector("input[name=user.name][type=text]"),
+        )
+    }
+
+    @Test
     fun `parseSingleSelector handles select element`() {
         assertEquals(
             FillAssistRules.SelectorClause(

@@ -636,7 +636,7 @@ class BitwardenCredentialManagerTest {
                     requestJson =
                         """{"publicKey": ${mockGetPublicKeyCredentialOption.requestJson}}""",
                     clientData = ClientData.DefaultWithExtraData(
-                        androidPackageName = "android:apk-key-hash:$DEFAULT_APP_SIGNATURE",
+                        androidPackageName = mockCallingAppInfo.packageName,
                     ),
                     selectedCipherView = mockCipherView,
                     isUserVerificationSupported = true,
@@ -1267,6 +1267,91 @@ class BitwardenCredentialManagerTest {
             val result = bitwardenCredentialManager.getCredentialEntries(request)
 
             assertEquals(1, result.getOrNull()?.size)
+        }
+
+    @Test
+    fun `getCredentialEntries should build each option's entries from its own request`() =
+        runTest {
+            val firstOption = mockk<BeginGetPublicKeyCredentialOption> {
+                every { requestJson } returns "first"
+            }
+            val secondOption = mockk<BeginGetPublicKeyCredentialOption> {
+                every { requestJson } returns "second"
+            }
+            val request = mockk<GetCredentialsRequest> {
+                every { callingAppInfo } returns mockCallingAppInfo
+                every {
+                    beginGetPublicKeyCredentialOptions
+                } returns listOf(firstOption, secondOption)
+                every { beginGetPasswordOptions } returns emptyList()
+                every { userId } returns "mockUserId"
+            }
+            val firstSaved = createMockFido2CredentialAutofillView(number = 1, rpId = "rp-1")
+            val secondSaved = createMockFido2CredentialAutofillView(number = 2, rpId = "rp-2")
+            listOf("first" to 1, "second" to 2).forEach { (name, number) ->
+                val assertion = createMockPasskeyAssertionOptions(
+                    number = number,
+                    relyingPartyId = "rp-$number",
+                )
+                every {
+                    json.decodeFromStringOrNull<PasskeyAssertionOptions>(name)
+                } returns assertion.copy(
+                    // Both options allow both ids; only the website may separate them.
+                    allowCredentials = assertion.allowCredentials?.flatMap { descriptor ->
+                        listOf(
+                            descriptor.copy(id = "mockCredentialId-1"),
+                            descriptor.copy(id = "mockCredentialId-2"),
+                        )
+                    },
+                )
+            }
+            every {
+                Base64.encodeToString(any(), any())
+            } answers { firstArg<ByteArray>().decodeToString() }
+            listOf("rp-1" to firstSaved, "rp-2" to secondSaved).forEach { (rpId, saved) ->
+                coEvery {
+                    mockVaultSdkSource.silentlyDiscoverCredentials(
+                        userId = "mockUserId",
+                        fido2CredentialStore = any(),
+                        relyingPartyId = rpId,
+                        userHandle = null,
+                    )
+                } returns listOf(saved).asSuccess()
+            }
+            listOf(firstOption to firstSaved, secondOption to secondSaved)
+                .forEach { (option, saved) ->
+                    every {
+                        mockCredentialEntryBuilder.buildPublicKeyCredentialEntries(
+                            userId = "mockUserId",
+                            fido2CredentialAutofillViews = listOf(saved),
+                            beginGetPublicKeyCredentialOptions = listOf(option),
+                            isUserVerified = false,
+                        )
+                    } returns listOf(mockk<PublicKeyCredentialEntry>())
+                }
+            coEvery {
+                mockCipherMatchingManager.filterCiphersForMatches(
+                    cipherListViews = any(),
+                    matchUri = any(),
+                )
+            } returns emptyList()
+            mutableDecryptCipherListResultStateFlow.value = DataState.Loaded(
+                createMockDecryptCipherListResult(
+                    number = 1,
+                    successes = listOf(
+                        createMockCipherListView(
+                            number = 1,
+                            type = CipherListViewType.Login(
+                                createMockLoginListView(number = 1, hasFido2 = true),
+                            ),
+                        ),
+                    ),
+                ),
+            )
+
+            val result = bitwardenCredentialManager.getCredentialEntries(request)
+
+            assertEquals(2, result.getOrNull()?.size)
         }
 
     @Suppress("MaxLineLength")

@@ -837,6 +837,53 @@ class FilledDataBuilderTest {
             }
         }
 
+    @Test
+    fun `build should give inline specs only to partitions that have something to fill`() =
+        runTest {
+            val username = "johnDoe"
+            val matching = AutofillCipher.Login(
+                cipherId = null,
+                isTotpEnabled = false,
+                name = "Cipher One",
+                password = "Password",
+                username = username,
+                subtitle = "Subtitle",
+                website = URI,
+            )
+            val nothingToFill = matching.copy(website = "https://other.example")
+            val filledItem: FilledItem = mockk()
+            val autofillView: AutofillView.Login.Username = mockk {
+                every { data } returns mockk { every { website } returns URI }
+                every { buildFilledItemOrNull(username) } returns filledItem
+            }
+            val inlinePresentationSpec: InlinePresentationSpec = mockk()
+            val autofillRequest = AutofillRequest.Fillable(
+                ignoreAutofillIds = emptyList(),
+                inlinePresentationSpecs = listOf(inlinePresentationSpec),
+                // One of these is reserved for the vault item.
+                maxInlineSuggestionsCount = 2,
+                packageName = null,
+                partition = AutofillPartition.Login(views = listOf(autofillView)),
+                uri = URI,
+            )
+            coEvery {
+                autofillCipherProvider.getLoginAutofillCiphers(uri = URI)
+            } returns listOf(nothingToFill, matching)
+
+            val actual = filledDataBuilder.build(autofillRequest = autofillRequest)
+
+            assertEquals(
+                listOf(
+                    FilledPartition(
+                        autofillCipher = matching,
+                        filledItems = listOf(filledItem),
+                        inlinePresentationSpec = inlinePresentationSpec,
+                    ),
+                ),
+                actual.filledPartitions,
+            )
+        }
+
     companion object {
         private const val URI: String = "androidapp://com.x8bit.bitwarden"
     }

@@ -25,6 +25,7 @@ import kotlinx.parcelize.Parcelize
 import javax.inject.Inject
 
 private const val KEY_STATE = "state"
+private const val KEY_BROWSER_LAUNCHED = "browserLaunched"
 private const val PROXY_URL = "/proxy-cookie-redirect-connector.html"
 private const val COOKIE_CALLBACK_URL = "bitwarden://sso-cookie-vendor"
 
@@ -37,7 +38,7 @@ class CookieAcquisitionViewModel @Inject constructor(
     private val networkCookieManager: NetworkCookieManager,
     authRepository: AuthRepository,
     environmentRepository: EnvironmentRepository,
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<CookieAcquisitionState, CookieAcquisitionEvent, CookieAcquisitionAction>(
     initialState = savedStateHandle[KEY_STATE]
         ?: run {
@@ -83,6 +84,7 @@ class CookieAcquisitionViewModel @Inject constructor(
     }
 
     private fun handleLaunchBrowserClick() {
+        savedStateHandle[KEY_BROWSER_LAUNCHED] = true
         sendEvent(
             CookieAcquisitionEvent.LaunchBrowser(
                 uri = "${state.hostname.prefixHttpsIfNecessary()}$PROXY_URL",
@@ -105,6 +107,8 @@ class CookieAcquisitionViewModel @Inject constructor(
     private fun handleCookieAcquisitionResultReceived(
         action: CookieAcquisitionAction.Internal.CookieAcquisitionResultReceived,
     ) {
+        // Any app can send the callback link, so only accept one this screen asked for.
+        if (savedStateHandle.get<Boolean>(KEY_BROWSER_LAUNCHED) != true) return
         when (action.result) {
             is CookieCallbackResult.Success -> {
                 networkCookieManager.storeCookies(

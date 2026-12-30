@@ -18,6 +18,7 @@ import com.x8bit.bitwarden.data.autofill.util.toAutofillSaveItem
 import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -54,20 +55,23 @@ class AutofillProcessorImpl(
         request: FillRequest,
     ) {
         Timber.d("Begin processing Autofill fill request -- ${request.id}")
-        // Set the listener so that any long running work is cancelled when it is no longer needed.
-        cancellationSignal.setOnCancelListener {
-            Timber.d("Autofill job cancelled")
-            job.cancel()
-        }
-        // Process the OS data and handle invoking the callback with the result.
         job.cancel()
-        job = scope.launch {
+        // Process the OS data and handle invoking the callback with the result.
+        val requestJob = scope.launch(start = CoroutineStart.LAZY) {
             process(
                 autofillAppInfo = autofillAppInfo,
                 fillCallback = fillCallback,
                 fillRequest = request,
             )
         }
+        job = requestJob
+        // Set the listener so that any long running work is cancelled when it is no longer needed.
+        // It only cancels this request's work, so a late signal leaves newer requests alone.
+        cancellationSignal.setOnCancelListener {
+            Timber.d("Autofill job cancelled")
+            requestJob.cancel()
+        }
+        requestJob.start()
     }
 
     override fun processSaveRequest(

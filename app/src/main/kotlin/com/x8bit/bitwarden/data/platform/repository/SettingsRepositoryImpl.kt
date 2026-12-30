@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.security.GeneralSecurityException
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Cipher
 
 private val DEFAULT_IS_SCREEN_CAPTURE_ALLOWED = BuildConfig.DEBUG
@@ -74,6 +75,12 @@ class SettingsRepositoryImpl(
     private val activeUserId: String? get() = authDiskSource.userState?.activeUserId
 
     private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
+
+    // One shared flow per user, so that repeated calls do not each start another collector.
+    private val vaultTimeoutStateFlowMap =
+        ConcurrentHashMap<String, StateFlow<VaultTimeout>>()
+    private val vaultTimeoutActionStateFlowMap =
+        ConcurrentHashMap<String, StateFlow<VaultTimeoutAction>>()
 
     override var appLanguage: AppLanguage
         get() = settingsDiskSource.appLanguage ?: AppLanguage.DEFAULT
@@ -491,16 +498,18 @@ class SettingsRepositoryImpl(
     }
 
     override fun getVaultTimeoutStateFlow(userId: String): StateFlow<VaultTimeout> =
-        settingsDiskSource
-            .getVaultTimeoutInMinutesFlow(userId = userId)
-            .map { it.toEdgeVaultTimeout() }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Eagerly,
-                initialValue = settingsDiskSource
-                    .getVaultTimeoutInMinutes(userId = userId)
-                    .toEdgeVaultTimeout(),
-            )
+        vaultTimeoutStateFlowMap.computeIfAbsent(userId) {
+            settingsDiskSource
+                .getVaultTimeoutInMinutesFlow(userId = userId)
+                .map { it.toEdgeVaultTimeout() }
+                .stateIn(
+                    scope = unconfinedScope,
+                    started = SharingStarted.Eagerly,
+                    initialValue = settingsDiskSource
+                        .getVaultTimeoutInMinutes(userId = userId)
+                        .toEdgeVaultTimeout(),
+                )
+        }
 
     override fun storeVaultTimeout(userId: String, vaultTimeout: VaultTimeout) {
         // Edge IT Vault: auto-lock is never longer than 15 minutes.
@@ -516,16 +525,18 @@ class SettingsRepositoryImpl(
     override fun getVaultTimeoutActionStateFlow(
         userId: String,
     ): StateFlow<VaultTimeoutAction> =
-        settingsDiskSource
-            .getVaultTimeoutActionFlow(userId = userId)
-            .map { it.orDefault() }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Eagerly,
-                initialValue = settingsDiskSource
-                    .getVaultTimeoutAction(userId = userId)
-                    .orDefault(),
-            )
+        vaultTimeoutActionStateFlowMap.computeIfAbsent(userId) {
+            settingsDiskSource
+                .getVaultTimeoutActionFlow(userId = userId)
+                .map { it.orDefault() }
+                .stateIn(
+                    scope = unconfinedScope,
+                    started = SharingStarted.Eagerly,
+                    initialValue = settingsDiskSource
+                        .getVaultTimeoutAction(userId = userId)
+                        .orDefault(),
+                )
+        }
 
     override fun isVaultTimeoutActionSet(
         userId: String,

@@ -411,6 +411,45 @@ class AuthRequestManagerTest {
                 }
         }
 
+    @Test
+    fun `createAuthRequestWithUpdates should emit Expired when polling keeps failing`() =
+        runTest {
+            fakeAuthDiskSource.userState = SINGLE_USER_STATE
+            coEvery {
+                authSdkSource.getNewAuthRequest(email = EMAIL)
+            } returns AUTH_REQUEST_RESPONSE.asSuccess()
+            coEvery {
+                newAuthRequestService.createAuthRequest(
+                    email = EMAIL,
+                    publicKey = AUTH_REQUEST_RESPONSE.publicKey,
+                    deviceId = fakeAuthDiskSource.uniqueAppId,
+                    accessCode = AUTH_REQUEST_RESPONSE.accessCode,
+                    fingerprint = AUTH_REQUEST_RESPONSE.fingerprint,
+                    authRequestType = AuthRequestTypeJson.LOGIN_WITH_DEVICE,
+                )
+            } returns AUTH_REQUESTS_RESPONSE_JSON_AUTH_RESPONSE
+                .copy(creationDate = Instant.parse("2023-09-13T00:00:00Z"))
+                .asSuccess()
+            coEvery {
+                newAuthRequestService.getAuthRequestUpdate(
+                    requestId = AUTH_REQUESTS_RESPONSE_JSON_AUTH_RESPONSE.id,
+                    accessCode = AUTH_REQUEST_RESPONSE.accessCode,
+                    isSso = false,
+                )
+            } returns Throwable("Offline").asFailure()
+
+            repository
+                .createAuthRequestWithUpdates(
+                    email = EMAIL,
+                    authRequestType = AuthRequestType.OTHER_DEVICE,
+                )
+                .test {
+                    assertTrue(awaitItem() is CreateAuthRequestResult.Update)
+                    assertEquals(CreateAuthRequestResult.Expired, awaitItem())
+                    awaitComplete()
+                }
+        }
+
     @Suppress("MaxLineLength")
     @Test
     fun `createAuthRequestWithUpdates with authSdkSource getNewAuthRequest error should emit Error`() =

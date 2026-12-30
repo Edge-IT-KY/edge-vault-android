@@ -2,14 +2,12 @@ package com.x8bit.bitwarden.data.vault.datasource.disk.entity
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
-import androidx.room3.PrimaryKey
 
 /**
  * Entity representing a collection in the database.
  */
-@Entity(tableName = "collections")
+@Entity(tableName = "collections", primaryKeys = ["id", "user_id"])
 data class CollectionEntity(
-    @PrimaryKey(autoGenerate = false)
     @ColumnInfo(name = "id")
     val id: String,
 

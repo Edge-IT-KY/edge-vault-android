@@ -89,6 +89,10 @@ class ExportVaultViewModel @Inject constructor(
     }
 
     override fun handleAction(action: ExportVaultAction) {
+        // The export reads the form after the check, so it must not change while loading.
+        if (state.dialogState is ExportVaultState.DialogState.Loading && action.isFormInput) {
+            return
+        }
         when (action) {
             ExportVaultAction.CloseButtonClick -> handleCloseButtonClicked()
             ExportVaultAction.ConfirmExportVaultClicked -> handleConfirmExportVaultClicked()
@@ -126,6 +130,12 @@ class ExportVaultViewModel @Inject constructor(
             is ExportVaultAction.Internal.OtpCodeResult -> handleOtpCodeResult(action)
         }
     }
+
+    private val ExportVaultAction.isFormInput: Boolean
+        get() = this is ExportVaultAction.PasswordInputChanged ||
+            this is ExportVaultAction.FilePasswordInputChange ||
+            this is ExportVaultAction.ConfirmFilePasswordInputChange ||
+            this is ExportVaultAction.ExportFormatOptionSelect
 
     private fun handleOtpCodeResult(action: ExportVaultAction.Internal.OtpCodeResult) {
         mutableStateFlow.update {
@@ -187,7 +197,11 @@ class ExportVaultViewModel @Inject constructor(
             }
         }
 
-        // Otherwise, validate the password.
+        // Otherwise, validate the password. The loading dialog keeps the form from being changed
+        // until the check is done.
+        mutableStateFlow.update {
+            it.copy(dialogState = ExportVaultState.DialogState.Loading())
+        }
         viewModelScope.launch {
             sendAction(
                 if (state.showSendCodeButton) {

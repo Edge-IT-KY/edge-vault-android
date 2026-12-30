@@ -54,6 +54,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -108,6 +109,18 @@ class SettingsRepositoryTest {
     @AfterEach
     fun tearDown() {
         unmockkConstructor(NoActiveUserException::class)
+    }
+
+    @Test
+    fun `vault timeout state flows should be shared between calls for the same user`() {
+        assertSame(
+            settingsRepository.getVaultTimeoutStateFlow(userId = USER_ID),
+            settingsRepository.getVaultTimeoutStateFlow(userId = USER_ID),
+        )
+        assertSame(
+            settingsRepository.getVaultTimeoutActionStateFlow(userId = USER_ID),
+            settingsRepository.getVaultTimeoutActionStateFlow(userId = USER_ID),
+        )
     }
 
     @Test

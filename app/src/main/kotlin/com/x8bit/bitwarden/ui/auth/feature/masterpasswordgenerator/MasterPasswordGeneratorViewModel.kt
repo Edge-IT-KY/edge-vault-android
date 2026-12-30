@@ -74,6 +74,8 @@ class MasterPasswordGeneratorViewModel @Inject constructor(
     private fun handleBackAction() = sendEvent(MasterPasswordGeneratorEvent.NavigateBack)
 
     private fun handleSavePasswordAction() {
+        // The placeholder is still showing, so there is nothing to save yet.
+        if (state.generatedPassword == DEFAULT_SEPARATOR) return
         generatorRepository.emitGeneratorResult(GeneratorResult.Password(state.generatedPassword))
         sendEvent(MasterPasswordGeneratorEvent.NavigateBackToRegistration)
     }
