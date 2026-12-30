@@ -1329,6 +1329,12 @@ class BitwardenCredentialManagerTest {
                         )
                     } returns listOf(mockk<PublicKeyCredentialEntry>())
                 }
+            coEvery {
+                mockCipherMatchingManager.filterCiphersForMatches(
+                    cipherListViews = any(),
+                    matchUri = any(),
+                )
+            } returns emptyList()
             mutableDecryptCipherListResultStateFlow.value = DataState.Loaded(
                 createMockDecryptCipherListResult(
                     number = 1,
