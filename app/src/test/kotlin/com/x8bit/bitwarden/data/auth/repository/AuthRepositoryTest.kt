@@ -4989,6 +4989,7 @@ class AuthRepositoryTest {
                 masterPasswordHint = null,
                 emailVerificationToken = EMAIL_VERIFICATION_TOKEN,
             )
+            settingsRepository.hasUserLoggedInOrCreatedAccount = true
         }
     }
 
