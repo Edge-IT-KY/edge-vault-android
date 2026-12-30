@@ -239,7 +239,7 @@ class OrganizationEventManagerTest {
     }
 
     @Test
-    fun `upload should only remove the events that were sent`() = runTest {
+    fun `upload should only remove the events that were sent`() = runTest(dispatcher) {
         val (lifecycleOwner, eventDiskSource) = createManagerWithDiskSource()
         val first = createEventJson(cipherId = "cipher-1")
         val second = createEventJson(cipherId = "cipher-2")
@@ -256,7 +256,7 @@ class OrganizationEventManagerTest {
     }
 
     @Test
-    fun `overlapping uploads should send each event once`() = runTest {
+    fun `overlapping uploads should send each event once`() = runTest(dispatcher) {
         val (lifecycleOwner, eventDiskSource) = createManagerWithDiskSource()
         val first = createEventJson(cipherId = "cipher-1")
         val second = createEventJson(cipherId = "cipher-2")
