@@ -177,6 +177,44 @@ class VaultRepositoryTest {
     }
 
     @Test
+    fun `getAuthCodeFlow should not report a missing code while loading or failed`() = runTest {
+        fakeAuthDiskSource.userState = MOCK_USER_STATE
+        val error = IllegalStateException("Fail")
+
+        vaultRepository.getAuthCodeFlow("cipherId").test {
+            assertEquals(DataState.Loading, awaitItem())
+
+            mutableVaultDataStateFlow.value = DataState.Error(error = error)
+            assertEquals(DataState.Error<VerificationCodeItem?>(error = error), awaitItem())
+
+            mutableVaultDataStateFlow.value = DataState.NoNetwork()
+            assertEquals(DataState.NoNetwork<VerificationCodeItem?>(), awaitItem())
+        }
+    }
+
+    @Test
+    fun `item state flows should stop listening once no longer collected`() = runTest {
+        listOf(
+            vaultRepository.getVaultItemStateFlow("itemId"),
+            vaultRepository.getVaultListItemStateFlow("itemId"),
+            vaultRepository.getVaultFolderStateFlow("folderId"),
+        )
+            .forEach { stateFlow ->
+                stateFlow.test {
+                    assertEquals(DataState.Loading, awaitItem())
+                    assertEquals(1, mutableVaultDataStateFlow.subscriptionCount.value)
+                }
+                assertEquals(0, mutableVaultDataStateFlow.subscriptionCount.value)
+            }
+
+        vaultRepository.getSendStateFlow("sendId").test {
+            assertEquals(DataState.Loading, awaitItem())
+            assertEquals(1, mutableSendDataStateFlow.subscriptionCount.value)
+        }
+        assertEquals(0, mutableSendDataStateFlow.subscriptionCount.value)
+    }
+
+    @Test
     fun `deleteVaultData should call deleteVaultData on VaultDiskSource`() {
         val userId = "userId-1234"
         coEvery { vaultDiskSource.deleteVaultData(userId) } just runs

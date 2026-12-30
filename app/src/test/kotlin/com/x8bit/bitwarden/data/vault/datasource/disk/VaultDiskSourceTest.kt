@@ -64,6 +64,17 @@ class VaultDiskSourceTest {
     }
 
     @Test
+    fun `forced emissions should only reach the collectors of that user`() = runTest {
+        vaultDiskSource.getCiphersFlow("otherUserId").test {
+            assertEquals(emptyList<SyncResponseJson.Cipher>(), awaitItem())
+
+            vaultDiskSource.resyncVaultData(USER_ID)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun `saveCipher should call insertCiphers`() = runTest {
         assertFalse(ciphersDao.insertCiphersCalled)
         assertEquals(0, ciphersDao.storedCiphers.size)
