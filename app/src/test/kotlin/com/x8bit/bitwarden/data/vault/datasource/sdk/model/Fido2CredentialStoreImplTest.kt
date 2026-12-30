@@ -122,6 +122,46 @@ class Fido2CredentialStoreImplTest {
 
         assertEquals(listOf(UUID_CIPHER_VIEW, B64_CIPHER_VIEW), result)
     }
+
+    @Test
+    fun `findCredentials should not match an id that belongs to another website`() = runTest {
+        mutableDecryptCipherListResultStateFlow.value = DataState.Loaded(
+            data = createMockDecryptCipherListResult(
+                number = 1,
+                successes = listOf(
+                    createMockCipherListView(
+                        number = 1,
+                        type = CipherListViewType.Login(
+                            createMockLoginListView(
+                                number = 1,
+                                hasFido2 = true,
+                                fido2Credentials = listOf(
+                                    createMockFido2CredentialListView(
+                                        number = 1,
+                                        credentialId = UUID_CREDENTIAL_ID,
+                                        rpId = "otherRpId",
+                                    ),
+                                    createMockFido2CredentialListView(
+                                        number = 2,
+                                        credentialId = B64_CREDENTIAL_ID,
+                                        rpId = RP_ID,
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        val result = fido2CredentialStore.findCredentials(
+            ids = listOf(UUID.fromString(UUID_CREDENTIAL_ID).toRawBytes()),
+            ripId = RP_ID,
+            userHandle = null,
+        )
+
+        assertEquals(emptyList<CipherView>(), result)
+    }
 }
 
 private const val RP_ID = "mockRpId"

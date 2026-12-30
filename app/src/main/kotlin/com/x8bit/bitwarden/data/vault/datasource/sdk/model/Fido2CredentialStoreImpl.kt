@@ -136,21 +136,20 @@ class Fido2CredentialStoreImpl(
     ): List<CipherListView> {
         val skipCredentialIdFiltering = credentialIds.isNullOrEmpty()
         return filter { cipherListView ->
-            val hasMatchingRpId = cipherListView.login
+            // The website and the id must belong to the same passkey.
+            val websiteCredentials = cipherListView.login
                 ?.fido2Credentials
                 .orEmpty()
-                .any { it.rpId == relyingPartyId }
+                .filter { it.rpId == relyingPartyId }
 
-            val fido2CredentialIds = cipherListView.login
-                ?.fido2Credentials
-                .orEmpty()
+            val fido2CredentialIds = websiteCredentials
                 .mapNotNull { it.credentialId.toGuidBytesOrNull() }
 
             val hasIntersectingCredentials = credentialIds
                 .orEmpty()
                 .any { id -> fido2CredentialIds.any { it.contentEquals(id) } }
 
-            hasMatchingRpId &&
+            websiteCredentials.isNotEmpty() &&
                 (skipCredentialIdFiltering || hasIntersectingCredentials)
         }
     }
