@@ -1,7 +1,9 @@
 package com.x8bit.bitwarden.ui.platform
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.ui.platform.theme.BitwardenTheme
 import com.x8bit.bitwarden.BuildConfig
 import kotlinx.coroutines.Dispatchers
@@ -41,14 +46,37 @@ import java.net.URL
  * Google Play version is really live) says the oldest version code that may still be used. When this build is
  * older, the app shows only an "Update now" screen that opens Google Play. Any problem reading the file
  * (offline, bad JSON, timeout) means no gate, so a broken file can never lock people out. A min of 0 means off.
+ *
+ * Google Play may be unable to update a copy that it did not install (a different signing key), so for such a copy the
+ * screen also says how to move to the Google Play version.
  */
 object EdgeForceUpdate {
     private const val MIN_URL =
         "https://raw.githubusercontent.com/Edge-IT-KY/edge-vault-android/app-min/min.json"
     const val STORE_URL: String = "https://play.google.com/store/apps/details?id=com.edgeitky.vault"
+    private const val PLAY_PACKAGE = "com.android.vending"
 
     /** Whether [versionCode] is older than [minCode] (a [minCode] of 0 or less never gates). */
     fun isBlocked(versionCode: Int, minCode: Int): Boolean = minCode > 0 && versionCode < minCode
+
+    /** Whether [installerPackageName] is Google Play. Unknown (null) counts as not Google Play. */
+    fun isFromGooglePlay(installerPackageName: String?): Boolean =
+        installerPackageName == PLAY_PACKAGE
+
+    /** The package that installed this app, or null when Android does not say. */
+    @Suppress("DEPRECATION", "TooGenericExceptionCaught", "SwallowedException")
+    fun installerPackageName(context: Context): String? =
+        try {
+            if (isBuildVersionAtLeast(Build.VERSION_CODES.R)) {
+                context.packageManager
+                    .getInstallSourceInfo(context.packageName)
+                    .installingPackageName
+            } else {
+                context.packageManager.getInstallerPackageName(context.packageName)
+            }
+        } catch (e: Exception) {
+            null
+        }
 
     /** Reads the minimum version code, or null when it can't be read. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
@@ -107,12 +135,15 @@ fun EdgeForceUpdateGate(
  * own background and text colors: the window behind it is transparent (black) on most Android versions.
  */
 @Composable
-internal fun EdgeForceUpdateScreen() {
+internal fun EdgeForceUpdateScreen(
+    installerPackageName: String? = EdgeForceUpdate.installerPackageName(LocalContext.current),
+) {
     val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(BitwardenTheme.colorScheme.background.primary)
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -141,6 +172,18 @@ internal fun EdgeForceUpdateScreen() {
             },
         ) {
             Text(text = "Update now")
+        }
+        if (!EdgeForceUpdate.isFromGooglePlay(installerPackageName)) {
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = "This copy was not installed by Google Play, so Google Play may not be able " +
+                    "to update it. If it can't, uninstall Edge IT Vault, install it from Google " +
+                    "Play, then sign in again. Your saved items stay in your account. App settings " +
+                    "on this phone need to be set up again.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = BitwardenTheme.colorScheme.text.primary,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

@@ -6,6 +6,13 @@ import org.junit.jupiter.api.Test
 
 class EdgeForceUpdateTest {
     @Test
+    fun `isFromGooglePlay is true only for Google Play`() {
+        assertTrue(EdgeForceUpdate.isFromGooglePlay("com.android.vending"))
+        assertFalse(EdgeForceUpdate.isFromGooglePlay("com.google.android.packageinstaller"))
+        assertFalse(EdgeForceUpdate.isFromGooglePlay(null))
+    }
+
+    @Test
     fun `isBlocked is false when the minimum is off`() {
         assertFalse(EdgeForceUpdate.isBlocked(versionCode = 400, minCode = 0))
         assertFalse(EdgeForceUpdate.isBlocked(versionCode = 400, minCode = -1))
