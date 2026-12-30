@@ -12,6 +12,7 @@ class YubiKeyResultUtilsTest {
     @Test
     fun `getYubiKeyResultOrNull should return null when dataString is null`() {
         val mockIntent = mockk<Intent> {
+            every { component?.className } returns NFC_CALLBACK_CLASS_NAME
             every { dataString } returns null
         }
         assertNull(mockIntent.getYubiKeyResultOrNull())
@@ -22,6 +23,7 @@ class YubiKeyResultUtilsTest {
     fun `getYubiKeyResultOrNull should return null when pattern does not match (contains numbers)`() {
         val data = "cbdefghijklnrtuvcbdefghijklnrtuvcbdefghijkl3"
         val mockIntent = mockk<Intent> {
+            every { component?.className } returns NFC_CALLBACK_CLASS_NAME
             every { dataString } returns data
         }
         assertNull(mockIntent.getYubiKeyResultOrNull())
@@ -32,6 +34,7 @@ class YubiKeyResultUtilsTest {
     fun `getYubiKeyResultOrNull should return null when pattern does not match (contains space)`() {
         val data = "cbdefghijklnrtuvcbdefghijklnrtuvcbdefghijkl "
         val mockIntent = mockk<Intent> {
+            every { component?.className } returns NFC_CALLBACK_CLASS_NAME
             every { dataString } returns data
         }
         assertNull(mockIntent.getYubiKeyResultOrNull())
@@ -43,6 +46,7 @@ class YubiKeyResultUtilsTest {
         // 43 characters
         val data = "cbdefghijklnrtuvcbdefghijklnrtuvcbdefghijkl"
         val mockIntent = mockk<Intent> {
+            every { component?.className } returns NFC_CALLBACK_CLASS_NAME
             every { dataString } returns data
         }
         assertNull(mockIntent.getYubiKeyResultOrNull())
@@ -54,6 +58,7 @@ class YubiKeyResultUtilsTest {
         // 45 characters
         val data = "cbdefghijklnrtuvcbdefghijklnrtuvcbdefghijklnr"
         val mockIntent = mockk<Intent> {
+            every { component?.className } returns NFC_CALLBACK_CLASS_NAME
             every { dataString } returns data
         }
         assertNull(mockIntent.getYubiKeyResultOrNull())
@@ -63,8 +68,18 @@ class YubiKeyResultUtilsTest {
     fun `getYubiKeyResultOrNull should return YubiKeyResult when pattern matches`() {
         val data = "cbdefghijklnrtuvcbdefghijklnrtuvcbdefghijkln"
         val mockIntent = mockk<Intent> {
+            every { component?.className } returns NFC_CALLBACK_CLASS_NAME
             every { dataString } returns data
         }
         assertEquals(YubiKeyResult(data), mockIntent.getYubiKeyResultOrNull())
+    }
+
+    @Test
+    fun `getYubiKeyResultOrNull should return null when not sent to the NFC alias`() {
+        val mockIntent = mockk<Intent> {
+            every { component?.className } returns "com.x8bit.bitwarden.AuthCallbackActivity"
+            every { dataString } returns "cbdefghijklnrtuvcbdefghijklnrtuvcbdefghijkln"
+        }
+        assertNull(mockIntent.getYubiKeyResultOrNull())
     }
 }

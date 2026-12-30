@@ -100,7 +100,6 @@ class FilledDataBuilderImpl(
                     fillCardPartition(
                         autofillCipher = autofillCipher,
                         autofillViews = autofillRequest.partition.views,
-                        inlinePresentationSpec = getCipherInlinePresentationOrNull(),
                     )
                 }
         }
@@ -117,7 +116,6 @@ class FilledDataBuilderImpl(
                             fillLoginPartition(
                                 autofillCipher = autofillCipher,
                                 autofillViews = autofillRequest.partition.views,
-                                inlinePresentationSpec = getCipherInlinePresentationOrNull(),
                                 packageName = autofillRequest.packageName,
                             )
                         }
@@ -132,11 +130,18 @@ class FilledDataBuilderImpl(
                     fillIdentityPartition(
                         autofillCipher = autofillCipher,
                         autofillViews = autofillRequest.partition.views,
-                        inlinePresentationSpec = getCipherInlinePresentationOrNull(),
                     )
                 }
         }
     }
+        // A partition with nothing to fill is dropped later, so it must not use up a slot.
+        .map { partition ->
+            if (partition.filledItems.isEmpty()) {
+                partition
+            } else {
+                partition.copy(inlinePresentationSpec = getCipherInlinePresentationOrNull())
+            }
+        }
 
     /**
      * Construct a [FilledPartition] by fulfilling the card [autofillViews] with data from the
@@ -145,7 +150,6 @@ class FilledDataBuilderImpl(
     private fun fillCardPartition(
         autofillCipher: AutofillCipher.Card,
         autofillViews: List<AutofillView.Card>,
-        inlinePresentationSpec: InlinePresentationSpec?,
     ): FilledPartition {
         val filledItems = autofillViews
             .mapNotNull { autofillView ->
@@ -161,7 +165,7 @@ class FilledDataBuilderImpl(
         return FilledPartition(
             autofillCipher = autofillCipher,
             filledItems = filledItems,
-            inlinePresentationSpec = inlinePresentationSpec,
+            inlinePresentationSpec = null,
         )
     }
 
@@ -172,7 +176,6 @@ class FilledDataBuilderImpl(
     private fun fillLoginPartition(
         autofillCipher: AutofillCipher.Login,
         autofillViews: List<AutofillView.Login>,
-        inlinePresentationSpec: InlinePresentationSpec?,
         packageName: String?,
     ): FilledPartition {
         val filledItems = autofillViews
@@ -200,7 +203,7 @@ class FilledDataBuilderImpl(
         return FilledPartition(
             autofillCipher = autofillCipher,
             filledItems = filledItems,
-            inlinePresentationSpec = inlinePresentationSpec,
+            inlinePresentationSpec = null,
         )
     }
 
@@ -211,7 +214,6 @@ class FilledDataBuilderImpl(
     private fun fillIdentityPartition(
         autofillCipher: AutofillCipher.Identity,
         autofillViews: List<AutofillView.Identity>,
-        inlinePresentationSpec: InlinePresentationSpec?,
     ): FilledPartition {
         val filledItems = autofillViews
             .mapNotNull { autofillView ->
@@ -227,7 +229,7 @@ class FilledDataBuilderImpl(
         return FilledPartition(
             autofillCipher = autofillCipher,
             filledItems = filledItems,
-            inlinePresentationSpec = inlinePresentationSpec,
+            inlinePresentationSpec = null,
         )
     }
 }

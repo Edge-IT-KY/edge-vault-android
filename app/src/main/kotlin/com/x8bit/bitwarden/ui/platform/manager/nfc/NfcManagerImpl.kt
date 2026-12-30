@@ -10,7 +10,7 @@ import android.os.Build
 import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.bitwarden.core.util.toPendingIntentMutabilityFlag
-import com.x8bit.bitwarden.AuthCallbackActivity
+import com.x8bit.bitwarden.data.auth.util.NFC_CALLBACK_CLASS_NAME
 import kotlin.random.Random
 
 /**
@@ -42,7 +42,7 @@ class NfcManagerImpl(
             PendingIntent.getActivity(
                 activity,
                 Random.nextInt(),
-                Intent(activity, AuthCallbackActivity::class.java).addFlags(
+                Intent().setClassName(activity, NFC_CALLBACK_CLASS_NAME).addFlags(
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
                 ),
                 PendingIntent.FLAG_UPDATE_CURRENT.toPendingIntentMutabilityFlag(),

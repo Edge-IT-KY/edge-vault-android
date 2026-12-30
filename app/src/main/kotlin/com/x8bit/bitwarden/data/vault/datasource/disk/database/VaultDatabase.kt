@@ -29,13 +29,16 @@ import com.x8bit.bitwarden.data.vault.datasource.disk.entity.SendEntity
         FolderEntity::class,
         SendEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10, RemoveTotpAutoMigration::class),
+        // Edge IT: version 11 is ours. When merging upstream, renumber any new upstream migration
+        // to follow it.
+        AutoMigration(from = 10, to = 11),
     ],
 )
 @ColumnTypeConverters(InstantTypeConverter::class)

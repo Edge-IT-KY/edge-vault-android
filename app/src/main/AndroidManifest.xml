@@ -220,6 +220,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Edge IT: NFC security key reads come in through this private alias only. -->
+        <activity-alias
+            android:name=".NfcCallbackActivity"
+            android:exported="false"
+            android:targetActivity=".AuthCallbackActivity" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

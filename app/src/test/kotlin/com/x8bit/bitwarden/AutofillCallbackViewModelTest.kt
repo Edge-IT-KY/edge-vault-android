@@ -18,6 +18,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -224,6 +225,34 @@ class AutofillCallbackViewModelTest : BaseViewModelTest() {
         autofillCallbackViewModel.eventFlow.test {
             assertEquals(expectedEvent, awaitItem())
             expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `on IntentReceived should complete after an unlock that takes a few seconds`() = runTest {
+        val cipherView: CipherView = mockk()
+        every { intent.getAutofillCallbackIntentOrNull() } returns AutofillCallbackData(
+            cipherId = CIPHER_ID,
+        )
+        every { authRepository.activeUserId } returns ACTIVE_USER_ID
+        every { vaultRepository.isVaultUnlocked(userId = ACTIVE_USER_ID) } returns true
+        coEvery {
+            vaultRepository.getCipher(cipherId = CIPHER_ID)
+        } returns GetCipherResult.Success(cipherView)
+        mutableVaultUnlockDataStateFlow.value = listOf(
+            VaultUnlockData(userId = ACTIVE_USER_ID, status = VaultUnlockData.Status.UNLOCKING),
+        )
+
+        autofillCallbackViewModel.eventFlow.test {
+            autofillCallbackViewModel.trySendAction(
+                AutofillCallbackAction.IntentReceived(intent = intent),
+            )
+            advanceTimeBy(3_000)
+            expectNoEvents()
+            mutableVaultUnlockDataStateFlow.value = listOf(
+                VaultUnlockData(userId = ACTIVE_USER_ID, status = VaultUnlockData.Status.UNLOCKED),
+            )
+            assertEquals(AutofillCallbackEvent.CompleteAutofill(cipherView), awaitItem())
         }
     }
 }
