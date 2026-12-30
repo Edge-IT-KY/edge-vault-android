@@ -43,6 +43,16 @@ private val BLOCK_LISTED_URIS: List<String> = listOf(
 )
 
 /**
+ * Reduces a URI to the form used for block list matching: scheme and host or package name,
+ * ignoring case and anything after them.
+ */
+private fun String.toBlockKey(): String {
+    val hostStart = indexOf("://").takeIf { it >= 0 }?.plus("://".length) ?: 0
+    val pathStart = indexOf('/', startIndex = hostStart).takeIf { it >= 0 } ?: length
+    return substring(startIndex = 0, endIndex = pathStart).lowercase()
+}
+
+/**
  * A map of package ids and the known associated id entry for their url bar.
  */
 private val URL_BARS: Map<String, String> = mapOf(
@@ -177,7 +187,10 @@ internal class AutofillParserImpl(
         val uri = focusedView.buildUriOrNull(packageName = packageName)
 
         // The view is unfillable if the URI is block listed.
-        if ((settingsRepository.blockedAutofillUris + BLOCK_LISTED_URIS).contains(uri)) {
+        val blockKey = uri?.toBlockKey()
+        if ((settingsRepository.blockedAutofillUris + BLOCK_LISTED_URIS)
+                .any { it.toBlockKey() == blockKey }
+        ) {
             return AutofillRequest.Unfillable
         }
 
