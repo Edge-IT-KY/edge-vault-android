@@ -25,7 +25,7 @@ fun isServerVersionAtLeast(serverConfig: ServerConfig?, version: String): Boolea
     }
 
     // Must iterate through all indices to establish if versions are equal
-    for (i in serverVersionParts.indices) {
+    for (i in 0 until maxOf(serverVersionParts.size, otherVersionParts.size)) {
         val serverPart = serverVersionParts.getOrNull(i)?.toIntOrNull() ?: 0
         val otherPart = otherVersionParts.getOrNull(i)?.toIntOrNull() ?: 0
 
