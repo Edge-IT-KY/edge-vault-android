@@ -2100,6 +2100,42 @@ class ViewNodeExtensionsTest {
     }
 
     @Test
+    fun `isSsnField returns true when ssn is a separate word of idEntry or hint`() {
+        setupUnsupportedInputFieldViewNode()
+
+        listOf("SSN", "user_ssn", "txtSSN", "customerSsn", "SSNInput", "ssn4", "Your SSN:")
+            .forEach { value ->
+                every { viewNode.idEntry } returns value
+                assertTrue(viewNode.isSsnField, value)
+
+                every { viewNode.idEntry } returns null
+                every { viewNode.hint } returns value
+                assertTrue(viewNode.isSsnField, value)
+                every { viewNode.hint } returns null
+            }
+    }
+
+    @Test
+    fun `isSsnField returns false when the letters ssn only span other words`() {
+        setupUnsupportedInputFieldViewNode()
+
+        listOf("address_number", "addressNumber", "Address name", "businessName", "class_no")
+            .forEach { value ->
+                every { viewNode.idEntry } returns value
+                assertFalse(viewNode.isSsnField, value)
+
+                every { viewNode.idEntry } returns null
+                every { viewNode.hint } returns value
+                assertFalse(viewNode.isSsnField, value)
+
+                every { viewNode.hint } returns null
+                every { viewNode.htmlInfo.hints() } returns listOf(value)
+                assertFalse(viewNode.isSsnField, value)
+                every { viewNode.htmlInfo.hints() } returns emptyList()
+            }
+    }
+
+    @Test
     fun `isSsnField returns false when idEntry, hint, and htmlInfo are all null`() {
         setupUnsupportedInputFieldViewNode()
 

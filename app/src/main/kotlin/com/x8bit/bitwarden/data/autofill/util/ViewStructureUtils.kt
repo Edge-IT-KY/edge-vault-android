@@ -298,10 +298,15 @@ val SUPPORTED_RAW_COMPANY_HINTS: List<String> = listOf(
  * a more sensitive field than a false positive on, say, a company name.
  */
 val SUPPORTED_RAW_SSN_HINTS: List<String> = listOf(
-    "ssn",
     "socialsecuritynumber",
     "socialsecurity",
 )
+
+/**
+ * The abbreviated social security number hint. Matched only as a whole word (see [containsWord]),
+ * because these letters also appear across words such as "address number" and "business name".
+ */
+const val SUPPORTED_SSN_WORD_HINT: String = "ssn"
 
 /**
  * The supported passport number autofill hints. See [SUPPORTED_RAW_SSN_HINTS] for why this list
