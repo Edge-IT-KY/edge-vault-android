@@ -825,6 +825,15 @@ internal class AuthRepositoryImpl(
             return SwitchAccountResult.NoChange
         }
 
+        // Update the server URLs before switching, so that requests made on behalf of the new user
+        // never go to the previous user's server.
+        environmentRepository.environment = currentUserState
+            .accounts
+            .getValue(userId)
+            .settings
+            .environmentUrlData
+            .toEnvironmentUrlsOrDefault()
+
         // Switch to the new user
         authDiskSource.userState = currentUserState.copy(activeUserId = userId)
 

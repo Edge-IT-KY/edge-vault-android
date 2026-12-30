@@ -6606,7 +6606,7 @@ class AuthRepositoryTest {
     fun `switchAccount when the userId is valid should update the current UserState and reset any pending account additions`() {
         val updatedUserId = USER_ID_2
         fakeAuthDiskSource.userState = MULTI_USER_STATE
-        fakeEnvironmentRepository.environment = Environment.Prod.Eu
+        fakeEnvironmentRepository.environment = Environment.Prod.Us
         repository.hasPendingAccountAddition = true
 
         assertEquals(
