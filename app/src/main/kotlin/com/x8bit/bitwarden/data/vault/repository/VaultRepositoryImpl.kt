@@ -99,7 +99,7 @@ internal class VaultRepositoryImpl(
     VaultLockManager by vaultLockManager,
     VaultSyncManager by vaultSyncManager {
 
-    private val unconfinedScope = CoroutineScope(dispatcherManager.unconfined)
+    private val unconfinedDispatcher = dispatcherManager.unconfined
     private val ioScope = CoroutineScope(dispatcherManager.io)
 
     private val activeUserId: String? get() = authDiskSource.userState?.activeUserId
@@ -133,11 +133,7 @@ internal class VaultRepositoryImpl(
                     }
                 }
             }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = DataState.Loading,
-            )
+            .stateInWhileSubscribed()
 
     override fun getVaultListItemStateFlow(itemId: String): StateFlow<DataState<CipherListView?>> =
         vaultSyncManager
@@ -150,11 +146,7 @@ internal class VaultRepositoryImpl(
                         .find { it.id == itemId }
                 }
             }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = DataState.Loading,
-            )
+            .stateInWhileSubscribed()
 
     override fun getVaultFolderStateFlow(folderId: String): StateFlow<DataState<FolderView?>> =
         vaultSyncManager
@@ -166,11 +158,7 @@ internal class VaultRepositoryImpl(
                         .find { it.id == folderId }
                 }
             }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = DataState.Loading,
-            )
+            .stateInWhileSubscribed()
 
     override fun getSendStateFlow(sendId: String): StateFlow<DataState<SendView?>> =
         vaultSyncManager
@@ -180,11 +168,7 @@ internal class VaultRepositoryImpl(
                     sendData.sendViewList.find { it.id == sendId }
                 }
             }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.Lazily,
-                initialValue = DataState.Loading,
-            )
+            .stateInWhileSubscribed()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun getAuthCodesFlow(): StateFlow<DataState<List<VerificationCodeItem>>> {
@@ -224,11 +208,7 @@ internal class VaultRepositoryImpl(
                         }
                     }
             }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.WhileSubscribed(),
-                initialValue = DataState.Loading,
-            )
+            .stateInWhileSubscribed()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -253,12 +233,21 @@ internal class VaultRepositoryImpl(
                     }
                     ?: flowOf(DataState.Loaded(null))
             }
-            .stateIn(
-                scope = unconfinedScope,
-                started = SharingStarted.WhileSubscribed(),
-                initialValue = DataState.Loading,
-            )
+            .stateInWhileSubscribed()
     }
+
+    /**
+     * Shares this flow only while it is being collected.
+     *
+     * Each call uses its own scope, so nothing else holds on to the returned flow once the caller
+     * is finished with it.
+     */
+    private fun <T> Flow<DataState<T>>.stateInWhileSubscribed(): StateFlow<DataState<T>> =
+        stateIn(
+            scope = CoroutineScope(unconfinedDispatcher),
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = DataState.Loading,
+        )
 
     override suspend fun silentlyDiscoverCredentials(
         userId: String,

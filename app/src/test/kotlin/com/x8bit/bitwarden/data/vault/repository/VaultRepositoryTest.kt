@@ -177,6 +177,28 @@ class VaultRepositoryTest {
     }
 
     @Test
+    fun `item state flows should stop listening once no longer collected`() = runTest {
+        listOf(
+            vaultRepository.getVaultItemStateFlow("itemId"),
+            vaultRepository.getVaultListItemStateFlow("itemId"),
+            vaultRepository.getVaultFolderStateFlow("folderId"),
+        )
+            .forEach { stateFlow ->
+                stateFlow.test {
+                    assertEquals(DataState.Loading, awaitItem())
+                    assertEquals(1, mutableVaultDataStateFlow.subscriptionCount.value)
+                }
+                assertEquals(0, mutableVaultDataStateFlow.subscriptionCount.value)
+            }
+
+        vaultRepository.getSendStateFlow("sendId").test {
+            assertEquals(DataState.Loading, awaitItem())
+            assertEquals(1, mutableSendDataStateFlow.subscriptionCount.value)
+        }
+        assertEquals(0, mutableSendDataStateFlow.subscriptionCount.value)
+    }
+
+    @Test
     fun `deleteVaultData should call deleteVaultData on VaultDiskSource`() {
         val userId = "userId-1234"
         coEvery { vaultDiskSource.deleteVaultData(userId) } just runs
