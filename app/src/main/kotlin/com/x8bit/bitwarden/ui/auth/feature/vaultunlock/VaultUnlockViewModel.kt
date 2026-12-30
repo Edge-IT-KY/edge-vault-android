@@ -77,7 +77,6 @@ class VaultUnlockViewModel @Inject constructor(
         val accountSummaries = userState?.toAccountSummaries().orEmpty().toImmutableList()
         val activeAccountSummary = activeAccount.toAccountSummary(isActive = true)
         val vaultUnlockType = activeAccount.vaultUnlockType
-        val hasNoMasterPassword = !activeAccount.hasMasterPassword
         if (!activeAccount.hasManualUnlockMechanism) {
             // There is no valid way to unlock this app.
             authRepository.logout(
@@ -93,7 +92,7 @@ class VaultUnlockViewModel @Inject constructor(
         VaultUnlockState(
             accountSummaries = accountSummaries,
             avatarColorString = activeAccountSummary.avatarColorHex,
-            hideInput = hasNoMasterPassword && vaultUnlockType == VaultUnlockType.MASTER_PASSWORD,
+            hideInput = activeAccount.hidesInput,
             initials = activeAccountSummary.initials,
             email = activeAccountSummary.email,
             dialog = null,
@@ -461,8 +460,18 @@ class VaultUnlockViewModel @Inject constructor(
         mutableStateFlow.update {
             val accountSummaries = userState.toAccountSummaries()
             val activeAccountSummary = userState.toActiveAccountSummary()
+            val isAccountSwitch = it.userId != userState.activeUserId
             it.copy(
                 userId = userState.activeUserId,
+                hideInput = userState.activeAccount.hidesInput,
+                environmentUrl = userState.activeAccount.environment.label,
+                isBiometricsValid = if (isAccountSwitch) {
+                    authRepository.isBiometricIntegrityValid(userState.activeUserId)
+                } else {
+                    it.isBiometricsValid
+                },
+                showBiometricInvalidatedMessage = !isAccountSwitch &&
+                    it.showBiometricInvalidatedMessage,
                 initials = activeAccountSummary.initials,
                 avatarColorString = activeAccountSummary.avatarColorHex,
                 accountSummaries = accountSummaries,
@@ -471,7 +480,7 @@ class VaultUnlockViewModel @Inject constructor(
                 vaultUnlockType = userState.activeAccount.vaultUnlockType,
                 input = "",
                 hasMasterPassword = userState.activeAccount.hasMasterPassword,
-                keystoreAuthorizationFailureCount = if (it.userId != userState.activeUserId) {
+                keystoreAuthorizationFailureCount = if (isAccountSwitch) {
                     0
                 } else {
                     it.keystoreAuthorizationFailureCount
@@ -490,6 +499,13 @@ class VaultUnlockViewModel @Inject constructor(
         }
     }
 }
+
+/**
+ * Indicates that this account has no input to unlock with: it unlocks by master password but does
+ * not have one.
+ */
+private val UserState.Account.hidesInput: Boolean
+    get() = !hasMasterPassword && vaultUnlockType == VaultUnlockType.MASTER_PASSWORD
 
 /**
  * Models state of the vault unlock screen.
