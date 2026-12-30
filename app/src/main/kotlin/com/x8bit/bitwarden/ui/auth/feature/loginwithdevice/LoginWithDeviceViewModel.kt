@@ -71,6 +71,10 @@ class LoginWithDeviceViewModel @Inject constructor(
 
     private fun handleErrorDialogDismissed() {
         mutableStateFlow.update { it.copy(dialogState = null) }
+        // With no content to return to, staying here would leave the user on a spinner.
+        if (state.viewState == LoginWithDeviceState.ViewState.Loading) {
+            sendEvent(LoginWithDeviceEvent.NavigateBack)
+        }
     }
 
     private fun handleResendNotificationClicked() {
