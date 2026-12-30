@@ -150,6 +150,20 @@ class CookieAcquisitionViewModelTest : BaseViewModelTest() {
         }
 
     @Test
+    fun `CookieCallbackResult before the browser is launched should be ignored`() = runTest {
+        val viewModel = createViewModel(isBrowserLaunched = false)
+
+        mutableCookieCallbackResultFlow.emit(
+            CookieCallbackResult.Success(cookies = mapOf("sessionToken" to "abc123")),
+        )
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+        verify(exactly = 0) {
+            mockNetworkCookieManager.storeCookies(hostname = any(), cookies = any())
+        }
+    }
+
+    @Test
     fun `DismissDialogClick should clear dialog state`() = runTest {
         val viewModel = createViewModel()
 
@@ -203,10 +217,11 @@ class CookieAcquisitionViewModelTest : BaseViewModelTest() {
 
     private fun createViewModel(
         state: CookieAcquisitionState? = DEFAULT_STATE,
+        isBrowserLaunched: Boolean = true,
     ): CookieAcquisitionViewModel =
         CookieAcquisitionViewModel(
             savedStateHandle = SavedStateHandle(
-                mapOf("state" to state),
+                mapOf("state" to state, "browserLaunched" to isBrowserLaunched),
             ),
             cookieAcquisitionRequestManager = mockCookieAcquisitionRequestManager,
             networkCookieManager = mockNetworkCookieManager,
