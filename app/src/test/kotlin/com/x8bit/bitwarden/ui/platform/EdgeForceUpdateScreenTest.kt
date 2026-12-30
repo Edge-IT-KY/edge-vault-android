@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.ui.platform
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -36,6 +37,25 @@ class EdgeForceUpdateScreenTest : BitwardenComposeTest() {
             theme = AppTheme.DARK,
             background = darkBitwardenColorScheme.background.primary,
         )
+    }
+
+    @Test
+    fun `a copy not installed by Google Play also says how to move to it`() {
+        setContent { EdgeForceUpdateScreen(installerPackageName = null) }
+
+        composeTestRule.onNodeWithText("Update now").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(text = "not installed by Google Play", substring = true)
+            .assertExists()
+    }
+
+    @Test
+    fun `a copy installed by Google Play shows no extra steps`() {
+        setContent { EdgeForceUpdateScreen(installerPackageName = "com.android.vending") }
+
+        composeTestRule
+            .onNodeWithText(text = "not installed by Google Play", substring = true)
+            .assertDoesNotExist()
     }
 
     private fun assertReadable(theme: AppTheme, background: Color) {
