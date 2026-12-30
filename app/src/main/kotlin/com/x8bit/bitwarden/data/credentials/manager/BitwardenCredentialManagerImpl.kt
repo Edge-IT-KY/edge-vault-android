@@ -38,7 +38,6 @@ import com.x8bit.bitwarden.data.credentials.model.UserVerificationRequirement
 import com.x8bit.bitwarden.data.credentials.util.EDGE_PASSKEY_LOG_TAG
 import com.x8bit.bitwarden.data.credentials.sanitizer.PasskeyAttestationOptionsSanitizer
 import com.x8bit.bitwarden.data.platform.manager.ciphermatching.CipherMatchingManager
-import com.x8bit.bitwarden.data.platform.util.getAppOrigin
 import com.x8bit.bitwarden.data.platform.util.getAppSigningSignatureFingerprint
 import com.x8bit.bitwarden.data.platform.util.getSignatureFingerprintAsHexString
 import com.x8bit.bitwarden.data.vault.datasource.sdk.VaultSdkSource
@@ -111,7 +110,7 @@ class BitwardenCredentialManagerImpl(
     ): Fido2CredentialAssertionResult {
         val clientData = request.clientDataHash
             ?.let { ClientData.DefaultWithCustomHash(hash = it) }
-            ?: ClientData.DefaultWithExtraData(androidPackageName = callingAppInfo.getAppOrigin())
+            ?: ClientData.DefaultWithExtraData(androidPackageName = callingAppInfo.packageName)
 
         val sdkOrigin = if (!origin.isNullOrEmpty()) {
             Origin.Web(origin)

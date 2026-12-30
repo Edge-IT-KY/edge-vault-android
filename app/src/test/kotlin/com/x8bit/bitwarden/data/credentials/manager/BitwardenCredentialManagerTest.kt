@@ -636,7 +636,7 @@ class BitwardenCredentialManagerTest {
                     requestJson =
                         """{"publicKey": ${mockGetPublicKeyCredentialOption.requestJson}}""",
                     clientData = ClientData.DefaultWithExtraData(
-                        androidPackageName = "android:apk-key-hash:$DEFAULT_APP_SIGNATURE",
+                        androidPackageName = mockCallingAppInfo.packageName,
                     ),
                     selectedCipherView = mockCipherView,
                     isUserVerificationSupported = true,
