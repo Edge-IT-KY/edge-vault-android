@@ -228,6 +228,88 @@ class SetPasswordViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `SubmitClicked with policies met and matching passwords sets password`() = runTest {
+        val password = "TestPassword123"
+        coEvery { authRepository.validatePasswordAgainstPolicies(password) } returns true
+        coEvery {
+            authRepository.setPassword(
+                organizationIdentifier = ORGANIZATION_IDENTIFIER,
+                password = password,
+                passwordHint = "",
+            )
+        } returns SetPasswordResult.Success
+
+        val viewModel = createViewModel(state = POLICY_STATE)
+        viewModel.trySendAction(SetPasswordAction.PasswordInputChanged(password))
+        viewModel.trySendAction(SetPasswordAction.RetypePasswordInputChanged(password))
+        viewModel.trySendAction(SetPasswordAction.SubmitClick)
+
+        coVerify(exactly = 1) {
+            authRepository.setPassword(
+                organizationIdentifier = ORGANIZATION_IDENTIFIER,
+                password = password,
+                passwordHint = "",
+            )
+        }
+        assertEquals(
+            POLICY_STATE.copy(
+                passwordInput = password,
+                retypePasswordInput = password,
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `SubmitClicked with policies met and non-matching passwords shows error alert`() =
+        runTest {
+            val password = "TestPassword123"
+            coEvery { authRepository.validatePasswordAgainstPolicies(password) } returns true
+
+            val viewModel = createViewModel(state = POLICY_STATE)
+            viewModel.trySendAction(SetPasswordAction.PasswordInputChanged(password))
+            viewModel.trySendAction(SetPasswordAction.SubmitClick)
+
+            assertEquals(
+                POLICY_STATE.copy(
+                    dialogState = SetPasswordState.DialogState.Error(
+                        title = BitwardenString.an_error_has_occurred.asText(),
+                        message = BitwardenString.master_password_confirmation_val_message
+                            .asText(),
+                    ),
+                    passwordInput = password,
+                ),
+                viewModel.stateFlow.value,
+            )
+        }
+
+    @Test
+    fun `SubmitClicked with policies met and short password shows error alert`() = runTest {
+        val password = "TestPass"
+        coEvery { authRepository.validatePasswordAgainstPolicies(password) } returns true
+
+        val viewModel = createViewModel(state = POLICY_STATE)
+        viewModel.trySendAction(SetPasswordAction.PasswordInputChanged(password))
+        viewModel.trySendAction(SetPasswordAction.RetypePasswordInputChanged(password))
+        viewModel.trySendAction(SetPasswordAction.SubmitClick)
+
+        assertEquals(
+            POLICY_STATE.copy(
+                dialogState = SetPasswordState.DialogState.Error(
+                    title = BitwardenString.an_error_has_occurred.asText(),
+                    message = BitwardenPlurals.master_password_length_val_message_x.asPluralsText(
+                        quantity = MIN_PASSWORD_LENGTH,
+                        args = arrayOf(MIN_PASSWORD_LENGTH),
+                    ),
+                ),
+                passwordInput = password,
+                retypePasswordInput = password,
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
     fun `PasswordInputChanged should update the password input in the state`() = runTest {
         val viewModel = createViewModel()
         viewModel.trySendAction(SetPasswordAction.PasswordInputChanged("TestPassword123"))
@@ -285,4 +367,7 @@ private val DEFAULT_STATE = SetPasswordState(
     passwordInput = "",
     retypePasswordInput = "",
     passwordHintInput = "",
+)
+private val POLICY_STATE = DEFAULT_STATE.copy(
+    policies = listOf(BitwardenString.policy_in_effect_uppercase.asText()),
 )

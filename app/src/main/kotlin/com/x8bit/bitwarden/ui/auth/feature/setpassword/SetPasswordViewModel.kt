@@ -108,7 +108,16 @@ class SetPasswordViewModel @Inject constructor(
                     ),
                 )
             }
-        } else if (state.passwordInput.length < MIN_PASSWORD_LENGTH) {
+        } else {
+            validateAndSetPassword()
+        }
+    }
+
+    /**
+     * Check the minimum length and that the retyped password matches, then set the password.
+     */
+    private fun validateAndSetPassword() {
+        if (state.passwordInput.length < MIN_PASSWORD_LENGTH) {
             mutableStateFlow.update {
                 it.copy(
                     dialogState = SetPasswordState.DialogState.Error(
@@ -209,8 +218,8 @@ class SetPasswordViewModel @Inject constructor(
     }
 
     /**
-     * Display an alert if the password doesn't meet the policy requirements, then check that
-     * the new password matches the retyped password and that the current password is valid.
+     * Display an alert if the password doesn't meet the policy requirements, otherwise continue
+     * with the remaining checks and set the password.
      */
     private fun handleReceiveValidatePasswordAgainstPoliciesResult(
         action: SetPasswordAction.Internal.ReceiveValidatePasswordAgainstPoliciesResult,
@@ -226,7 +235,9 @@ class SetPasswordViewModel @Inject constructor(
                     ),
                 )
             }
+            return
         }
+        validateAndSetPassword()
     }
 
     /**
