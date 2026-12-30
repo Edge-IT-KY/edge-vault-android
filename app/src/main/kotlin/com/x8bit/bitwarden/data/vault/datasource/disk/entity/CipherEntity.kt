@@ -3,20 +3,19 @@ package com.x8bit.bitwarden.data.vault.datasource.disk.entity
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
-import androidx.room3.PrimaryKey
 
 /**
  * Entity representing a cipher in the database.
  */
 @Entity(
     tableName = "ciphers",
+    primaryKeys = ["id", "user_id"],
     indices = [
         Index(value = ["user_id"]),
         Index(value = ["user_id", "organization_id"]),
     ],
 )
 data class CipherEntity(
-    @PrimaryKey(autoGenerate = false)
     @ColumnInfo(name = "id")
     val id: String,
 
