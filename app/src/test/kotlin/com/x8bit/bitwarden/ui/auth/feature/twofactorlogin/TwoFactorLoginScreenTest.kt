@@ -9,7 +9,11 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -357,6 +361,31 @@ class TwoFactorLoginScreenTest : BitwardenComposeTest() {
                 ignoreCase = true,
             ),
         ).assertIsNotDisplayed()
+    }
+
+    @Test
+    fun `Key Connector domain dialog buttons should send the matching actions`() {
+        mutableStateFlow.update {
+            it.copy(
+                dialogState = TwoFactorLoginState.DialogState.KeyConnectorDomain(
+                    keyConnectorDomain = "bitwarden.com",
+                ),
+            )
+        }
+
+        composeTestRule
+            .onAllNodesWithText("Confirm")
+            .filterToOne(hasAnyAncestor(isDialog()))
+            .performClick()
+        composeTestRule
+            .onAllNodesWithText("Cancel")
+            .filterToOne(hasAnyAncestor(isDialog()))
+            .performClick()
+
+        verify {
+            viewModel.trySendAction(TwoFactorLoginAction.ConfirmKeyConnectorDomainClick)
+            viewModel.trySendAction(TwoFactorLoginAction.CancelKeyConnectorDomainClick)
+        }
     }
 }
 
