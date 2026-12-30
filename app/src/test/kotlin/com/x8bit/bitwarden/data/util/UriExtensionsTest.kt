@@ -171,6 +171,20 @@ class UriExtensionsTest {
     }
 
     @Test
+    fun `parseDomainOrNull should return host when host is only a suffix`() {
+        val uri: URI = mockk {
+            every { host } returns "co.uk"
+        }
+        every { resourceCacheManager.domainNormalSuffixes } returns listOf("co.uk", "uk")
+
+        val actual = uri.parseDomainOrNull(
+            resourceCacheManager = resourceCacheManager,
+        )
+
+        assertEquals("co.uk", actual)
+    }
+
+    @Test
     fun `parseDomainNameOrNull should return null when host is null`() {
         // Setup
         val uri: URI = mockk {
