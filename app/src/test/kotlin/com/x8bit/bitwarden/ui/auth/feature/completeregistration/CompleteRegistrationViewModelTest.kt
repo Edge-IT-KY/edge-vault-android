@@ -33,6 +33,7 @@ import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistra
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.PasswordHintChange
 import com.x8bit.bitwarden.ui.auth.feature.completeregistration.CompleteRegistrationAction.PasswordInputChange
 import io.mockk.Runs
+import io.mockk.awaits
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -42,7 +43,6 @@ import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkStatic
 import io.mockk.verify
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -693,17 +693,16 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
     fun `CallToActionClick before the rating arrives should rate the submitted password`() =
         runTest {
             val newPassword = "a different password"
-            var ratingRequests = 0
+            // The rating requested while typing never finishes.
             coEvery {
                 mockAuthRepository.getPasswordStrength(EMAIL, newPassword)
-            } coAnswers {
-                // The rating requested while typing never finishes.
-                if (ratingRequests++ == 0) awaitCancellation()
-                PasswordStrengthResult.Success(LEVEL_0)
-            }
+            } just awaits
             val viewModel = createCompleteRegistrationViewModel(VALID_INPUT_STATE)
             viewModel.trySendAction(PasswordInputChange(newPassword))
             viewModel.trySendAction(ConfirmPasswordInputChange(newPassword))
+            coEvery {
+                mockAuthRepository.getPasswordStrength(EMAIL, newPassword)
+            } returns PasswordStrengthResult.Success(LEVEL_0)
             viewModel.trySendAction(CompleteRegistrationAction.CallToActionClick)
             coVerify {
                 mockAuthRepository.register(
