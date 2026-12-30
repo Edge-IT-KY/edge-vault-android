@@ -20,8 +20,9 @@ data class DomainName(
     val topLevelDomain: String,
 ) {
     /**
-     * The domain of the URL, constructed from the second-level and top-level domains.
+     * The domain of the URL, constructed from the second-level and top-level domains. A host that
+     * is only a suffix has no second-level domain, so its domain is the suffix itself.
      */
     val domain: String
-        get() = "$secondLevelDomain.$topLevelDomain"
+        get() = secondLevelDomain?.let { "$it.$topLevelDomain" } ?: topLevelDomain
 }
