@@ -32,7 +32,7 @@ class UpdateBiometricsViewModelTest : BaseViewModelTest() {
         every { userStateFlow } returns mutableUserStateFlow
         every { activeUserId } returns DEFAULT_USER_ID
         every { clearBiometrics(userId = DEFAULT_USER_ID) } just runs
-        every { createCipherOrNull(userId = DEFAULT_USER_ID) } returns CIPHER
+        every { createCipherForUpdateOrNull(userId = DEFAULT_USER_ID) } returns CIPHER
     }
     private val settingsRepository: SettingsRepository = mockk {
         every { vaultTimeoutAction = any() } just runs
@@ -131,7 +131,7 @@ class UpdateBiometricsViewModelTest : BaseViewModelTest() {
 
     @Suppress("MaxLineLength")
     @Test
-    fun `UpdateBiometricsClick should clear biometrics and emit ShowBiometricsPrompt with the new cipher`() =
+    fun `UpdateBiometricsClick should emit ShowBiometricsPrompt without clearing the stored biometrics`() =
         runTest {
             val viewModel = createViewModel()
             viewModel.eventFlow.test {
@@ -142,8 +142,10 @@ class UpdateBiometricsViewModelTest : BaseViewModelTest() {
                 )
             }
             verify(exactly = 1) {
-                authRepository.clearBiometrics(userId = DEFAULT_USER_ID)
-                authRepository.createCipherOrNull(userId = DEFAULT_USER_ID)
+                authRepository.createCipherForUpdateOrNull(userId = DEFAULT_USER_ID)
+            }
+            verify(exactly = 0) {
+                authRepository.clearBiometrics(userId = any())
             }
         }
 
@@ -159,21 +161,23 @@ class UpdateBiometricsViewModelTest : BaseViewModelTest() {
             }
             verify(exactly = 0) {
                 authRepository.clearBiometrics(userId = any())
-                authRepository.createCipherOrNull(userId = any())
+                authRepository.createCipherForUpdateOrNull(userId = any())
             }
         }
 
     @Test
     fun `UpdateBiometricsClick should display an error dialog when the cipher is null`() = runTest {
-        every { authRepository.createCipherOrNull(userId = DEFAULT_USER_ID) } returns null
+        every {
+            authRepository.createCipherForUpdateOrNull(userId = DEFAULT_USER_ID)
+        } returns null
         val viewModel = createViewModel()
         viewModel.stateFlow.test {
             assertEquals(DEFAULT_STATE, awaitItem())
             viewModel.trySendAction(UpdateBiometricsAction.ConfirmBiometricsClick)
             assertEquals(DEFAULT_STATE.copy(dialogState = ERROR_DIALOG_STATE), awaitItem())
         }
-        verify(exactly = 1) {
-            authRepository.clearBiometrics(userId = DEFAULT_USER_ID)
+        verify(exactly = 0) {
+            authRepository.clearBiometrics(userId = any())
         }
     }
 
