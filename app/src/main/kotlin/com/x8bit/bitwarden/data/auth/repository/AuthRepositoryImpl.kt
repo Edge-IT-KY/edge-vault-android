@@ -869,7 +869,10 @@ internal class AuthRepositoryImpl(
                     emailVerificationToken = emailVerificationToken,
                 )
                 .fold(
-                    onSuccess = { RegisterResult.Success },
+                    onSuccess = {
+                        settingsRepository.hasUserLoggedInOrCreatedAccount = true
+                        RegisterResult.Success
+                    },
                     onFailure = { RegisterResult.Error(errorMessage = null, error = it) },
                 )
         }
