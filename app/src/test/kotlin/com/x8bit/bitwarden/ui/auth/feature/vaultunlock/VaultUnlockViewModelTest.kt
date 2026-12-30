@@ -44,6 +44,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import javax.crypto.Cipher
@@ -760,6 +761,77 @@ class VaultUnlockViewModelTest : BaseViewModelTest() {
                 authRepository.getOrCreateCipher(USER_ID)
             }
         }
+
+    @Test
+    fun `UserState updates for another account should refresh the account details`() {
+        every { authRepository.isBiometricIntegrityValid(userId = OTHER_USER_ID) } returns true
+        val viewModel = createViewModel(
+            state = DEFAULT_STATE.copy(
+                hideInput = true,
+                isBiometricsValid = false,
+                showBiometricInvalidatedMessage = true,
+            ),
+        )
+
+        mutableUserStateFlow.value = UserState(
+            activeUserId = OTHER_USER_ID,
+            accounts = listOf(
+                DEFAULT_ACCOUNT.copy(
+                    userId = OTHER_USER_ID,
+                    environment = Environment.Prod.Eu,
+                    isVaultUnlocked = false,
+                ),
+            ),
+        )
+
+        val state = viewModel.stateFlow.value
+        assertEquals(OTHER_USER_ID, state.userId)
+        assertFalse(state.hideInput)
+        assertEquals(Environment.Prod.Eu.label, state.environmentUrl)
+        assertTrue(state.isBiometricsValid)
+        assertFalse(state.showBiometricInvalidatedMessage)
+    }
+
+    @Test
+    fun `UserState updates for another account should apply that account's unlock options`() {
+        every { authRepository.isBiometricIntegrityValid(userId = OTHER_USER_ID) } returns false
+        val viewModel = createViewModel()
+
+        mutableUserStateFlow.value = UserState(
+            activeUserId = OTHER_USER_ID,
+            accounts = listOf(
+                DEFAULT_ACCOUNT.copy(
+                    userId = OTHER_USER_ID,
+                    isVaultUnlocked = false,
+                    isBiometricsEnabled = true,
+                    trustedDevice = TRUSTED_DEVICE,
+                    hasMasterPassword = false,
+                ),
+            ),
+        )
+
+        val state = viewModel.stateFlow.value
+        assertTrue(state.hideInput)
+        assertFalse(state.isBiometricsValid)
+    }
+
+    @Test
+    fun `UserState updates for the same account should keep the biometrics status`() {
+        val viewModel = createViewModel(
+            state = DEFAULT_STATE.copy(
+                isBiometricsValid = false,
+                showBiometricInvalidatedMessage = true,
+            ),
+        )
+
+        mutableUserStateFlow.value = DEFAULT_USER_STATE.copy(
+            accounts = listOf(DEFAULT_ACCOUNT.copy(isVaultUnlocked = false)),
+        )
+
+        val state = viewModel.stateFlow.value
+        assertFalse(state.isBiometricsValid)
+        assertTrue(state.showBiometricInvalidatedMessage)
+    }
 
     @Test
     fun `on UnlockClick for empty password should display error dialog`() {
@@ -1584,6 +1656,7 @@ class VaultUnlockViewModelTest : BaseViewModelTest() {
 
 private val CIPHER = mockk<Cipher>()
 private const val USER_ID: String = "activeUserId"
+private const val OTHER_USER_ID: String = "otherUserId"
 private val DEFAULT_STATE: VaultUnlockState = VaultUnlockState(
     accountSummaries = persistentListOf(
         AccountSummary(

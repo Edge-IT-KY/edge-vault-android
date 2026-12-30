@@ -60,6 +60,28 @@ class BiometricsEncryptionManagerImpl(
         return cipher
     }
 
+    override fun createCipherForUpdateOrNull(userId: String): Cipher? {
+        // Generating a key replaces the one the stored data depends on, so reuse the existing key.
+        val secretKey = getSecretKeyOrNull(userId = userId)
+            ?: getSecretKeyOrNull(userId = null)
+            ?: return recreateCipherOrNull(userId = userId)
+        return try {
+            Cipher
+                .getInstance(CIPHER_TRANSFORMATION)
+                .apply { init(Cipher.ENCRYPT_MODE, secretKey) }
+        } catch (nsae: NoSuchAlgorithmException) {
+            Timber.w(nsae, "createCipherForUpdateOrNull failed to get cipher instance")
+            null
+        } catch (nspe: NoSuchPaddingException) {
+            Timber.w(nspe, "createCipherForUpdateOrNull failed to get cipher instance")
+            null
+        } catch (ike: InvalidKeyException) {
+            // The key can no longer be used, so neither can the data stored with it.
+            Timber.w(ike, "createCipherForUpdateOrNull failed to initialize cipher")
+            recreateCipherOrNull(userId = userId)
+        }
+    }
+
     override fun clearBiometrics(userId: String) {
         settingsDiskSource.systemBiometricIntegritySource?.let { systemBioIntegrityState ->
             settingsDiskSource.storeAccountBiometricIntegrityValidity(
@@ -232,6 +254,11 @@ class BiometricsEncryptionManagerImpl(
             systemBioIntegrityState = systemBiometricIntegritySource,
             value = true,
         )
+    }
+
+    private fun recreateCipherOrNull(userId: String): Cipher? {
+        clearBiometrics(userId = userId)
+        return createCipherOrNull(userId = userId)
     }
 
     private fun destroyBiometrics(userId: String) {

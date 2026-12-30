@@ -614,12 +614,8 @@ internal val AssistStructure.ViewNode.isCompanyField: Boolean
  */
 @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
 internal val AssistStructure.ViewNode.isSsnField: Boolean
-    get() = idEntry
-        ?.toLowerCaseAndStripNonAlpha()
-        ?.containsAnyTerms(SUPPORTED_RAW_SSN_HINTS) == true ||
-        hint
-            ?.toLowerCaseAndStripNonAlpha()
-            ?.containsAnyTerms(SUPPORTED_RAW_SSN_HINTS) == true ||
+    get() = idEntry?.isSsnHint() == true ||
+        hint?.isSsnHint() == true ||
         htmlInfo.isSsnField()
 
 /**

@@ -130,6 +130,14 @@ class TwoFactorLoginViewModel @Inject constructor(
             is TwoFactorLoginAction.RememberMeToggle -> handleRememberMeToggle(action)
             TwoFactorLoginAction.ResendEmailClick -> handleResendEmailClick()
             is TwoFactorLoginAction.SelectAuthMethod -> handleSelectAuthMethod(action)
+            TwoFactorLoginAction.ConfirmKeyConnectorDomainClick -> {
+                handleConfirmKeyConnectorDomainClick()
+            }
+
+            TwoFactorLoginAction.CancelKeyConnectorDomainClick -> {
+                handleCancelKeyConnectorDomainClick()
+            }
+
             is TwoFactorLoginAction.Internal -> handleInternalAction(action)
         }
     }
@@ -272,6 +280,28 @@ class TwoFactorLoginViewModel @Inject constructor(
         mutableStateFlow.update { it.copy(dialogState = null) }
     }
 
+    private fun handleConfirmKeyConnectorDomainClick() {
+        mutableStateFlow.update {
+            it.copy(
+                dialogState = TwoFactorLoginState.DialogState.Loading(
+                    message = BitwardenString.logging_in.asText(),
+                ),
+            )
+        }
+        viewModelScope.launch {
+            val result = authRepository.continueKeyConnectorLogin(
+                orgIdentifier = requireNotNull(state.orgIdentifier),
+                email = state.email,
+            )
+            sendAction(TwoFactorLoginAction.Internal.ReceiveLoginResult(loginResult = result))
+        }
+    }
+
+    private fun handleCancelKeyConnectorDomainClick() {
+        mutableStateFlow.update { it.copy(dialogState = null) }
+        authRepository.cancelKeyConnectorLogin()
+    }
+
     /**
      * Handle the login result.
      */
@@ -336,8 +366,18 @@ class TwoFactorLoginViewModel @Inject constructor(
                 }
             }
 
+            // A new Key Connector user can reach this screen from single sign-on.
+            is LoginResult.ConfirmKeyConnectorDomain -> {
+                mutableStateFlow.update {
+                    it.copy(
+                        dialogState = TwoFactorLoginState.DialogState.KeyConnectorDomain(
+                            keyConnectorDomain = loginResult.domain,
+                        ),
+                    )
+                }
+            }
+
             // NO-OP: This result should not be possible here
-            is LoginResult.ConfirmKeyConnectorDomain -> Unit
             LoginResult.EncryptionKeyMigrationRequired -> Unit
         }
     }
@@ -548,6 +588,7 @@ class TwoFactorLoginViewModel @Inject constructor(
         mutableStateFlow.update {
             it.copy(
                 authMethod = authMethod,
+                codeInput = "",
                 isContinueButtonEnabled = authMethod.isContinueButtonEnabled,
             )
         }
@@ -666,6 +707,14 @@ data class TwoFactorLoginState(
         ) : DialogState()
 
         /**
+         * Represents a dialog asking the user to confirm the [keyConnectorDomain].
+         */
+        @Parcelize
+        data class KeyConnectorDomain(
+            val keyConnectorDomain: String,
+        ) : DialogState()
+
+        /**
          * Represents a loading dialog with the given [message].
          */
         @Parcelize
@@ -773,6 +822,16 @@ sealed class TwoFactorLoginAction {
     data class SelectAuthMethod(
         val authMethod: TwoFactorAuthMethod,
     ) : TwoFactorLoginAction()
+
+    /**
+     * Indicates that the Key Connector domain was confirmed.
+     */
+    data object ConfirmKeyConnectorDomainClick : TwoFactorLoginAction()
+
+    /**
+     * Indicates that the Key Connector domain confirmation was cancelled.
+     */
+    data object CancelKeyConnectorDomainClick : TwoFactorLoginAction()
 
     /**
      * Models actions that the [TwoFactorLoginViewModel] itself might send.

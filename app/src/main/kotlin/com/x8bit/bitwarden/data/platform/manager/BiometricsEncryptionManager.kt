@@ -14,6 +14,15 @@ interface BiometricsEncryptionManager {
     ): Cipher?
 
     /**
+     * Creates an encrypting [Cipher] for replacing the stored biometric unlock key. The currently
+     * stored data is left in place, so it stays usable until the replacement has been saved. It is
+     * only cleared if its keystore key can no longer be used.
+     */
+    fun createCipherForUpdateOrNull(
+        userId: String,
+    ): Cipher?
+
+    /**
      * Clears the data associated with the users biometrics.
      */
     fun clearBiometrics(userId: String)

@@ -163,7 +163,7 @@ fun HtmlInfo?.isCompanyField(): Boolean = isInputField &&
  * Whether this [HtmlInfo] represents a social security number field.
  */
 fun HtmlInfo?.isSsnField(): Boolean = isInputField &&
-    hints().containsAnyTerms(SUPPORTED_RAW_SSN_HINTS)
+    hints().any { it.isSsnHint() }
 
 /**
  * Whether this [HtmlInfo] represents a passport number field.
