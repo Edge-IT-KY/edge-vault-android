@@ -233,68 +233,67 @@ class BitwardenCredentialManagerImpl(
         userId: String,
     ): Result<List<CredentialEntry>> {
         if (this.isEmpty()) return emptyList<CredentialEntry>().asSuccess()
-        val assertionOptions = this
-            .mapNotNull { getPasskeyAssertionOptionsOrNull(it.requestJson) }
-            .ifEmpty {
-                Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup: the request could not be read.")
-                return GetCredentialUnknownException(
-                    "Passkey assertion options required.",
-                )
-                    .asFailure()
-            }
+        val optionsWithAssertions = this.mapNotNull { option ->
+            getPasskeyAssertionOptionsOrNull(option.requestJson)?.let { option to it }
+        }
+        if (optionsWithAssertions.isEmpty()) {
+            Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup: the request could not be read.")
+            return GetCredentialUnknownException("Passkey assertion options required.")
+                .asFailure()
+        }
+        if (optionsWithAssertions.all { (_, assertion) -> assertion.relyingPartyId == null }) {
+            Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup: the request names no website.")
+            return GetCredentialUnknownException("Relying party id required.").asFailure()
+        }
 
-        val relyingPartyIds = assertionOptions
-            .mapNotNull { it.relyingPartyId }
-            .toSet()
-            .ifEmpty {
-                Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup: the request names no website.")
-                return GetCredentialUnknownException("Relying party id required.").asFailure()
-            }
-
-        val allowedCredentials = assertionOptions
-            .flatMap { option ->
-                option
+        // Each option has its own website and allow list, so its entries are built separately.
+        val discoveredByRelyingParty = mutableMapOf<String, List<Fido2CredentialAutofillView>>()
+        return optionsWithAssertions
+            .flatMap { (option, assertion) ->
+                val relyingPartyId = assertion.relyingPartyId ?: return@flatMap emptyList()
+                val discoveredCredentials = discoveredByRelyingParty.getOrPut(relyingPartyId) {
+                    discoverCredentials(userId = userId, relyingPartyId = relyingPartyId)
+                }
+                val allowedCredentials = assertion
                     .allowCredentials
                     ?.map { it.id.toBase64Url() }
                     .orEmpty()
+                val offeredCredentials = discoveredCredentials
+                    .filterAllowedCredentialsIfNecessary(allowedCredentials)
+                // Counts only, so a "no passkey" report can be traced on a release build.
+                Log.i(
+                    EDGE_PASSKEY_LOG_TAG,
+                    "Lookup: ${discoveredCredentials.size} saved for this website, " +
+                        "${allowedCredentials.size} asked for, ${offeredCredentials.size} offered.",
+                )
+                credentialEntryBuilder.buildPublicKeyCredentialEntries(
+                    userId = userId,
+                    fido2CredentialAutofillViews = offeredCredentials,
+                    beginGetPublicKeyCredentialOptions = listOf(option),
+                    isUserVerified = isUserVerified,
+                )
             }
-
-        val discoveredCredentials = relyingPartyIds
-            .flatMap { relyingPartyId ->
-                vaultSdkSource
-                    .silentlyDiscoverCredentials(
-                        userId = userId,
-                        fido2CredentialStore = fido2CredentialStore,
-                        relyingPartyId = relyingPartyId,
-                        userHandle = null,
-                    )
-                    .fold(
-                        onSuccess = { it },
-                        onFailure = {
-                            Timber.e(it, "Failed to discover credentials.")
-                            Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup failed: ${it.javaClass.name}")
-                            emptyList()
-                        },
-                    )
-            }
-        val offeredCredentials = discoveredCredentials
-            .filterAllowedCredentialsIfNecessary(allowedCredentials)
-        // Counts only, so a "no passkey" report can be traced on a release build.
-        Log.i(
-            EDGE_PASSKEY_LOG_TAG,
-            "Lookup: ${discoveredCredentials.size} saved for this website, " +
-                "${allowedCredentials.size} asked for, ${offeredCredentials.size} offered.",
-        )
-
-        return credentialEntryBuilder
-            .buildPublicKeyCredentialEntries(
-                userId = userId,
-                fido2CredentialAutofillViews = offeredCredentials,
-                beginGetPublicKeyCredentialOptions = this,
-                isUserVerified = isUserVerified,
-            )
             .asSuccess()
     }
+
+    private suspend fun discoverCredentials(
+        userId: String,
+        relyingPartyId: String,
+    ): List<Fido2CredentialAutofillView> = vaultSdkSource
+        .silentlyDiscoverCredentials(
+            userId = userId,
+            fido2CredentialStore = fido2CredentialStore,
+            relyingPartyId = relyingPartyId,
+            userHandle = null,
+        )
+        .fold(
+            onSuccess = { it },
+            onFailure = {
+                Timber.e(it, "Failed to discover credentials.")
+                Log.w(EDGE_PASSKEY_LOG_TAG, "Lookup failed: ${it.javaClass.name}")
+                emptyList()
+            },
+        )
 
     /**
      * Credential ids are compared as unpadded base64url text, so accept an id that a caller sends
