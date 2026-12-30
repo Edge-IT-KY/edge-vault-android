@@ -27,9 +27,12 @@ import com.x8bit.bitwarden.ui.platform.manager.resource.ResourceManager
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import io.mockk.runs
 import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -80,6 +83,72 @@ class TwoFactorLoginViewModelTest : BaseViewModelTest() {
             SavedStateHandle::toTwoFactorLoginArgs,
         )
         unmockkStatic(Uri::class)
+    }
+
+    @Test
+    fun `login returning ConfirmKeyConnectorDomain should show the confirmation dialog`() {
+        coEvery {
+            authRepository.login(
+                email = any(),
+                password = any(),
+                twoFactorData = any(),
+                orgIdentifier = any(),
+            )
+        } returns LoginResult.ConfirmKeyConnectorDomain(domain = "bitwarden.com")
+        val viewModel = createViewModel(state = DEFAULT_STATE.copy(codeInput = "123456"))
+
+        viewModel.trySendAction(TwoFactorLoginAction.ContinueButtonClick)
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                codeInput = "123456",
+                dialogState = TwoFactorLoginState.DialogState.KeyConnectorDomain(
+                    keyConnectorDomain = "bitwarden.com",
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `ConfirmKeyConnectorDomainClick should continue the Key Connector login`() {
+        coEvery {
+            authRepository.continueKeyConnectorLogin(orgIdentifier = any(), email = any())
+        } returns LoginResult.Success
+        val viewModel = createViewModel(
+            state = DEFAULT_STATE.copy(
+                dialogState = TwoFactorLoginState.DialogState.KeyConnectorDomain(
+                    keyConnectorDomain = "bitwarden.com",
+                ),
+            ),
+        )
+
+        viewModel.trySendAction(TwoFactorLoginAction.ConfirmKeyConnectorDomainClick)
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+        coVerify(exactly = 1) {
+            authRepository.continueKeyConnectorLogin(
+                orgIdentifier = DEFAULT_ORG_IDENTIFIER,
+                email = DEFAULT_EMAIL_ADDRESS,
+            )
+        }
+    }
+
+    @Test
+    fun `CancelKeyConnectorDomainClick should cancel the Key Connector login`() {
+        every { authRepository.cancelKeyConnectorLogin() } just runs
+        val viewModel = createViewModel(
+            state = DEFAULT_STATE.copy(
+                dialogState = TwoFactorLoginState.DialogState.KeyConnectorDomain(
+                    keyConnectorDomain = "bitwarden.com",
+                ),
+            ),
+        )
+
+        viewModel.trySendAction(TwoFactorLoginAction.CancelKeyConnectorDomainClick)
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+        verify(exactly = 1) { authRepository.cancelKeyConnectorLogin() }
     }
 
     @Test

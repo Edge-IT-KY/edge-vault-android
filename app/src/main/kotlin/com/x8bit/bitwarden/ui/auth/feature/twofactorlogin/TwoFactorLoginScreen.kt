@@ -40,6 +40,7 @@ import com.bitwarden.ui.platform.components.button.BitwardenFilledButton
 import com.bitwarden.ui.platform.components.button.BitwardenOutlinedButton
 import com.bitwarden.ui.platform.components.dialog.BitwardenBasicDialog
 import com.bitwarden.ui.platform.components.dialog.BitwardenLoadingDialog
+import com.bitwarden.ui.platform.components.dialog.BitwardenTwoButtonDialog
 import com.bitwarden.ui.platform.components.field.BitwardenTextField
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.components.scaffold.BitwardenScaffold
@@ -123,6 +124,12 @@ fun TwoFactorLoginScreen(
     TwoFactorLoginDialogs(
         dialogState = state.dialogState,
         onDismissRequest = { viewModel.trySendAction(TwoFactorLoginAction.DialogDismiss) },
+        onConfirmKeyConnectorDomain = {
+            viewModel.trySendAction(TwoFactorLoginAction.ConfirmKeyConnectorDomainClick)
+        },
+        onDismissKeyConnectorDomain = {
+            viewModel.trySendAction(TwoFactorLoginAction.CancelKeyConnectorDomainClick)
+        },
     )
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -190,6 +197,8 @@ fun TwoFactorLoginScreen(
 private fun TwoFactorLoginDialogs(
     dialogState: TwoFactorLoginState.DialogState?,
     onDismissRequest: () -> Unit,
+    onConfirmKeyConnectorDomain: () -> Unit,
+    onDismissKeyConnectorDomain: () -> Unit,
 ) {
     when (dialogState) {
         is TwoFactorLoginState.DialogState.Error -> BitwardenBasicDialog(
@@ -204,6 +213,19 @@ private fun TwoFactorLoginDialogs(
 
         is TwoFactorLoginState.DialogState.Loading -> BitwardenLoadingDialog(
             text = dialogState.message(),
+        )
+
+        is TwoFactorLoginState.DialogState.KeyConnectorDomain -> BitwardenTwoButtonDialog(
+            title = stringResource(BitwardenString.confirm_key_connector_domain),
+            message = stringResource(
+                BitwardenString.please_confirm_domain_with_admin,
+                dialogState.keyConnectorDomain,
+            ),
+            confirmButtonText = stringResource(BitwardenString.confirm),
+            dismissButtonText = stringResource(BitwardenString.cancel),
+            onConfirmClick = onConfirmKeyConnectorDomain,
+            onDismissRequest = onDismissKeyConnectorDomain,
+            onDismissClick = onDismissKeyConnectorDomain,
         )
 
         null -> Unit
