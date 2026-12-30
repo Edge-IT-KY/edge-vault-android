@@ -88,7 +88,12 @@ fun BitwardenMasterPasswordDialog(
                     onValueChange = { masterPassword = it },
                     imeAction = ImeAction.Done,
                     keyboardActions = KeyboardActions(
-                        onDone = { onConfirmClick(masterPassword) },
+                        onDone = {
+                            masterPassword
+                                .takeIf { it.isNotEmpty() }
+                                ?.let(onConfirmClick)
+                                ?: defaultKeyboardAction(ImeAction.Done)
+                        },
                     ),
                     autoFocus = true,
                     passwordFieldTestTag = "AlertInputField",
