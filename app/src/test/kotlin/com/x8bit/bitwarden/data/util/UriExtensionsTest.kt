@@ -74,19 +74,22 @@ class UriExtensionsTest {
         // Setup
         val uri: URI = mockk()
         val expected = listOf(
-            "example.co.uk",
-            "example.co.uk",
-            "example.uk",
-            null,
+            "www.ck",
+            "www.ck",
+            "city.kobe.jp",
+            "city.kobe.jp",
         )
-        every { resourceCacheManager.domainExceptionSuffixes } returns listOf("co.uk", "uk")
+        every {
+            resourceCacheManager.domainExceptionSuffixes
+        } returns listOf("www.ck", "city.kobe.jp")
+        every { resourceCacheManager.domainWildCardSuffixes } returns listOf("ck", "kobe.jp")
 
         // Test & Verify
         listOf(
-            "example.co.uk",
-            "sub.example.co.uk",
-            "sub.example.uk",
-            "sub.example.uk.usa",
+            "www.ck",
+            "sub.www.ck",
+            "city.kobe.jp",
+            "sub.city.kobe.jp",
         )
             .forEachIndexed { index, host ->
                 // Setup item test
@@ -112,7 +115,7 @@ class UriExtensionsTest {
             "example.uk",
             null,
         )
-        every { resourceCacheManager.domainExceptionSuffixes } returns listOf("co.uk", "uk")
+        every { resourceCacheManager.domainNormalSuffixes } returns listOf("co.uk", "uk")
 
         // Test & Verify
         listOf(
@@ -206,30 +209,25 @@ class UriExtensionsTest {
         val uri: URI = mockk()
         val expected = listOf(
             DomainName(
-                secondLevelDomain = "example",
+                secondLevelDomain = "www",
                 subDomain = null,
-                topLevelDomain = "co.uk",
+                topLevelDomain = "ck",
             ),
             DomainName(
-                secondLevelDomain = "example",
+                secondLevelDomain = "city",
                 subDomain = "sub",
-                topLevelDomain = "co.uk",
+                topLevelDomain = "kobe.jp",
             ),
-            DomainName(
-                secondLevelDomain = "example",
-                subDomain = "sub",
-                topLevelDomain = "uk",
-            ),
-            null,
         )
-        every { resourceCacheManager.domainExceptionSuffixes } returns listOf("co.uk", "uk")
+        every {
+            resourceCacheManager.domainExceptionSuffixes
+        } returns listOf("www.ck", "city.kobe.jp")
+        every { resourceCacheManager.domainWildCardSuffixes } returns listOf("ck", "kobe.jp")
 
         // Test & Verify
         listOf(
-            "example.co.uk",
-            "sub.example.co.uk",
-            "sub.example.uk",
-            "sub.example.uk.usa",
+            "www.ck",
+            "sub.city.kobe.jp",
         )
             .forEachIndexed { index, host ->
                 // Setup item test
@@ -267,7 +265,7 @@ class UriExtensionsTest {
             ),
             null,
         )
-        every { resourceCacheManager.domainExceptionSuffixes } returns listOf("co.uk", "uk")
+        every { resourceCacheManager.domainNormalSuffixes } returns listOf("co.uk", "uk")
 
         // Test & Verify
         listOf(

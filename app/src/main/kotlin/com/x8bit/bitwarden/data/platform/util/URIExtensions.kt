@@ -142,9 +142,12 @@ private fun parseDomainNameOrNullInternal(
 
     // Determine the position of the top level domain within the host.
     val tldRange: IntRange? = when (largestMatch) {
-        is SuffixMatchType.Exception,
-        is SuffixMatchType.Normal,
-            -> {
+        is SuffixMatchType.Exception -> {
+            // An exception rule's suffix is the rule without its first label.
+            host.findLastSubstringIndicesOrNull(largestMatch.partialDomain.substringAfter("."))
+        }
+
+        is SuffixMatchType.Normal -> {
             host.findLastSubstringIndicesOrNull(largestMatch.partialDomain)
         }
 
