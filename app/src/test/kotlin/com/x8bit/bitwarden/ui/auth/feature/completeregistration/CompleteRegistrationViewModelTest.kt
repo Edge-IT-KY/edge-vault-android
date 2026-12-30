@@ -641,6 +641,20 @@ class CompleteRegistrationViewModelTest : BaseViewModelTest() {
         }
     }
 
+    @Test
+    fun `ReceivePasswordStrengthResult error should clear the earlier rating`() = runTest {
+        val viewModel = createCompleteRegistrationViewModel(VALID_INPUT_STATE)
+        viewModel.trySendAction(
+            ReceivePasswordStrengthResult(
+                PasswordStrengthResult.Error(error = Throwable("Fail!")),
+            ),
+        )
+        assertEquals(
+            PasswordStrengthState.NONE,
+            viewModel.stateFlow.value.passwordStrengthState,
+        )
+    }
+
     private fun createCompleteRegistrationViewModel(
         completeRegistrationState: CompleteRegistrationState? = DEFAULT_STATE,
     ): CompleteRegistrationViewModel = CompleteRegistrationViewModel(

@@ -154,24 +154,19 @@ class CompleteRegistrationViewModel @Inject constructor(
     }
 
     private fun handlePasswordStrengthResult(action: ReceivePasswordStrengthResult) {
-        when (val result = action.result) {
-            is PasswordStrengthResult.Success -> {
-                val updatedState = when (result.passwordStrength) {
-                    PasswordStrength.LEVEL_0 -> PasswordStrengthState.WEAK_1
-                    PasswordStrength.LEVEL_1 -> PasswordStrengthState.WEAK_2
-                    PasswordStrength.LEVEL_2 -> PasswordStrengthState.WEAK_3
-                    PasswordStrength.LEVEL_3 -> PasswordStrengthState.GOOD
-                    PasswordStrength.LEVEL_4 -> PasswordStrengthState.STRONG
-                }
-                mutableStateFlow.update { oldState ->
-                    oldState.copy(
-                        passwordStrengthState = updatedState,
-                    )
-                }
+        val updatedState = when (val result = action.result) {
+            is PasswordStrengthResult.Success -> when (result.passwordStrength) {
+                PasswordStrength.LEVEL_0 -> PasswordStrengthState.WEAK_1
+                PasswordStrength.LEVEL_1 -> PasswordStrengthState.WEAK_2
+                PasswordStrength.LEVEL_2 -> PasswordStrengthState.WEAK_3
+                PasswordStrength.LEVEL_3 -> PasswordStrengthState.GOOD
+                PasswordStrength.LEVEL_4 -> PasswordStrengthState.STRONG
             }
 
-            is PasswordStrengthResult.Error -> Unit
+            // Never keep the rating of an earlier input.
+            is PasswordStrengthResult.Error -> PasswordStrengthState.NONE
         }
+        mutableStateFlow.update { it.copy(passwordStrengthState = updatedState) }
     }
 
     @Suppress("LongMethod", "MaxLineLength")

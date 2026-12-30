@@ -8,7 +8,10 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Base64
 
 class WebAuthUtilsTest : BaseRobolectricTest() {
 
@@ -37,6 +40,33 @@ class WebAuthUtilsTest : BaseRobolectricTest() {
             "&deeplinkScheme=https"
         val expectedUri = Uri.parse(expectedUrl)
         assertEquals(expectedUri, actualUri)
+    }
+
+    @Test
+    fun `generateUriForWebAuth should URL encode the data parameter`() {
+        // Repeated '>' and '?' characters put '+' and '/' into the Base64 output.
+        val headerText = ">>>>>>??????"
+        val uri = generateUriForWebAuth(
+            baseUrl = "https://vault.bitwarden.com",
+            authTabData = AuthTabData.HttpsScheme(
+                host = "bitwarden.com",
+                path = "webauthn-callback",
+            ),
+            data = JsonObject(emptyMap()),
+            headerText = headerText,
+            buttonText = "button",
+            returnButtonText = "returnButton",
+        )
+        val encodedData = requireNotNull(uri.encodedQuery)
+            .substringAfter("data=")
+            .substringBefore("&")
+        assertFalse(encodedData.contains('+'))
+        assertFalse(encodedData.contains('/'))
+        val decoded = Base64
+            .getDecoder()
+            .decode(requireNotNull(uri.getQueryParameter("data")))
+            .toString(Charsets.UTF_8)
+        assertTrue(decoded.contains(headerText))
     }
 
     @Test

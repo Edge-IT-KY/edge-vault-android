@@ -99,10 +99,12 @@ fun generateUriForWebAuth(
     val base64Data = Base64
         .getEncoder()
         .encodeToString(json.toString().toByteArray(Charsets.UTF_8))
+    // Base64 can contain '+', which a query string reads as a space.
+    val dataParam = URLEncoder.encode(base64Data, "UTF-8")
     val parentParam = URLEncoder.encode(authTabData.callbackUrl, "UTF-8")
     val url = baseUrl +
         "/webauthn-mobile-connector.html" +
-        "?data=$base64Data" +
+        "?data=$dataParam" +
         "&parent=$parentParam" +
         "&client=mobile" +
         "&v=2" +
