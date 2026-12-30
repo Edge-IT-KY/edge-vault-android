@@ -5,6 +5,7 @@ import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.util.FakeLifecycleOwner
 import com.bitwarden.core.data.util.advanceTimeByAndRunCurrent
 import com.bitwarden.core.data.util.asSuccess
+import com.bitwarden.core.di.CoreModule
 import com.bitwarden.network.model.OrganizationEventJson
 import com.bitwarden.network.model.OrganizationEventType
 import com.bitwarden.network.service.EventService
@@ -16,6 +17,8 @@ import com.x8bit.bitwarden.data.auth.manager.OrganizationManager
 import com.x8bit.bitwarden.data.auth.repository.model.AuthState
 import com.x8bit.bitwarden.data.auth.repository.model.createMockOrganization
 import com.x8bit.bitwarden.data.platform.datasource.disk.EventDiskSource
+import com.x8bit.bitwarden.data.platform.datasource.disk.EventDiskSourceImpl
+import com.x8bit.bitwarden.data.platform.datasource.disk.dao.FakeOrganizationEventDao
 import com.x8bit.bitwarden.data.platform.manager.model.OrganizationEvent
 import com.x8bit.bitwarden.data.vault.datasource.sdk.model.createMockCipherView
 import com.x8bit.bitwarden.data.vault.repository.VaultRepository
@@ -25,9 +28,11 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
@@ -92,7 +97,9 @@ class OrganizationEventManagerTest {
             coEvery {
                 eventService.sendOrganizationEvents(events = events)
             } returns Unit.asSuccess()
-            coEvery { eventDiskSource.deleteOrganizationEvents(userId = USER_ID) } just runs
+            coEvery {
+                eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
+            } just runs
 
             fakeLifecycleOwner.lifecycle.dispatchOnStart()
 
@@ -100,14 +107,14 @@ class OrganizationEventManagerTest {
             coVerify(exactly = 1) {
                 eventDiskSource.getOrganizationEvents(userId = USER_ID)
                 eventService.sendOrganizationEvents(events = events)
-                eventDiskSource.deleteOrganizationEvents(userId = USER_ID)
+                eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
             }
 
             dispatcher.advanceTimeByAndRunCurrent(delayTimeMillis = 300_000L)
             coVerify(exactly = 2) {
                 eventDiskSource.getOrganizationEvents(userId = USER_ID)
                 eventService.sendOrganizationEvents(events = events)
-                eventDiskSource.deleteOrganizationEvents(userId = USER_ID)
+                eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
             }
         }
 
@@ -122,7 +129,9 @@ class OrganizationEventManagerTest {
         val events = listOf(organizationEvent)
         coEvery { eventDiskSource.getOrganizationEvents(userId = USER_ID) } returns events
         coEvery { eventService.sendOrganizationEvents(events = events) } returns Unit.asSuccess()
-        coEvery { eventDiskSource.deleteOrganizationEvents(userId = USER_ID) } just runs
+        coEvery {
+            eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
+        } just runs
 
         fakeLifecycleOwner.lifecycle.dispatchOnStop()
 
@@ -130,7 +139,7 @@ class OrganizationEventManagerTest {
         coVerify(exactly = 1) {
             eventDiskSource.getOrganizationEvents(userId = USER_ID)
             eventService.sendOrganizationEvents(events = events)
-            eventDiskSource.deleteOrganizationEvents(userId = USER_ID)
+            eventDiskSource.deleteOrganizationEvents(userId = USER_ID, count = 1)
         }
     }
 
@@ -228,6 +237,85 @@ class OrganizationEventManagerTest {
             )
         }
     }
+
+    @Test
+    fun `upload should only remove the events that were sent`() = runTest(dispatcher) {
+        val (lifecycleOwner, eventDiskSource) = createManagerWithDiskSource()
+        val first = createEventJson(cipherId = "cipher-1")
+        val second = createEventJson(cipherId = "cipher-2")
+        eventDiskSource.addOrganizationEvent(userId = USER_ID, event = first)
+        coEvery { eventService.sendOrganizationEvents(events = any()) } coAnswers {
+            eventDiskSource.addOrganizationEvent(userId = USER_ID, event = second)
+            Unit.asSuccess()
+        }
+
+        lifecycleOwner.lifecycle.dispatchOnStop()
+        dispatcher.scheduler.runCurrent()
+
+        assertEquals(listOf(second), eventDiskSource.getOrganizationEvents(userId = USER_ID))
+    }
+
+    @Test
+    fun `overlapping uploads should send each event once`() = runTest(dispatcher) {
+        val (lifecycleOwner, eventDiskSource) = createManagerWithDiskSource()
+        val first = createEventJson(cipherId = "cipher-1")
+        val second = createEventJson(cipherId = "cipher-2")
+        val firstResponse = CompletableDeferred<Unit>()
+        val sent = mutableListOf<List<OrganizationEventJson>>()
+        eventDiskSource.addOrganizationEvent(userId = USER_ID, event = first)
+        coEvery { eventService.sendOrganizationEvents(events = any()) } coAnswers {
+            sent.add(firstArg())
+            firstResponse.await()
+            Unit.asSuccess()
+        }
+
+        lifecycleOwner.lifecycle.dispatchOnStop()
+        dispatcher.scheduler.runCurrent()
+        eventDiskSource.addOrganizationEvent(userId = USER_ID, event = second)
+        lifecycleOwner.lifecycle.dispatchOnStop()
+        dispatcher.scheduler.runCurrent()
+        firstResponse.complete(Unit)
+        dispatcher.scheduler.runCurrent()
+
+        assertEquals(listOf(listOf(first), listOf(second)), sent)
+        assertEquals(
+            emptyList<OrganizationEventJson>(),
+            eventDiskSource.getOrganizationEvents(userId = USER_ID),
+        )
+    }
+
+    /**
+     * Creates a second manager, on its own lifecycle, that stores events in a real
+     * [EventDiskSource] instead of a mock.
+     */
+    private fun createManagerWithDiskSource(): Pair<FakeLifecycleOwner, EventDiskSource> {
+        val lifecycleOwner = FakeLifecycleOwner()
+        val diskSource = EventDiskSourceImpl(
+            organizationEventDao = FakeOrganizationEventDao(),
+            dispatcherManager = FakeDispatcherManager(default = dispatcher),
+            json = CoreModule.providesJson(buildInfoManager = mockk(relaxed = true)),
+        )
+        OrganizationEventManagerImpl(
+            processLifecycleOwner = lifecycleOwner,
+            clock = fixedClock,
+            dispatcherManager = fakeDispatcherManager,
+            authDiskSource = fakeAuthDiskSource,
+            authStateManager = authStateManager,
+            organizationManager = organizationManager,
+            vaultRepository = vaultRepository,
+            eventService = eventService,
+            eventDiskSource = diskSource,
+        )
+        return lifecycleOwner to diskSource
+    }
+
+    private fun createEventJson(cipherId: String): OrganizationEventJson =
+        OrganizationEventJson(
+            type = OrganizationEventType.CIPHER_UPDATED,
+            cipherId = cipherId,
+            date = fixedClock.instant(),
+            organizationId = null,
+        )
 }
 
 private const val CIPHER_ID: String = "mockId-1"

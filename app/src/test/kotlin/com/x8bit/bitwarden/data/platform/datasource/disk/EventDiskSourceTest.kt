@@ -65,7 +65,7 @@ class EventDiskSourceTest {
     }
 
     @Test
-    fun `deleteOrganizationEvents should delete all organization events`() = runTest {
+    fun `deleteOrganizationEvents should delete the oldest events of the user`() = runTest {
         val userId = "userId-1"
         fakeOrganizationEventDao.storedEvents.addAll(
             listOf(
@@ -88,7 +88,7 @@ class EventDiskSourceTest {
             ),
         )
 
-        eventDiskSource.deleteOrganizationEvents(userId = userId)
+        eventDiskSource.deleteOrganizationEvents(userId = userId, count = 1)
 
         assertEquals(
             listOf(

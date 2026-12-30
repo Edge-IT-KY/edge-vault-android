@@ -17,8 +17,8 @@ class EventDiskSourceImpl(
     private val json: Json,
 ) : EventDiskSource {
 
-    override suspend fun deleteOrganizationEvents(userId: String) {
-        organizationEventDao.deleteOrganizationEvents(userId = userId)
+    override suspend fun deleteOrganizationEvents(userId: String, count: Int) {
+        organizationEventDao.deleteOrganizationEvents(userId = userId, count = count)
     }
 
     override suspend fun addOrganizationEvent(userId: String, event: OrganizationEventJson) {
