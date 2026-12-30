@@ -239,6 +239,48 @@ class OrganizationEventManagerTest {
     }
 
     @Test
+    fun `trackEvent should add the event to disk if the cipher is gone`() {
+        mutableAuthStateFlow.value = AuthState.Authenticated(accessToken = "access-token")
+        val organization = createMockOrganization(number = 1, shouldUseEvents = true)
+        every { organizationManager.organizations } returns listOf(organization)
+        mutableVaultItemStateFlow.value = DataState.Loaded(data = null)
+
+        organizationEventManager.trackEvent(
+            event = OrganizationEvent.CipherClientAutoFilled(cipherId = CIPHER_ID),
+        )
+
+        dispatcher.scheduler.runCurrent()
+        coVerify(exactly = 1) {
+            eventDiskSource.addOrganizationEvent(
+                userId = USER_ID,
+                event = OrganizationEventJson(
+                    type = OrganizationEventType.CIPHER_CLIENT_AUTO_FILLED,
+                    cipherId = CIPHER_ID,
+                    date = fixedClock.instant(),
+                    organizationId = null,
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `trackEvent should wait while the vault is still syncing`() {
+        mutableAuthStateFlow.value = AuthState.Authenticated(accessToken = "access-token")
+        val organization = createMockOrganization(number = 1, shouldUseEvents = true)
+        every { organizationManager.organizations } returns listOf(organization)
+        mutableVaultItemStateFlow.value = DataState.Pending(data = null)
+
+        organizationEventManager.trackEvent(
+            event = OrganizationEvent.CipherClientAutoFilled(cipherId = CIPHER_ID),
+        )
+
+        dispatcher.scheduler.runCurrent()
+        coVerify(exactly = 0) {
+            eventDiskSource.addOrganizationEvent(userId = any(), event = any())
+        }
+    }
+
+    @Test
     fun `upload should only remove the events that were sent`() = runTest(dispatcher) {
         val (lifecycleOwner, eventDiskSource) = createManagerWithDiskSource()
         val first = createEventJson(cipherId = "cipher-1")

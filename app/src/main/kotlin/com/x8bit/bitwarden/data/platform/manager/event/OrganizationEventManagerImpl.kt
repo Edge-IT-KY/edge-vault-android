@@ -4,6 +4,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.bitwarden.core.data.manager.dispatcher.DispatcherManager
+import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.network.model.OrganizationEventJson
 import com.bitwarden.network.service.EventService
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
@@ -78,13 +79,18 @@ internal class OrganizationEventManagerImpl(
 
         ioScope.launch {
             event.cipherId?.let { id ->
-                val cipherOrganizationId = vaultRepository
+                val cipher = vaultRepository
                     .getVaultItemStateFlow(itemId = id)
-                    .first { it.data != null }
+                    // Loading and Pending are not final answers, unless they carry the item.
+                    .first {
+                        it.data != null ||
+                            (it !is DataState.Loading && it !is DataState.Pending)
+                    }
                     .data
-                    ?.organizationId
-                    ?: return@launch
-                if (organizations.none { it.id == cipherOrganizationId }) return@launch
+                // An item that is gone cannot be checked here, so the server decides.
+                if (cipher != null && organizations.none { it.id == cipher.organizationId }) {
+                    return@launch
+                }
             }
             eventDiskSource.addOrganizationEvent(
                 userId = userId,
