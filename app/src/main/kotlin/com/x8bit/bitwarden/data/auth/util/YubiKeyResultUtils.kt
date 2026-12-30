@@ -10,12 +10,19 @@ private const val YUBI_KEY_PATTERN: String = "^.*?([cbdefghijklnrtuv]{32,64})\$"
 private val YubiKeyPattern: Pattern = Pattern.compile(YUBI_KEY_PATTERN)
 
 /**
+ * The manifest alias of the callback activity that only this app can launch, used for NFC reads.
+ */
+const val NFC_CALLBACK_CLASS_NAME: String = "com.x8bit.bitwarden.NfcCallbackActivity"
+
+/**
  * Retrieves an [YubiKeyResult] from an [Intent]. There are two possible cases.
  *
- * - `null`: Intent is not an Yubi key callback, or data is null or invalid.
+ * - `null`: Intent is not an Yubi key callback from this app's NFC reader, or data is null or
+ * invalid.
  * - [YubiKeyResult]: Intent is the Yubi key callback with correct data.
  */
 fun Intent.getYubiKeyResultOrNull(): YubiKeyResult? {
+    if (this.component?.className != NFC_CALLBACK_CLASS_NAME) return null
     val value = this.dataString ?: return null
     val otpMatch = YubiKeyPattern.matcher(value)
     return if (otpMatch.matches()) {
