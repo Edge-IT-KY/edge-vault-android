@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.bitwarden.ui.platform.components.button.BitwardenFilledButton
 import com.bitwarden.ui.platform.components.button.BitwardenTextButton
@@ -85,6 +86,7 @@ fun BitwardenMasterPasswordDialog(
                     label = stringResource(id = BitwardenString.master_password),
                     value = masterPassword,
                     onValueChange = { masterPassword = it },
+                    imeAction = ImeAction.Done,
                     keyboardActions = KeyboardActions(
                         onDone = { onConfirmClick(masterPassword) },
                     ),
