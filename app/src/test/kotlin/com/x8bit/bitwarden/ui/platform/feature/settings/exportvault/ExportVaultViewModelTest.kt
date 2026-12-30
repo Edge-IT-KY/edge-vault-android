@@ -35,6 +35,7 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -283,6 +284,45 @@ class ExportVaultViewModelTest : BaseViewModelTest() {
         )
         coVerify {
             authRepository.validatePassword(password)
+            vaultRepository.exportVaultDataToString(
+                format = ExportFormat.EncryptedJson(filePassword),
+                restrictedTypes = emptyList(),
+            )
+        }
+    }
+
+    @Test
+    fun `ConfirmExportVaultClicked should ignore input while the password is being checked`() {
+        val password = "password"
+        val filePassword = "filePassword"
+        val checkResult = CompletableDeferred<ValidatePasswordResult>()
+        coEvery { authRepository.validatePassword(password = password) } coAnswers {
+            checkResult.await()
+        }
+        val initialState = DEFAULT_STATE.copy(
+            confirmFilePasswordInput = filePassword,
+            exportFormat = ExportVaultFormat.JSON_ENCRYPTED,
+            filePasswordInput = filePassword,
+            passwordInput = password,
+        )
+        val viewModel = createViewModel(initialState = initialState)
+
+        viewModel.trySendAction(ExportVaultAction.ConfirmExportVaultClicked)
+        viewModel.trySendAction(ExportVaultAction.PasswordInputChanged("other"))
+        viewModel.trySendAction(ExportVaultAction.FilePasswordInputChange("other"))
+        viewModel.trySendAction(ExportVaultAction.ConfirmFilePasswordInputChange("other"))
+        viewModel.trySendAction(
+            ExportVaultAction.ExportFormatOptionSelect(ExportVaultFormat.CSV),
+        )
+
+        assertEquals(
+            initialState.copy(dialogState = ExportVaultState.DialogState.Loading()),
+            viewModel.stateFlow.value,
+        )
+
+        checkResult.complete(ValidatePasswordResult.Success(isValid = true))
+
+        coVerify {
             vaultRepository.exportVaultDataToString(
                 format = ExportFormat.EncryptedJson(filePassword),
                 restrictedTypes = emptyList(),
