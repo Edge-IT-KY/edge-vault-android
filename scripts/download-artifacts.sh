@@ -46,7 +46,8 @@ for dir in */; do
     dirname=${dir%/}
 
     # First rename all files inside directory with directory name prefix
-    for file in "$dir"*; do
+    files=("$dir"*)
+    for file in "${files[@]}"; do
         # Skip if no files found
         [ -e "$file" ] || continue
 
@@ -54,8 +55,13 @@ for dir in */; do
         filename=$(basename "$file")
         # Get just the directory name without path
         foldername=$(basename "$dirname")
-        # Rename file with directory name prefix
-        mv "$file" "$dir${foldername}"
+        # A lone file takes the folder's name; several keep their own after it,
+        # so they don't overwrite each other.
+        if [ "${#files[@]}" -eq 1 ]; then
+            mv "$file" "$dir${foldername}"
+        else
+            mv "$file" "$dir${foldername}-${filename}"
+        fi
     done
 
     # Rename directory to avoid collision with files

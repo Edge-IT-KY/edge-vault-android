@@ -23,8 +23,6 @@ echo
 
 git log "$TAG1..$TAG2" --pretty=format:"%an|%ae|%s|%b" --reverse |
 while IFS='|' read -r name email commit_title commit_body; do
-    echo $name $email
-    continue
     if [ -z "$email" ]; then
         continue
     fi

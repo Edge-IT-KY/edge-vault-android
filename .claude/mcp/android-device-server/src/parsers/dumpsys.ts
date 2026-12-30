@@ -52,7 +52,7 @@ export function parseDumpsysWindows(output: string): WindowInfo[] {
     // Touchable region: SkRegion((l,t,r,b)) or SkRegion((l,t,r,b)(l2,t2,r2,b2))
     // We take the first rect if multiple. Empty SkRegion() means no touchable area.
     if (line.includes('touchable region=SkRegion(')) {
-      const regionMatch = line.match(/SkRegion\(\((\d+),(\d+),(\d+),(\d+)\)/);
+      const regionMatch = line.match(/SkRegion\(\((-?\d+),(-?\d+),(-?\d+),(-?\d+)\)/);
       if (regionMatch) {
         current.touchableRegion = {
           left: parseInt(regionMatch[1], 10),

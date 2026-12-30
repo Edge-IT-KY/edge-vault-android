@@ -24,7 +24,8 @@ class LegacySecureStorageMigratorImpl(
         }
 
         plaintextKeys.forEach { unhashedKey ->
-            val decryptedValue = legacySecureStorage.get(unhashedKey)
+            // Keep a value that cannot be read, rather than replacing it with nothing.
+            val decryptedValue = legacySecureStorage.get(unhashedKey) ?: return@forEach
             encryptedSharedPreferences.edit {
                 putString(unhashedKey, decryptedValue)
             }

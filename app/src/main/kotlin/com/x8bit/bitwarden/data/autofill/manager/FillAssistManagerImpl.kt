@@ -34,8 +34,9 @@ private const val ROLE = "role"
 /** Re-fetch interval in milliseconds (6 hours, matching the browser implementation). */
 private const val UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000L
 
-// Matches [attr='value'] and [attr="value"] attribute selectors.
-private val ATTRIBUTE_REGEX = Regex("""\[([a-zA-Z\-]+)=['"](.*?)['"]]""")
+// Matches [attr='value'], [attr="value"] and [attr=value] attribute selectors.
+private val ATTRIBUTE_REGEX =
+    Regex("""\[([a-zA-Z\-]+)=(?:['"](.*?)['"]|([^'"\[\]\s]+))]""")
 
 // Matches the CSS #id shorthand (e.g. "input#oid", "select#state").
 // Used as a fallback when [id='value'] is absent.
@@ -245,7 +246,7 @@ internal fun parseSingleSelector(selector: String): SelectorClause? {
     // For e.g. "[type='password']": groupValues[0]="[type='password']", [1]="type", [2]="password".
     ATTRIBUTE_REGEX.findAll(effective).forEach { match ->
         val attrName = match.groupValues[1]
-        val attrValue = match.groupValues[2]
+        val attrValue = match.groupValues[2].ifEmpty { match.groupValues[3] }
         when (attrName) {
             ID -> id = attrValue
             NAME -> name = attrValue
