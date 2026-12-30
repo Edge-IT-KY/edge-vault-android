@@ -18,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -40,11 +41,15 @@ class VaultDiskSourceImpl(
     private val dispatcherManager: DispatcherManager,
 ) : VaultDiskSource {
 
-    private val forceCiphersFlow = bufferedMutableSharedFlow<List<SyncResponseJson.Cipher>>()
+    // Each forced emission carries its user ID, so that it only reaches that user's collectors.
+    private val forceCiphersFlow =
+        bufferedMutableSharedFlow<Pair<String, List<SyncResponseJson.Cipher>>>()
     private val forceCollectionsFlow =
-        bufferedMutableSharedFlow<List<SyncResponseJson.Collection>>()
-    private val forceFolderFlow = bufferedMutableSharedFlow<List<SyncResponseJson.Folder>>()
-    private val forceSendFlow = bufferedMutableSharedFlow<List<SyncResponseJson.Send>>()
+        bufferedMutableSharedFlow<Pair<String, List<SyncResponseJson.Collection>>>()
+    private val forceFolderFlow =
+        bufferedMutableSharedFlow<Pair<String, List<SyncResponseJson.Folder>>>()
+    private val forceSendFlow =
+        bufferedMutableSharedFlow<Pair<String, List<SyncResponseJson.Send>>>()
 
     override suspend fun saveCipher(userId: String, cipher: SyncResponseJson.Cipher) {
         ciphersDao.insertCiphers(
@@ -64,7 +69,7 @@ class VaultDiskSourceImpl(
         userId: String,
     ): Flow<List<SyncResponseJson.Cipher>> =
         merge(
-            forceCiphersFlow,
+            forceCiphersFlow.forUser(userId = userId),
             ciphersDao
                 .getAllCiphersFlow(userId = userId)
                 .map { entities ->
@@ -197,7 +202,7 @@ class VaultDiskSourceImpl(
         userId: String,
     ): Flow<List<SyncResponseJson.Collection>> =
         merge(
-            forceCollectionsFlow,
+            forceCollectionsFlow.forUser(userId = userId),
             collectionsDao
                 .getAllCollectionsFlow(userId = userId)
                 .map { entities ->
@@ -295,7 +300,7 @@ class VaultDiskSourceImpl(
         userId: String,
     ): Flow<List<SyncResponseJson.Folder>> =
         merge(
-            forceFolderFlow,
+            forceFolderFlow.forUser(userId = userId),
             foldersDao
                 .getAllFoldersFlow(userId = userId)
                 .map { entities ->
@@ -330,7 +335,7 @@ class VaultDiskSourceImpl(
         userId: String,
     ): Flow<List<SyncResponseJson.Send>> =
         merge(
-            forceSendFlow,
+            forceSendFlow.forUser(userId = userId),
             sendsDao
                 .getAllSendsFlow(userId = userId)
                 .map { entities ->
@@ -424,16 +429,16 @@ class VaultDiskSourceImpl(
             // When going from 0 items to 0 items, the respective dao flow will not re-emit
             // So we use this to give it a little push.
             if (!deferredCiphers.await()) {
-                forceCiphersFlow.tryEmit(emptyList())
+                forceCiphersFlow.tryEmit(userId to emptyList())
             }
             if (!deferredCollections.await()) {
-                forceCollectionsFlow.tryEmit(emptyList())
+                forceCollectionsFlow.tryEmit(userId to emptyList())
             }
             if (!deferredFolders.await()) {
-                forceFolderFlow.tryEmit(emptyList())
+                forceFolderFlow.tryEmit(userId to emptyList())
             }
             if (!deferredSends.await()) {
-                forceSendFlow.tryEmit(emptyList())
+                forceSendFlow.tryEmit(userId to emptyList())
             }
         }
     }
@@ -445,10 +450,10 @@ class VaultDiskSourceImpl(
             val deferredFolders = async { getFoldersFlow(userId = userId).first() }
             val deferredSends = async { getSendsFlow(userId = userId).first() }
 
-            forceCiphersFlow.tryEmit(deferredCiphers.await())
-            forceCollectionsFlow.tryEmit(deferredCollections.await())
-            forceFolderFlow.tryEmit(deferredFolders.await())
-            forceSendFlow.tryEmit(deferredSends.await())
+            forceCiphersFlow.tryEmit(userId to deferredCiphers.await())
+            forceCollectionsFlow.tryEmit(userId to deferredCollections.await())
+            forceFolderFlow.tryEmit(userId to deferredFolders.await())
+            forceSendFlow.tryEmit(userId to deferredSends.await())
         }
     }
 
@@ -468,4 +473,7 @@ class VaultDiskSourceImpl(
             )
         }
     }
+
+    private fun <T> Flow<Pair<String, T>>.forUser(userId: String): Flow<T> =
+        filter { it.first == userId }.map { it.second }
 }
