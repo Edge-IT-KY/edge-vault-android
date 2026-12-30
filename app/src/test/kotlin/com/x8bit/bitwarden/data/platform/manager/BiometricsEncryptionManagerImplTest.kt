@@ -1,6 +1,5 @@
 package com.x8bit.bitwarden.data.platform.manager
 
-import android.security.keystore.KeyPermanentlyInvalidatedException
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
 import io.mockk.every
