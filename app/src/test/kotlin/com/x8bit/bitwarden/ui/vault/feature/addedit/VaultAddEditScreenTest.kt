@@ -163,6 +163,25 @@ class VaultAddEditScreenTest : BitwardenComposeTest() {
     }
 
     @Test
+    fun `PIN set up dialog should only enable submit for a complete numeric PIN`() {
+        mutableStateFlow.update {
+            it.copy(dialog = VaultAddEditState.DialogState.Fido2PinSetUpPrompt)
+        }
+        val pinField = composeTestRule
+            .onAllNodesWithText(text = "PIN")
+            .filterToOne(hasAnyAncestor(isDialog()))
+        val submitButton = composeTestRule
+            .onAllNodesWithText(text = "Submit")
+            .filterToOne(hasAnyAncestor(isDialog()))
+
+        pinField.performTextInput("12a3")
+        submitButton.assertIsNotEnabled()
+
+        pinField.performTextInput("4")
+        submitButton.assertIsEnabled()
+    }
+
+    @Test
     fun `on ShowSnackbar should display snackbar content`() {
         val message = "message"
         val data = BitwardenSnackbarData(message = message.asText())
