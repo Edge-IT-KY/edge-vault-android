@@ -363,6 +363,48 @@ class SearchTypeDataExtensionsTest {
     }
 
     @Test
+    fun `CipherViews filterAndOrganize should put name matches before other matches`() {
+        val subtitleMatch = createMockCipherListView(number = 1, name = "apple", subtitle = "match")
+        val nameMatch2 = createMockCipherListView(number = 2, name = "zebra match")
+        val nameMatch3 = createMockCipherListView(number = 3, name = "match")
+        val ciphers = listOf(subtitleMatch, nameMatch2, nameMatch3)
+
+        val result = ciphers.filterAndOrganize(
+            searchTypeData = SearchTypeData.Vault.Logins,
+            searchTerm = "match",
+        )
+
+        assertEquals(listOf(nameMatch3, nameMatch2, subtitleMatch), result)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `CipherViews toViewState should keep the order of the given list`() {
+        mockkStatic(Uri::parse)
+        every { Uri.parse(any()) } returns mockk {
+            every { host } returns "www.mockuri.com"
+        }
+        val ciphers = listOf(
+            createMockCipherListView(number = 2),
+            createMockCipherListView(number = 1),
+        )
+
+        val result = ciphers.toViewState(
+            searchTerm = "mock",
+            baseIconUrl = "https://vault.bitwarden.com/icons",
+            isIconLoadingDisabled = false,
+            isAutofill = false,
+            hasMasterPassword = true,
+            isPremiumUser = true,
+        )
+
+        assertEquals(
+            listOf("mockName-2", "mockName-1"),
+            (result as SearchState.ViewState.Content).displayItems.map { it.title },
+        )
+    }
+
+    @Test
     fun `CipherViews filterAndOrganize should return list without deleted items`() {
         val match1 = createMockCipherListView(number = 1, isDeleted = true, name = "match1")
         val match2 = createMockCipherListView(number = 2, name = "match2")
@@ -685,6 +727,21 @@ class SearchTypeDataExtensionsTest {
             listOf(createMockSendView(number = 2)),
             result,
         )
+    }
+
+    @Test
+    fun `SendViews filterAndOrganize should put name matches before other matches`() {
+        val fileNameMatch = createMockSendView(number = 1, name = "apple")
+        val nameMatch2 = createMockSendView(number = 2, name = "zebra mockFileName")
+        val nameMatch3 = createMockSendView(number = 3, name = "mockFileName")
+        val sends = listOf(fileNameMatch, nameMatch2, nameMatch3)
+
+        val result = sends.filterAndOrganize(
+            searchTypeData = SearchTypeData.Sends.Files,
+            searchTerm = "mockFileName",
+        )
+
+        assertEquals(listOf(nameMatch3, nameMatch2, fileNameMatch), result)
     }
 
     @Suppress("MaxLineLength")
