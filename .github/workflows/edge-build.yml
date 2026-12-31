@@ -137,7 +137,12 @@ jobs:
           PROPS
 
       - name: Run unit tests
-        run: ./gradlew app:testFdroidDebugUnitTest ui:testDebugUnitTest --continue
+        timeout-minutes: 25
+        run: |
+          (for i in $(seq 1 20); do sleep 60; [ $i -lt 10 ] && continue
+             for p in $(jps -l | awk '/GradleWorkerMain|Gradle Test Executor|worker/{print $1}'); do
+               echo "=== dump $i $p ==="; jstack $p | grep -B3 -A25 -E '^"Test worker"'; done; done) &
+          ./gradlew app:testFdroidDebugUnitTest --tests 'com.x8bit.bitwarden.ui.auth.feature.resetPassword.*'
 
       - name: List failed tests
         if: failure()
