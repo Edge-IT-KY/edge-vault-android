@@ -137,17 +137,7 @@ jobs:
           PROPS
 
       - name: Run unit tests
-        timeout-minutes: 20
-        run: |
-          cat > "$RUNNER_TEMP/log.gradle" <<'G'
-          allprojects { tasks.withType(Test).configureEach {
-            testLogging { events "started", "passed", "failed"; exceptionFormat "full" } } }
-          G
-          (sleep 660; for p in $(jps -q); do
-             timeout 60 jstack $p > /tmp/s.txt 2>&1 || timeout 60 jhsdb jstack --pid $p > /tmp/s.txt 2>&1
-             if grep -q 'com.x8bit' /tmp/s.txt; then echo "=== stacks $p ==="; grep -B40 -A20 'com.x8bit' /tmp/s.txt | head -150; fi
-           done) &
-          ./gradlew -I "$RUNNER_TEMP/log.gradle" app:testFdroidDebugUnitTest --tests 'com.x8bit.bitwarden.ui.auth.feature.resetPassword.*'
+        run: ./gradlew app:testFdroidDebugUnitTest ui:testDebugUnitTest --continue
 
       - name: List failed tests
         if: failure()

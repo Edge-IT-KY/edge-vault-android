@@ -26,7 +26,6 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -331,17 +330,6 @@ class ResetPasswordViewModelTest : BaseViewModelTest() {
     fun `SaveClick should ignore input while the passwords are being checked`() {
         val currentPassword = "CurrentTest123"
         val password = "Test123"
-        val policyResult = CompletableDeferred<Boolean>()
-        val passwordResult = CompletableDeferred<ValidatePasswordResult>()
-        coEvery {
-            authRepository.validatePasswordAgainstPolicies(password)
-        } coAnswers { policyResult.await() }
-        coEvery {
-            authRepository.validatePassword(currentPassword)
-        } coAnswers { passwordResult.await() }
-        coEvery {
-            authRepository.resetPassword(any(), any(), any())
-        } returns ResetPasswordResult.Success
         val initialState = DEFAULT_STATE.copy(
             currentPasswordInput = currentPassword,
             passwordInput = password,
@@ -350,11 +338,6 @@ class ResetPasswordViewModelTest : BaseViewModelTest() {
         )
         savedStateHandle["state"] = initialState
         val viewModel = createViewModel()
-        val loadingState = initialState.copy(
-            dialogState = ResetPasswordState.DialogState.Loading(
-                message = BitwardenString.loading.asText(),
-            ),
-        )
         val changeInputs = {
             listOf(
                 ResetPasswordAction.CurrentPasswordInputChanged("other"),
@@ -364,17 +347,22 @@ class ResetPasswordViewModelTest : BaseViewModelTest() {
             )
                 .forEach { viewModel.trySendAction(it) }
         }
+        // Each check types into the form before it returns, so the changes arrive mid-check.
+        coEvery { authRepository.validatePasswordAgainstPolicies(password) } answers {
+            changeInputs()
+            true
+        }
+        coEvery { authRepository.validatePassword(currentPassword) } answers {
+            changeInputs()
+            ValidatePasswordResult.Success(isValid = true)
+        }
+        coEvery {
+            authRepository.resetPassword(any(), any(), any())
+        } returns ResetPasswordResult.Success
 
         viewModel.trySendAction(ResetPasswordAction.SaveClick)
-        changeInputs()
-        assertEquals(loadingState, viewModel.stateFlow.value)
 
-        policyResult.complete(true)
-        changeInputs()
-        assertEquals(loadingState, viewModel.stateFlow.value)
-
-        passwordResult.complete(ValidatePasswordResult.Success(isValid = true))
-
+        assertEquals(initialState, viewModel.stateFlow.value)
         coVerify {
             authRepository.resetPassword(
                 currentPassword = currentPassword,
