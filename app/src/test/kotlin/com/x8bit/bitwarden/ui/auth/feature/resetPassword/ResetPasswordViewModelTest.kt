@@ -288,6 +288,19 @@ class ResetPasswordViewModelTest : BaseViewModelTest() {
             assertEquals(
                 DEFAULT_STATE.copy(
                     dialogState = ResetPasswordState.DialogState.Loading(
+                        message = BitwardenString.loading.asText(),
+                    ),
+                    currentPasswordInput = currentPassword,
+                    passwordInput = password,
+                    retypePasswordInput = password,
+                    passwordStrengthState = PasswordStrengthState.WEAK_1,
+                ),
+                awaitItem(),
+            )
+
+            assertEquals(
+                DEFAULT_STATE.copy(
+                    dialogState = ResetPasswordState.DialogState.Loading(
                         message = BitwardenString.updating_password.asText(),
                     ),
                     currentPasswordInput = currentPassword,
@@ -311,6 +324,65 @@ class ResetPasswordViewModelTest : BaseViewModelTest() {
 
             coVerify { authRepository.resetPassword(any(), any(), any()) }
         }
+    }
+
+    @Test
+    fun `SaveClick should ignore input while the passwords are being checked`() {
+        val currentPassword = "CurrentTest123"
+        val password = "Test123"
+        val initialState = DEFAULT_STATE.copy(
+            currentPasswordInput = currentPassword,
+            passwordInput = password,
+            retypePasswordInput = password,
+            passwordHintInput = "hint",
+        )
+        savedStateHandle["state"] = initialState
+        val viewModel = createViewModel()
+        val changeInputs = {
+            listOf(
+                ResetPasswordAction.CurrentPasswordInputChanged("other"),
+                ResetPasswordAction.PasswordInputChanged("other"),
+                ResetPasswordAction.RetypePasswordInputChanged("other"),
+                ResetPasswordAction.PasswordHintInputChanged("other"),
+            )
+                .forEach { viewModel.trySendAction(it) }
+        }
+        // Each check types into the form before it returns, so the changes arrive mid-check.
+        coEvery { authRepository.validatePasswordAgainstPolicies(password) } answers {
+            changeInputs()
+            true
+        }
+        coEvery { authRepository.validatePassword(currentPassword) } answers {
+            changeInputs()
+            ValidatePasswordResult.Success(isValid = true)
+        }
+        coEvery {
+            authRepository.resetPassword(any(), any(), any())
+        } returns ResetPasswordResult.Success
+
+        viewModel.trySendAction(ResetPasswordAction.SaveClick)
+
+        assertEquals(initialState, viewModel.stateFlow.value)
+        coVerify {
+            authRepository.resetPassword(
+                currentPassword = currentPassword,
+                newPassword = password,
+                passwordHint = "hint",
+            )
+        }
+    }
+
+    @Test
+    fun `initial state should not restore a loading dialog`() {
+        savedStateHandle["state"] = DEFAULT_STATE.copy(
+            dialogState = ResetPasswordState.DialogState.Loading(
+                message = BitwardenString.loading.asText(),
+            ),
+        )
+
+        val viewModel = createViewModel()
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
     }
 
     @Suppress("MaxLineLength")
