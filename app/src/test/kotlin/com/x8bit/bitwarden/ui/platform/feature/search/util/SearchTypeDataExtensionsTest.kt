@@ -3,6 +3,7 @@ package com.x8bit.bitwarden.ui.platform.feature.search.util
 import android.net.Uri
 import com.bitwarden.collections.CollectionView
 import com.bitwarden.core.data.util.toFormattedDateTimeStyle
+import com.bitwarden.send.SendType
 import com.bitwarden.send.SendView
 import com.bitwarden.ui.platform.resource.BitwardenDrawable
 import com.bitwarden.ui.platform.resource.BitwardenString
@@ -702,6 +703,17 @@ class SearchTypeDataExtensionsTest {
             searchTerm = "match",
         )
         assertEquals(listOf(match1, match2), result)
+    }
+
+    @Test
+    fun `SendViews filterAndOrganize should exclude item sends from all sends`() {
+        val textSend = createMockSendView(number = 1, type = SendType.TEXT)
+        val itemSend = createMockSendView(number = 2, type = SendType.ITEM)
+        val result = listOf(textSend, itemSend).filterAndOrganize(
+            searchTypeData = SearchTypeData.Sends.All,
+            searchTerm = "mockName",
+        )
+        assertEquals(listOf(textSend), result)
     }
 
     @Suppress("MaxLineLength")

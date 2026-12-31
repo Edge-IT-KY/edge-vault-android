@@ -323,7 +323,8 @@ private fun SendView.filterBySearchType(
     searchTypeData: SearchTypeData.Sends,
 ): Boolean =
     when (searchTypeData) {
-        SearchTypeData.Sends.All -> true
+        // Item Sends are not supported yet and cannot be displayed.
+        SearchTypeData.Sends.All -> type != SendType.ITEM
         is SearchTypeData.Sends.Files -> type == SendType.FILE
         is SearchTypeData.Sends.Texts -> type == SendType.TEXT
     }
