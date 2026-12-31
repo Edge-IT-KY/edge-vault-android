@@ -8,9 +8,9 @@
 # workflow refuses to build if the two disagree.
 # appVersionName stays at the upstream Bitwarden number, because the server reads it to check
 # client compatibility.
-appVersionCode = "516"
+appVersionCode = "517"
 appVersionName = "2026.11.1"
-edgeVersion = "0.5.16"
+edgeVersion = "0.5.17"
 
 # SDK Versions
 compileSdk = "37"

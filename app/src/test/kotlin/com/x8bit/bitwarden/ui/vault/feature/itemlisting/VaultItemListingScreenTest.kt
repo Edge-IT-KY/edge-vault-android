@@ -3,7 +3,9 @@ package com.x8bit.bitwarden.ui.vault.feature.itemlisting
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -157,6 +159,29 @@ class VaultItemListingScreenTest : BitwardenComposeTest() {
     @After
     fun tearDown() {
         unmockkStatic(String::toHostOrPathOrNull)
+    }
+
+    @Test
+    fun `PIN set up dialog should only enable submit for a complete numeric PIN`() {
+        mutableStateFlow.update {
+            it.copy(
+                dialogState = VaultItemListingState.DialogState.UserVerificationPinSetUpPrompt(
+                    selectedCipherId = "selectedCipherId",
+                ),
+            )
+        }
+        val pinField = composeTestRule
+            .onAllNodesWithText(text = "PIN")
+            .filterToOne(hasAnyAncestor(isDialog()))
+        val submitButton = composeTestRule
+            .onAllNodesWithText(text = "Submit")
+            .filterToOne(hasAnyAncestor(isDialog()))
+
+        pinField.performTextInput("12a3")
+        submitButton.assertIsNotEnabled()
+
+        pinField.performTextInput("4")
+        submitButton.assertIsEnabled()
     }
 
     @Test

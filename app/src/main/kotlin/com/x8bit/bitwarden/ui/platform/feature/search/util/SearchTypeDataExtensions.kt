@@ -98,14 +98,10 @@ fun List<CipherListView>.filterAndOrganize(
     } else {
         this
             .filter { it.filterBySearchType(searchTypeData) }
-            .groupBy { it.matchedSearch(searchTerm) }
-            .flatMap { (priority, sends) ->
-                when (priority) {
-                    SortPriority.HIGH -> sends.sortedBy { it.name }
-                    SortPriority.LOW -> sends.sortedBy { it.name }
-                    null -> emptyList()
-                }
-            }
+            .sortByPriorityThenName(
+                priority = { it.matchedSearch(searchTerm) },
+                name = { it.name },
+            )
     }
 
 /**
@@ -223,7 +219,6 @@ private fun List<CipherListView>.toDisplayItemList(
                 isVfo1FoundationEnabled = isVfo1FoundationEnabled,
             )
         }
-        .sortAlphabetically()
         .toImmutableList()
 
 @Suppress("LongParameterList")
@@ -306,14 +301,10 @@ fun List<SendView>.filterAndOrganize(
     } else {
         this
             .filter { it.filterBySearchType(searchTypeData) }
-            .groupBy { it.matchedSearch(searchTerm) }
-            .flatMap { (priority, sends) ->
-                when (priority) {
-                    SortPriority.HIGH -> sends.sortedBy { it.name }
-                    SortPriority.LOW -> sends.sortedBy { it.name }
-                    null -> emptyList()
-                }
-            }
+            .sortByPriorityThenName(
+                priority = { it.matchedSearch(searchTerm) },
+                name = { it.name },
+            )
     }
 
 /**
@@ -323,7 +314,8 @@ private fun SendView.filterBySearchType(
     searchTypeData: SearchTypeData.Sends,
 ): Boolean =
     when (searchTypeData) {
-        SearchTypeData.Sends.All -> true
+        // Item Sends are not supported yet and cannot be displayed.
+        SearchTypeData.Sends.All -> type != SendType.ITEM
         is SearchTypeData.Sends.Files -> type == SendType.FILE
         is SearchTypeData.Sends.Texts -> type == SendType.TEXT
     }
@@ -382,7 +374,6 @@ private fun List<SendView>.toDisplayItemList(
                 clock = clock,
             )
         }
-        .sortAlphabetically()
         .toImmutableList()
 
 private fun SendView.toDisplayItem(
@@ -416,14 +407,20 @@ private fun SendView.toDisplayItem(
     )
 
 /**
- * Sort a list of [SearchState.DisplayItem] by their titles alphabetically giving digits and
- * special characters higher precedence.
+ * Removes the items without a [priority] and sorts the rest by priority, then by [name] giving
+ * digits and special characters higher precedence.
  */
-private fun List<SearchState.DisplayItem>.sortAlphabetically(): List<SearchState.DisplayItem> {
-    return this.sortedWith { item1, item2 ->
-        SpecialCharWithPrecedenceComparator.compare(item1.title, item2.title)
-    }
-}
+private fun <T> List<T>.sortByPriorityThenName(
+    priority: (T) -> SortPriority?,
+    name: (T) -> String,
+): List<T> =
+    this
+        .mapNotNull { item -> priority(item)?.let { it to item } }
+        .sortedWith(
+            compareBy<Pair<SortPriority, T>> { it.first }
+                .thenBy(SpecialCharWithPrecedenceComparator) { name(it.second) },
+        )
+        .map { it.second }
 
 private enum class SortPriority {
     HIGH,

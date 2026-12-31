@@ -607,6 +607,7 @@ private fun VaultAddEditItemDialogs(
                 onCancelClick = onDismissFido2Verification,
                 onSubmitClick = onSubmitPinSetUpFido2Verification,
                 onDismissRequest = onDismissFido2Verification,
+                isPinCreation = true,
             )
         }
 

@@ -356,6 +356,7 @@ private fun VaultItemListingDialogs(
                     )
                 },
                 onDismissRequest = vaultItemListingHandlers.dismissUserVerification,
+                isPinCreation = true,
             )
         }
 
