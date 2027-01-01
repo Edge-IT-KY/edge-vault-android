@@ -32,6 +32,7 @@ import com.x8bit.bitwarden.ui.platform.util.fileExtension
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -86,6 +87,13 @@ class ExportVaultViewModel @Inject constructor(
         stateFlow
             .onEach { savedStateHandle[KEY_STATE] = it }
             .launchIn(viewModelScope)
+
+        // The policy can change while the screen is open.
+        policyManager
+            .getActivePoliciesFlow(type = PolicyType.DISABLE_PERSONAL_VAULT_EXPORT)
+            .map { ExportVaultAction.Internal.PolicyUpdateReceive(it.any()) }
+            .onEach(::sendAction)
+            .launchIn(viewModelScope)
     }
 
     override fun handleAction(action: ExportVaultAction) {
@@ -129,6 +137,15 @@ class ExportVaultViewModel @Inject constructor(
             }
 
             is ExportVaultAction.Internal.OtpCodeResult -> handleOtpCodeResult(action)
+            is ExportVaultAction.Internal.PolicyUpdateReceive -> handlePolicyUpdateReceive(action)
+        }
+    }
+
+    private fun handlePolicyUpdateReceive(
+        action: ExportVaultAction.Internal.PolicyUpdateReceive,
+    ) {
+        mutableStateFlow.update {
+            it.copy(policyPreventsExport = action.policyPreventsExport)
         }
     }
 
@@ -254,7 +271,7 @@ class ExportVaultViewModel @Inject constructor(
      */
     private fun handleExportLocationReceive(action: ExportVaultAction.ExportLocationReceive) {
         val exportData = state.exportData
-        if (exportData == null) {
+        if (exportData == null || state.policyPreventsExport) {
             updateStateWithError(BitwardenString.export_vault_failure.asText())
             return
         }
@@ -449,6 +466,11 @@ class ExportVaultViewModel @Inject constructor(
      * Handles exporting the vault data after all validation has finished.
      */
     private fun exportVaultData() {
+        if (state.policyPreventsExport) {
+            updateStateWithError(BitwardenString.export_vault_failure.asText())
+            return
+        }
+
         mutableStateFlow.update {
             it.copy(dialogState = ExportVaultState.DialogState.Loading())
         }
@@ -671,5 +693,10 @@ sealed class ExportVaultAction {
          * Indicates that a result for requesting the one-time passcode has been received.
          */
         data class OtpCodeResult(val result: RequestOtpResult) : Internal()
+
+        /**
+         * Indicates that the export policy has been updated.
+         */
+        data class PolicyUpdateReceive(val policyPreventsExport: Boolean) : Internal()
     }
 }
