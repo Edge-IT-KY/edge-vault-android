@@ -494,12 +494,16 @@ class ExportVaultViewModel @Inject constructor(
 data class ExportVaultState(
     @IgnoredOnParcel
     val exportData: String? = null,
-    val confirmFilePasswordInput: String,
+    @IgnoredOnParcel
+    val confirmFilePasswordInput: String = "",
     val dialogState: DialogState?,
     val exportFormat: ExportVaultFormat,
-    val filePasswordInput: String,
-    val passwordInput: String,
-    val passwordStrengthState: PasswordStrengthState,
+    @IgnoredOnParcel
+    val filePasswordInput: String = "",
+    @IgnoredOnParcel
+    val passwordInput: String = "",
+    @IgnoredOnParcel
+    val passwordStrengthState: PasswordStrengthState = PasswordStrengthState.NONE,
     val policyPreventsExport: Boolean,
     val showSendCodeButton: Boolean,
 ) : Parcelable {
