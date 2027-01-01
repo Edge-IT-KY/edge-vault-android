@@ -7,6 +7,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.ui.platform.base.util.composableWithStayTransitions
+import com.x8bit.bitwarden.ui.platform.feature.deviceunlock.DeviceUnlockEffect
 import com.x8bit.bitwarden.ui.platform.feature.search.model.SearchType
 import com.x8bit.bitwarden.ui.tools.feature.send.addedit.AddEditSendRoute
 import com.x8bit.bitwarden.ui.tools.feature.send.viewsend.ViewSendRoute
@@ -57,6 +58,7 @@ fun NavGraphBuilder.vaultUnlockedNavBarDestination(
     onNavigateToUpgradedToPremium: () -> Unit,
 ) {
     composableWithStayTransitions<VaultUnlockedNavbarRoute> {
+        DeviceUnlockEffect()
         VaultUnlockedNavBarScreen(
             onNavigateToVaultAddItem = onNavigateToVaultAddItem,
             onNavigateToVaultItem = onNavigateToVaultItem,

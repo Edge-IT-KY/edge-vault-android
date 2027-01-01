@@ -403,7 +403,7 @@ Scanning will happen automatically.</string>
     <string name="download">Download</string>
     <string name="download_file">Download file</string>
     <string name="login_expired">Your login session has expired.</string>
-    <string name="biometrics_direction">Biometric verification</string>
+    <string name="biometrics_direction">Confirm it’s you</string>
     <string name="device_verification">Device verification</string>
     <string name="biometrics_failed">Biometrics Failed</string>
     <string name="biometrics_decoding_failure">Log in with your Master Password or PIN then re-enable biometric login in Settings.</string>
@@ -861,7 +861,7 @@ Do you want to switch to this account?</string>
     <string name="import_logins">Import Logins</string>
     <string name="from_your_computer_follow_these_instructions_to_export_saved_passwords">From your computer, follow these instructions to export saved passwords from your browser or other password manager. Then, safely import them to Edge IT Vault.</string>
     <string name="give_your_vault_a_head_start">Give your vault a head start</string>
-    <string name="class_3_biometrics_description">Unlock with biometrics requires strong biometric authentication and may not be compatible with all biometric options on this device.</string>
+    <string name="class_3_biometrics_description">Uses your phone’s screen lock: fingerprint, strong face unlock, PIN, pattern or password. Android 10 needs a fingerprint.</string>
     <string name="class_2_biometrics_description">Unlock with biometrics requires strong biometric authentication and is not compatible with the biometrics options available on this device.</string>
     <string name="on_your_computer_log_in_to_your_current_browser_or_password_manager">On your computer, <annotation emphasis="bold">log in to your current browser or password manager.</annotation></string>
     <string name="export_your_passwords_this_option_is_usually_found_in_your_settings"><annotation emphasis="bold">Export your passwords.</annotation> This option is usually found in your settings.</string>

@@ -1,9 +1,11 @@
 package com.x8bit.bitwarden.data.platform.manager
 
+import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import com.bitwarden.annotation.OmitFromCoverage
+import com.bitwarden.core.util.isBuildVersionAtLeast
 import com.x8bit.bitwarden.BuildConfig
 import com.x8bit.bitwarden.data.auth.datasource.disk.AuthDiskSource
 import com.x8bit.bitwarden.data.platform.datasource.disk.SettingsDiskSource
@@ -38,6 +40,7 @@ class BiometricsEncryptionManagerImpl(
         .also { it.load(null) }
 
     override fun createCipherOrNull(userId: String): Cipher? {
+        retireBiometricOnlyKey(userId = userId)
         val secretKey: SecretKey = generateKeyOrNull(userId = userId)
             ?: run {
                 // user removed all biometrics from the device
@@ -61,6 +64,7 @@ class BiometricsEncryptionManagerImpl(
     }
 
     override fun createCipherForUpdateOrNull(userId: String): Cipher? {
+        retireBiometricOnlyKey(userId = userId)
         // Generating a key replaces the one the stored data depends on, so reuse the existing key.
         val secretKey = getSecretKeyOrNull(userId = userId)
             ?: getSecretKeyOrNull(userId = null)
@@ -96,6 +100,7 @@ class BiometricsEncryptionManagerImpl(
     }
 
     override fun getOrCreateCipher(userId: String): Cipher? {
+        retireBiometricOnlyKey(userId = userId)
         // Attempt to get the user scoped key. If that fails, we check to see if a legacy key
         // is available. If neither succeeds, then we need to generate a new one.
         val secretKey: SecretKey = getSecretKeyOrNull(userId = userId)
@@ -137,10 +142,40 @@ class BiometricsEncryptionManagerImpl(
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_PKCS7)
             .setUserAuthenticationRequired(true)
             .setInvalidatedByBiometricEnrollment(true)
+            .apply {
+                if (isBuildVersionAtLeast(Build.VERSION_CODES.R)) {
+                    // A timeout of 0 requires authentication for every use of the key.
+                    setUserAuthenticationParameters(
+                        0,
+                        KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL,
+                    )
+                }
+            }
             .build()
 
     private fun encryptionKeyName(userId: String?): String =
-        "${BuildConfig.APPLICATION_ID}.biometric_integrity${userId?.let { ".$it" }.orEmpty()}"
+        if (isBuildVersionAtLeast(Build.VERSION_CODES.R)) {
+            keyAlias(prefix = "device_unlock", userId = userId)
+        } else {
+            keyAlias(prefix = "biometric_integrity", userId = userId)
+        }
+
+    private fun keyAlias(prefix: String, userId: String?): String =
+        "${BuildConfig.APPLICATION_ID}.$prefix${userId?.let { ".$it" }.orEmpty()}"
+
+    /**
+     * Removes a key from an earlier version that cannot be used with the device credential, along
+     * with the data it protects, so that it is set up again.
+     */
+    private fun retireBiometricOnlyKey(userId: String) {
+        if (!isBuildVersionAtLeast(Build.VERSION_CODES.R)) return
+        val oldAliases = listOf(userId, null)
+            .map { keyAlias(prefix = "biometric_integrity", userId = it) }
+            .filter { keystore.containsAlias(it) }
+        if (oldAliases.isEmpty()) return
+        clearBiometrics(userId = userId)
+        oldAliases.forEach { keystore.deleteEntry(it) }
+    }
 
     /**
      * Generates a [SecretKey] from which the [Cipher] will be generated, or `null` if a key cannot
