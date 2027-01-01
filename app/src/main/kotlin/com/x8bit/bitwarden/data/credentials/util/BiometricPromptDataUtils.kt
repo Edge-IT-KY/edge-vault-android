@@ -4,10 +4,10 @@ package com.x8bit.bitwarden.data.credentials.util
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.credentials.provider.BiometricPromptData
 import com.bitwarden.annotation.OmitFromCoverage
+import com.x8bit.bitwarden.data.platform.manager.deviceUnlockAuthenticators
 import javax.crypto.Cipher
 
 /**
@@ -17,6 +17,6 @@ import javax.crypto.Cipher
 fun buildPromptDataWithCipher(
     cipher: Cipher,
 ): BiometricPromptData = BiometricPromptData.Builder()
-    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+    .setAllowedAuthenticators(deviceUnlockAuthenticators)
     .setCryptoObject(BiometricPrompt.CryptoObject(cipher))
     .build()
