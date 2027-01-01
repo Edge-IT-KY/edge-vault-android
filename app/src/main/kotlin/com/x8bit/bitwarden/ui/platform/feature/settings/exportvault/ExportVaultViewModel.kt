@@ -106,6 +106,7 @@ class ExportVaultViewModel @Inject constructor(
             is ExportVaultAction.PasswordInputChanged -> handlePasswordInputChanged(action)
             ExportVaultAction.SendCodeClick -> handleSendCodeClick()
             is ExportVaultAction.ExportLocationReceive -> handleExportLocationReceive(action)
+            ExportVaultAction.ExportLocationCancel -> clearExportData()
 
             is ExportVaultAction.Internal.ReceiveValidatePasswordResult -> {
                 handleReceiveValidatePasswordResult(action)
@@ -258,6 +259,8 @@ class ExportVaultViewModel @Inject constructor(
             return
         }
 
+        // The data is only needed for this one write, so do not keep it in the state.
+        clearExportData()
         viewModelScope.launch {
             val result = fileManager
                 .stringToUri(
@@ -267,6 +270,10 @@ class ExportVaultViewModel @Inject constructor(
 
             sendAction(ExportVaultAction.Internal.SaveExportDataToUriResultReceive(result))
         }
+    }
+
+    private fun clearExportData() {
+        mutableStateFlow.update { it.copy(exportData = null) }
     }
 
     /**
@@ -592,6 +599,11 @@ sealed class ExportVaultAction {
      * Indicates that an export format option was selected.
      */
     data class ExportFormatOptionSelect(val option: ExportVaultFormat) : ExportVaultAction()
+
+    /**
+     * Indicates the user left the location picker without selecting a location.
+     */
+    data object ExportLocationCancel : ExportVaultAction()
 
     /**
      * Indicates the user has selected a location to save the file.

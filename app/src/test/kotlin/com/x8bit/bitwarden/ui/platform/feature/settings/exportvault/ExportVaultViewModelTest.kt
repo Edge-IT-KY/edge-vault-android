@@ -814,7 +814,6 @@ class ExportVaultViewModelTest : BaseViewModelTest() {
 
         assertEquals(
             DEFAULT_STATE.copy(
-                exportData = exportData,
                 dialogState = ExportVaultState.DialogState.Error(
                     title = BitwardenString.an_error_has_occurred.asText(),
                     message = BitwardenString.export_vault_failure.asText(),
@@ -856,8 +855,18 @@ class ExportVaultViewModelTest : BaseViewModelTest() {
                     ExportVaultEvent.ShowSnackbar(BitwardenString.export_vault_success.asText()),
                     awaitItem(),
                 )
+                assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
             }
         }
+
+    @Test
+    fun `ExportLocationCancel should clear the export data`() {
+        val viewModel = createViewModel(DEFAULT_STATE.copy(exportData = "TestExportVaultData"))
+
+        viewModel.trySendAction(ExportVaultAction.ExportLocationCancel)
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
 
     private fun createViewModel(
         initialState: ExportVaultState? = null,
