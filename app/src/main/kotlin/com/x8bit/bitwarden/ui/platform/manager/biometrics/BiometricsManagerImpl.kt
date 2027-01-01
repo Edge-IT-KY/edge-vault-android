@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.bitwarden.annotation.OmitFromCoverage
 import com.bitwarden.ui.platform.resource.BitwardenString
+import com.x8bit.bitwarden.data.platform.manager.deviceUnlockAuthenticators
 import javax.crypto.Cipher
 
 /**
@@ -31,7 +32,7 @@ class BiometricsManagerImpl(
 
     override val biometricSupportStatus: BiometricSupportStatus
         get() = when {
-            canAuthenticate(Authenticators.BIOMETRIC_STRONG) -> {
+            canAuthenticate(deviceUnlockAuthenticators) -> {
                 BiometricSupportStatus.CLASS_3_SUPPORTED
             }
 
@@ -136,9 +137,13 @@ class BiometricsManagerImpl(
             ?.let {
                 promptInfoBuilder
                     .setDescription(activity.getString(BitwardenString.biometrics_direction))
-                    .setAllowedAuthenticators(Authenticators.BIOMETRIC_STRONG)
-                    .setNegativeButtonText(activity.getString(BitwardenString.cancel))
+                    .setAllowedAuthenticators(deviceUnlockAuthenticators)
                     .setConfirmationRequired(false)
+                // The prompt rejects a cancel button when the device credential is allowed.
+                if (deviceUnlockAuthenticators and Authenticators.DEVICE_CREDENTIAL == 0) {
+                    promptInfoBuilder
+                        .setNegativeButtonText(activity.getString(BitwardenString.cancel))
+                }
                 biometricPrompt.authenticate(
                     promptInfoBuilder.build(),
                     BiometricPrompt.CryptoObject(it),

@@ -6,7 +6,6 @@ import android.os.CancellationSignal
 import android.os.OutcomeReceiver
 import android.util.Log
 import androidx.annotation.RequiresApi
-import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.credentials.CredentialManager
 import androidx.credentials.exceptions.ClearCredentialException
@@ -36,6 +35,7 @@ import com.x8bit.bitwarden.data.credentials.manager.BitwardenCredentialManager
 import com.x8bit.bitwarden.data.credentials.manager.CredentialManagerPendingIntentManager
 import com.x8bit.bitwarden.data.credentials.model.GetCredentialsRequest
 import com.x8bit.bitwarden.data.credentials.util.EDGE_PASSKEY_LOG_TAG
+import com.x8bit.bitwarden.data.platform.manager.deviceUnlockAuthenticators
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -279,7 +279,7 @@ class CredentialProviderProcessorImpl(
     private fun buildPromptDataWithCipher(
         cipher: Cipher,
     ): BiometricPromptData = BiometricPromptData.Builder()
-        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        .setAllowedAuthenticators(deviceUnlockAuthenticators)
         .setCryptoObject(BiometricPrompt.CryptoObject(cipher))
         .build()
 }
