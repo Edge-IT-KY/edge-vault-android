@@ -3,9 +3,11 @@ package com.x8bit.bitwarden.ui.platform.feature.settings.exportvault
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.manager.file.FileManager
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.exporters.ExportFormat
+import com.bitwarden.policies.Policy
 import com.bitwarden.policies.PolicyType
 import com.bitwarden.ui.platform.base.BaseViewModelTest
 import com.bitwarden.ui.platform.resource.BitwardenString
@@ -51,7 +53,11 @@ class ExportVaultViewModelTest : BaseViewModelTest() {
         every { userStateFlow } returns mutableUserStateFlow
     }
 
+    private val mutableExportPolicyFlow = bufferedMutableSharedFlow<List<Policy>>()
     private val policyManager: PolicyManager = mockk {
+        every {
+            getActivePoliciesFlow(type = PolicyType.DISABLE_PERSONAL_VAULT_EXPORT)
+        } returns mutableExportPolicyFlow
         every {
             getActivePolicies(type = PolicyType.DISABLE_PERSONAL_VAULT_EXPORT)
         } returns emptyList()
@@ -100,6 +106,35 @@ class ExportVaultViewModelTest : BaseViewModelTest() {
             )
         }
         verify { authRepository.userStateFlow }
+    }
+
+    @Test
+    fun `policy updates should update policyPreventsExport`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.stateFlow.test {
+            assertEquals(DEFAULT_STATE, awaitItem())
+            mutableExportPolicyFlow.tryEmit(listOf(createMockSdkPolicy()))
+            assertEquals(DEFAULT_STATE.copy(policyPreventsExport = true), awaitItem())
+            mutableExportPolicyFlow.tryEmit(emptyList())
+            assertEquals(DEFAULT_STATE, awaitItem())
+        }
+    }
+
+    @Test
+    fun `ConfirmExportVaultClicked should not export when the policy has become active`() {
+        val password = "password"
+        coEvery {
+            authRepository.validatePassword(password = password)
+        } returns ValidatePasswordResult.Success(isValid = true)
+
+        val viewModel = createViewModel()
+        viewModel.trySendAction(ExportVaultAction.PasswordInputChanged(password))
+        mutableExportPolicyFlow.tryEmit(listOf(createMockSdkPolicy()))
+        viewModel.trySendAction(ExportVaultAction.ConfirmExportVaultClicked)
+
+        coVerify(exactly = 0) {
+            vaultRepository.exportVaultDataToString(any(), any())
+        }
     }
 
     @Test
@@ -814,7 +849,6 @@ class ExportVaultViewModelTest : BaseViewModelTest() {
 
         assertEquals(
             DEFAULT_STATE.copy(
-                exportData = exportData,
                 dialogState = ExportVaultState.DialogState.Error(
                     title = BitwardenString.an_error_has_occurred.asText(),
                     message = BitwardenString.export_vault_failure.asText(),
@@ -856,8 +890,18 @@ class ExportVaultViewModelTest : BaseViewModelTest() {
                     ExportVaultEvent.ShowSnackbar(BitwardenString.export_vault_success.asText()),
                     awaitItem(),
                 )
+                assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
             }
         }
+
+    @Test
+    fun `ExportLocationCancel should clear the export data`() {
+        val viewModel = createViewModel(DEFAULT_STATE.copy(exportData = "TestExportVaultData"))
+
+        viewModel.trySendAction(ExportVaultAction.ExportLocationCancel)
+
+        assertEquals(DEFAULT_STATE, viewModel.stateFlow.value)
+    }
 
     private fun createViewModel(
         initialState: ExportVaultState? = null,

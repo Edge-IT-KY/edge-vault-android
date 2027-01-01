@@ -70,8 +70,11 @@ fun ExportVaultScreen(
         { viewModel.trySendAction(ExportVaultAction.ExportLocationReceive(it)) }
     }
     val fileSaverLauncher = intentManager.getActivityResultLauncher { activityResult ->
-        intentManager.getFileDataFromActivityResult(activityResult)?.let {
-            exportVaultLocationReceived.invoke(it.uri)
+        val fileData = intentManager.getFileDataFromActivityResult(activityResult)
+        if (fileData != null) {
+            exportVaultLocationReceived.invoke(fileData.uri)
+        } else {
+            viewModel.trySendAction(ExportVaultAction.ExportLocationCancel)
         }
     }
     val snackbarHostState = rememberBitwardenSnackbarHostState()

@@ -109,23 +109,15 @@ class BiometricsManagerImpl(
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     when (errorCode) {
-                        BiometricPrompt.ERROR_HW_UNAVAILABLE,
-                        BiometricPrompt.ERROR_UNABLE_TO_PROCESS,
-                        BiometricPrompt.ERROR_TIMEOUT,
-                        BiometricPrompt.ERROR_NO_SPACE,
-                        BiometricPrompt.ERROR_CANCELED,
-                        BiometricPrompt.ERROR_VENDOR,
+                        BiometricPrompt.ERROR_NEGATIVE_BUTTON,
                         BiometricPrompt.ERROR_USER_CANCELED,
-                        BiometricPrompt.ERROR_NO_BIOMETRICS,
-                        BiometricPrompt.ERROR_HW_NOT_PRESENT,
-                        BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL,
-                            -> onError()
-
-                        BiometricPrompt.ERROR_NEGATIVE_BUTTON -> onCancel()
+                            -> onCancel()
 
                         BiometricPrompt.ERROR_LOCKOUT,
                         BiometricPrompt.ERROR_LOCKOUT_PERMANENT,
                             -> onLockOut()
+
+                        else -> onError()
                     }
                 }
 

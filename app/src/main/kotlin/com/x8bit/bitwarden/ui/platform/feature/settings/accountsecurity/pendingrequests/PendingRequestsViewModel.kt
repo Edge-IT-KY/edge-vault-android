@@ -162,10 +162,12 @@ class PendingRequestsViewModel @Inject constructor(
     ) {
         when (val result = action.authRequestsUpdatesResult) {
             is AuthRequestsUpdatesResult.Update -> {
-                val requests = result
+                // Only these are shown, so only these may be kept for "decline all".
+                val actionableRequests = result
                     .authRequests
                     .filterRespondedAndExpired(clock = clock)
                     .sortedByDescending { request -> request.creationDate }
+                val requests = actionableRequests
                     .map { request ->
                         PendingRequestsState.ViewState.Content.PendingLoginRequest(
                             fingerprintPhrase = request.fingerprint,
@@ -187,7 +189,7 @@ class PendingRequestsViewModel @Inject constructor(
                 } else {
                     mutableStateFlow.update {
                         it.copy(
-                            authRequests = result.authRequests,
+                            authRequests = actionableRequests,
                             viewState = PendingRequestsState.ViewState.Content(
                                 requests = requests,
                             ),

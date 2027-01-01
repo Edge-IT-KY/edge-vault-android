@@ -183,12 +183,28 @@ class ManageDevicesViewModel @Inject constructor(
                 result.authRequests.filterRespondedAndExpired(clock = clock)
             }
 
-            is AuthRequestsUpdatesResult.Error -> emptyList()
+            is AuthRequestsUpdatesResult.Error -> {
+                handleAuthRequestsError()
+                return
+            }
         }
         mutableStateFlow.update { it.copy(authRequests = filteredRequests.toImmutableList()) }
         // The device list is the only source that reports which device owns a pending request, so
         // it is re-read before the new list can be rendered against it.
         fetchAllDevices()
+    }
+
+    private fun handleAuthRequestsError() {
+        // A failed read does not mean there are no pending requests, so the list is not rendered.
+        // The earlier device read is canceled so that it cannot replace the error state.
+        devicesJob.cancel()
+        mutableStateFlow.update {
+            it.copy(
+                authRequests = persistentListOf(),
+                viewState = ManageDevicesState.ViewState.Error,
+                isRefreshing = false,
+            )
+        }
     }
 
     private fun handleGetDevicesResultReceived(
