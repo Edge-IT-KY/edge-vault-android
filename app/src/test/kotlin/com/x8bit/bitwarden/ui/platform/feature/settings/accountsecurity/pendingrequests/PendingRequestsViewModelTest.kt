@@ -158,7 +158,7 @@ class PendingRequestsViewModelTest : BaseViewModelTest() {
             ),
         )
         val expected = DEFAULT_STATE.copy(
-            authRequests = requestList,
+            authRequests = listOf(requestList[0]),
             viewState = PendingRequestsState.ViewState.Content(
                 requests = listOf(
                     PendingRequestsState.ViewState.Content.PendingLoginRequest(
@@ -330,9 +330,31 @@ class PendingRequestsViewModelTest : BaseViewModelTest() {
                 responseDate = fixedClock.instant(),
             ),
         )
+        val answeredRequest = authRequest2.copy(
+            id = "4",
+            responseDate = fixedClock.instant(),
+        )
+        val expiredRequest = authRequest2.copy(
+            id = "5",
+            creationDate = fixedClock.instant().minus(10, ChronoUnit.MINUTES),
+        )
+        every {
+            any<Instant>().toFormattedDateTimeStyle(
+                dateStyle = FormatStyle.SHORT,
+                timeStyle = FormatStyle.SHORT,
+                clock = fixedClock,
+            )
+        } returns "10/27/23, 12:00 PM"
         val viewModel = createViewModel()
         mutableAuthRequestsWithUpdatesFlow.tryEmit(
-            AuthRequestsUpdatesResult.Update(authRequests = listOf(authRequest1, authRequest2)),
+            AuthRequestsUpdatesResult.Update(
+                authRequests = listOf(
+                    authRequest1,
+                    authRequest2,
+                    answeredRequest,
+                    expiredRequest,
+                ),
+            ),
         )
         viewModel.trySendAction(PendingRequestsAction.DeclineAllRequestsConfirm)
 
@@ -349,6 +371,16 @@ class PendingRequestsViewModelTest : BaseViewModelTest() {
                 publicKey = "publicKey-3",
                 isApproved = false,
             )
+        }
+        listOf(answeredRequest, expiredRequest).forEach { hidden ->
+            coVerify(exactly = 0) {
+                authRepository.updateAuthRequest(
+                    requestId = hidden.id,
+                    masterPasswordHash = any(),
+                    publicKey = any(),
+                    isApproved = any(),
+                )
+            }
         }
     }
 
@@ -425,7 +457,7 @@ class PendingRequestsViewModelTest : BaseViewModelTest() {
             AuthRequestsUpdatesResult.Update(authRequests = requestList),
         )
         val expected = DEFAULT_STATE.copy(
-            authRequests = requestList,
+            authRequests = listOf(requestList[2], requestList[1]),
             viewState = PendingRequestsState.ViewState.Content(
                 requests = listOf(
                     PendingRequestsState.ViewState.Content.PendingLoginRequest(
