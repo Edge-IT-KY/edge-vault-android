@@ -30,6 +30,7 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -193,12 +194,60 @@ class ManageDevicesViewModelTest : BaseViewModelTest() {
     }
 
     @Test
-    fun `AuthRequestsResultReceive with error should still render with an empty request list`() {
+    fun `AuthRequestsResultReceive with error should show error state`() {
         val viewModel = createViewModel()
+
         mutableAuthRequestsWithUpdatesFlow.tryEmit(
             AuthRequestsUpdatesResult.Error(error = Throwable()),
         )
+
+        assertEquals(
+            DEFAULT_STATE.copy(viewState = ManageDevicesState.ViewState.Error),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) { authRepository.getDevices() }
+    }
+
+    @Test
+    fun `AuthRequestsResultReceive with error after content should recover on next update`() {
+        val viewModel = createViewModel()
+        mutableAuthRequestsWithUpdatesFlow.tryEmit(
+            AuthRequestsUpdatesResult.Update(authRequests = emptyList()),
+        )
+        viewModel.trySendAction(ManageDevicesAction.RefreshPull)
+
+        mutableAuthRequestsWithUpdatesFlow.tryEmit(
+            AuthRequestsUpdatesResult.Error(error = Throwable()),
+        )
+        assertEquals(
+            DEFAULT_STATE.copy(viewState = ManageDevicesState.ViewState.Error),
+            viewModel.stateFlow.value,
+        )
+
+        mutableAuthRequestsWithUpdatesFlow.tryEmit(
+            AuthRequestsUpdatesResult.Update(authRequests = emptyList()),
+        )
         assertEquals(EMPTY_CONTENT_STATE, viewModel.stateFlow.value)
+    }
+
+    @Test
+    fun `earlier device read should not replace the error state of a failed request read`() {
+        val deferredDevices = CompletableDeferred<GetDevicesResult>()
+        coEvery { authRepository.getDevices() } coAnswers { deferredDevices.await() }
+        val viewModel = createViewModel()
+        mutableAuthRequestsWithUpdatesFlow.tryEmit(
+            AuthRequestsUpdatesResult.Update(authRequests = emptyList()),
+        )
+
+        mutableAuthRequestsWithUpdatesFlow.tryEmit(
+            AuthRequestsUpdatesResult.Error(error = Throwable()),
+        )
+        deferredDevices.complete(GetDevicesResult.Success(emptyList()))
+
+        assertEquals(
+            DEFAULT_STATE.copy(viewState = ManageDevicesState.ViewState.Error),
+            viewModel.stateFlow.value,
+        )
     }
 
     @Test
