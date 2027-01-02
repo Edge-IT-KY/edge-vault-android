@@ -336,9 +336,12 @@ class GeneratorViewModel @Inject constructor(
             }
 
             is GeneratorState.MainType.Username -> {
-                generatorRepository.emitGeneratorResult(
-                    GeneratorResult.Username(state.generatedText),
-                )
+                // The placeholder is not a username, so leave the caller's field as it was.
+                if (state.generatedText != NO_GENERATED_TEXT) {
+                    generatorRepository.emitGeneratorResult(
+                        GeneratorResult.Username(state.generatedText),
+                    )
+                }
             }
         }
         sendEvent(GeneratorEvent.NavigateBack)
@@ -732,7 +735,10 @@ class GeneratorViewModel @Inject constructor(
             GeneratorEvent.NavigateToAddLogin(
                 initialData = when (state.selectedType.mainTypeOption) {
                     GeneratorState.MainTypeOption.USERNAME -> {
-                        VaultAddEditType.AddItem.InitialData.Username(value = state.generatedText)
+                        VaultAddEditType.AddItem.InitialData.Username(
+                            value = state.generatedText.takeUnless { it == NO_GENERATED_TEXT }
+                                .orEmpty(),
+                        )
                     }
 
                     GeneratorState.MainTypeOption.PASSWORD,
