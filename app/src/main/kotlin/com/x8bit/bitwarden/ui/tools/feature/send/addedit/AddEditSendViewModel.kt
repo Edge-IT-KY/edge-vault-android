@@ -903,6 +903,12 @@ class AddEditSendViewModel @Inject constructor(
                     ),
                 )
             }
+            // A choice the user can no longer see must not be submitted.
+            val submittedContent = if (state.shouldHideEmailAddressToggle) {
+                content.copy(common = content.common.copy(isHideEmailChecked = false))
+            } else {
+                content
+            }
             viewModelScope.launch {
                 when (val addSendType = state.addEditSendType) {
                     // A copy is saved as a brand new Send, leaving the original untouched.
@@ -912,7 +918,7 @@ class AddEditSendViewModel @Inject constructor(
                         val fileType = content
                             .selectedType as? AddEditSendState.ViewState.Content.SendType.File
                         val result = vaultRepo.createSend(
-                            sendView = content.toSendView(clock),
+                            sendView = submittedContent.toSendView(clock),
                             fileUri = fileType?.uri,
                         )
                         sendAction(AddEditSendAction.Internal.CreateSendResultReceive(result))
@@ -921,7 +927,7 @@ class AddEditSendViewModel @Inject constructor(
                     is AddEditSendType.EditItem -> {
                         val result = vaultRepo.updateSend(
                             sendId = addSendType.sendItemId,
-                            sendView = content.toSendView(clock),
+                            sendView = submittedContent.toSendView(clock),
                         )
                         sendAction(AddEditSendAction.Internal.UpdateSendResultReceive(result))
                     }
