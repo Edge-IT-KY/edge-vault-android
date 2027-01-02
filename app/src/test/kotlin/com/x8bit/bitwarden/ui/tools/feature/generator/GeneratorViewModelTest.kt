@@ -342,6 +342,28 @@ class GeneratorViewModelTest : BaseViewModelTest() {
         }
     }
 
+    @Test
+    fun `SaveClick without a generated username should only emit NavigateBack`() = runTest {
+        saveBlankCatchAllOptions()
+        turbineScope {
+            val viewModel = createViewModel(
+                state = createCatchAllEmailState(generatedText = "-", domain = ""),
+            )
+            assertEquals("-", viewModel.stateFlow.value.generatedText)
+            val eventTurbine = viewModel
+                .eventFlow
+                .testIn(backgroundScope)
+            val generatorResultTurbine = fakeGeneratorRepository
+                .generatorResultFlow
+                .testIn(backgroundScope)
+
+            viewModel.trySendAction(GeneratorAction.SaveClick)
+
+            assertEquals(GeneratorEvent.NavigateBack, eventTurbine.awaitItem())
+            generatorResultTurbine.expectNoEvents()
+        }
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `RegenerateClick action for password state updates generatedText and saves password generation options on successful password generation`() =
@@ -633,6 +655,26 @@ class GeneratorViewModelTest : BaseViewModelTest() {
                         initialData = VaultAddEditType.AddItem.InitialData.Username(
                             value = viewModel.stateFlow.value.generatedText,
                         ),
+                    ),
+                    awaitItem(),
+                )
+            }
+        }
+
+    @Test
+    fun `CreateLoginClick without a generated username should pass a blank Username`() =
+        runTest {
+            saveBlankCatchAllOptions()
+            val viewModel = createViewModel(
+                state = createCatchAllEmailState(generatedText = "-", domain = ""),
+            )
+            assertEquals("-", viewModel.stateFlow.value.generatedText)
+
+            viewModel.eventFlow.test {
+                viewModel.trySendAction(GeneratorAction.CreateLoginClick)
+                assertEquals(
+                    GeneratorEvent.NavigateToAddLogin(
+                        initialData = VaultAddEditType.AddItem.InitialData.Username(value = ""),
                     ),
                     awaitItem(),
                 )
@@ -2718,6 +2760,17 @@ class GeneratorViewModelTest : BaseViewModelTest() {
             currentEmailAddress = "currentEmail",
             shouldShowCoachMarkTour = true,
         )
+
+    /** A blank domain leaves the catch-all type with only the placeholder to show. */
+    private fun saveBlankCatchAllOptions() {
+        fakeGeneratorRepository.saveUsernameGenerationOptions(
+            UsernameGenerationOptions(
+                type = UsernameGenerationOptions.UsernameType.CATCH_ALL_EMAIL,
+                catchAllEmailDomain = "",
+                simpleLoginSelfHostServerUrl = "",
+            ),
+        )
+    }
 
     private fun createRandomWordState(
         generatedText: String = "defaultRandomWord",
