@@ -949,6 +949,31 @@ class GeneratorViewModelTest : BaseViewModelTest() {
         }
 
     @Test
+    fun `MainTypeOptionSelect USERNAME should not keep the password when generation fails`() =
+        runTest {
+            fakeGeneratorRepository.saveUsernameGenerationOptions(
+                UsernameGenerationOptions(
+                    type = UsernameGenerationOptions.UsernameType.FORWARDED_EMAIL_ALIAS,
+                    serviceType = UsernameGenerationOptions.ForwardedEmailServiceType.DUCK_DUCK_GO,
+                    duckDuckGoApiKey = "apiKey",
+                ),
+            )
+            fakeGeneratorRepository.setMockGenerateForwardedServiceResult(
+                GeneratedForwardedServiceUsernameResult.InvalidRequest(
+                    message = null,
+                    error = Throwable("Fail"),
+                ),
+            )
+            val viewModel = createViewModel()
+
+            viewModel.trySendAction(
+                GeneratorAction.MainTypeOptionSelect(GeneratorState.MainTypeOption.USERNAME),
+            )
+
+            assertEquals("-", viewModel.stateFlow.value.generatedText)
+        }
+
+    @Test
     fun `UsernameTypeOptionSelect PLUS_ADDRESSED_EMAIL should switch to PlusAddressedEmail type`() =
         runTest {
             val viewModel = createViewModel(initialUsernameState)
