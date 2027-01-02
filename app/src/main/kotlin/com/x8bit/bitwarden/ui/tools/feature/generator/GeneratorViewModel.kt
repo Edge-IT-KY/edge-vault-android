@@ -1541,7 +1541,15 @@ class GeneratorViewModel @Inject constructor(
     ) {
         val currentSelectedType = state.selectedType
         val updatedMainType = block(currentSelectedType) ?: return
-        mutableStateFlow.update { it.copy(selectedType = updatedMainType) }
+        val isNewMainType =
+            updatedMainType.mainTypeOption != currentSelectedType.mainTypeOption
+        mutableStateFlow.update {
+            it.copy(
+                selectedType = updatedMainType,
+                // A value made for one type must not be shown, copied or saved as another.
+                generatedText = if (isNewMainType) NO_GENERATED_TEXT else it.generatedText,
+            )
+        }
 
         generateTextJob.cancel()
         generateTextJob = viewModelScope.launch {
