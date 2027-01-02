@@ -807,6 +807,24 @@ class AddEditSendViewModel @Inject constructor(
                 return@onContent
             }
 
+            // A password protected Send needs a password unless an existing one is being kept.
+            if (content.common.sendAuth is SendAuth.Password &&
+                content.common.passwordInput.isBlank() &&
+                !content.common.hasPassword
+            ) {
+                mutableStateFlow.update {
+                    it.copy(
+                        dialogState = AddEditSendState.DialogState.Error(
+                            title = BitwardenString.an_error_has_occurred.asText(),
+                            message = BitwardenString.validation_field_required.asText(
+                                BitwardenString.password.asText(),
+                            ),
+                        ),
+                    )
+                }
+                return@onContent
+            }
+
             // Validate email authentication if EMAIL auth type is selected
             if (content.common.sendAuth is SendAuth.Email) {
                 val nonBlankEmails = content.common.sendAuth.emails.filter { it.value.isNotBlank() }
