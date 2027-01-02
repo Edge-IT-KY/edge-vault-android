@@ -34,6 +34,7 @@ import com.x8bit.bitwarden.data.credentials.manager.CredentialProviderRequestMan
 import com.x8bit.bitwarden.data.credentials.manager.model.CredentialProviderRequest
 import com.x8bit.bitwarden.data.platform.manager.AppResumeManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
+import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.garbage.GarbageCollectionManager
 import com.x8bit.bitwarden.data.platform.manager.model.AppResumeScreenData
@@ -85,6 +86,7 @@ class MainViewModel @Inject constructor(
     private val garbageCollectionManager: GarbageCollectionManager,
     private val credentialProviderRequestManager: CredentialProviderRequestManager,
     private val shareManager: ShareManager,
+    private val policyManager: PolicyManager,
     private val settingsRepository: SettingsRepository,
     private val featureFlagManager: FeatureFlagManager,
     private val vaultRepository: VaultRepository,
@@ -339,7 +341,10 @@ class MainViewModel @Inject constructor(
         val passwordlessRequestData = intent.getPasswordlessRequestDataIntentOrNull()
         val autofillSaveItem = intent.getAutofillSaveItemOrNull()
         val autofillSelectionData = intent.getAutofillSelectionDataOrNull()
-        val shareData = shareManager.getShareDataOrNull(intent = intent)
+        // Shared content is only used to create a Send, so it is ignored while Send is off.
+        val shareData = shareManager
+            .getShareDataOrNull(intent = intent)
+            ?.takeUnless { policyManager.getEffectiveSendPolicy().disableSend }
         val totpData: TotpData? =
             // First grab TOTP URI directly from the intent data:
             intent.getTotpDataOrNull()

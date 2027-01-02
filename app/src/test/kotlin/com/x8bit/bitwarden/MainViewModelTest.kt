@@ -58,6 +58,7 @@ import com.x8bit.bitwarden.data.credentials.model.GetCredentialsRequest
 import com.x8bit.bitwarden.data.credentials.model.ProviderGetPasswordCredentialRequest
 import com.x8bit.bitwarden.data.platform.manager.AppResumeManager
 import com.x8bit.bitwarden.data.platform.manager.FeatureFlagManager
+import com.x8bit.bitwarden.data.platform.manager.PolicyManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManager
 import com.x8bit.bitwarden.data.platform.manager.SpecialCircumstanceManagerImpl
 import com.x8bit.bitwarden.data.platform.manager.garbage.GarbageCollectionManager
@@ -162,6 +163,9 @@ class MainViewModelTest : BaseViewModelTest() {
     }
     private val shareManager: ShareManager = mockk {
         every { getShareDataOrNull(any()) } returns null
+    }
+    private val policyManager: PolicyManager = mockk {
+        every { getEffectiveSendPolicy().disableSend } returns false
     }
     private val savedStateHandle = SavedStateHandle()
 
@@ -507,6 +511,22 @@ class MainViewModelTest : BaseViewModelTest() {
 
     @Suppress("MaxLineLength")
     @Test
+    fun `on ReceiveFirstIntent with share data and Send disabled should not set a special circumstance`() {
+        every { policyManager.getEffectiveSendPolicy().disableSend } returns true
+        val viewModel = createViewModel()
+        val mockIntent = createMockIntent()
+        every { shareManager.getShareDataOrNull(mockIntent) } returns mockk<ShareData>()
+
+        viewModel.trySendAction(
+            MainAction.ReceiveFirstIntent(
+                intent = mockIntent,
+            ),
+        )
+        assertNull(specialCircumstanceManager.specialCircumstance)
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
     fun `on ReceiveFirstIntent with share data should set the special circumstance to ShareNewSend`() {
         val viewModel = createViewModel()
         val mockIntent = createMockIntent()
@@ -729,6 +749,22 @@ class MainViewModelTest : BaseViewModelTest() {
             ),
             specialCircumstanceManager.specialCircumstance,
         )
+    }
+
+    @Suppress("MaxLineLength")
+    @Test
+    fun `on ReceiveNewIntent with share data and Send disabled should not set a special circumstance`() {
+        every { policyManager.getEffectiveSendPolicy().disableSend } returns true
+        val viewModel = createViewModel()
+        val mockIntent = createMockIntent()
+        every { shareManager.getShareDataOrNull(mockIntent) } returns mockk<ShareData>()
+
+        viewModel.trySendAction(
+            MainAction.ReceiveNewIntent(
+                intent = mockIntent,
+            ),
+        )
+        assertNull(specialCircumstanceManager.specialCircumstance)
     }
 
     @Suppress("MaxLineLength")
@@ -1380,6 +1416,7 @@ class MainViewModelTest : BaseViewModelTest() {
         garbageCollectionManager = garbageCollectionManager,
         credentialProviderRequestManager = credentialProviderRequestManager,
         shareManager = shareManager,
+        policyManager = policyManager,
         settingsRepository = settingsRepository,
         featureFlagManager = featureFlagManager,
         vaultRepository = vaultRepository,
