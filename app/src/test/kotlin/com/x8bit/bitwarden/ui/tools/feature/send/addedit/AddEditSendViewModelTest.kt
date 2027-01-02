@@ -8,6 +8,7 @@ import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.network.model.SendAccessTypeJson
+import com.bitwarden.network.model.SendTypeJson
 import com.bitwarden.send.SendType
 import com.bitwarden.send.SendView
 import com.bitwarden.ui.platform.base.BaseViewModelTest
@@ -1167,6 +1168,62 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         coVerify(exactly = 1) {
             vaultRepository.createSend(sendView = mockSendView, fileUri = null)
         }
+    }
+
+    @Test
+    fun `SaveClick with a type the policy does not allow should show error dialog`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(name = "test"),
+        )
+        val viewModel = createViewModelWithTypePolicy(
+            viewState = viewState,
+            allowedSendTypes = listOf(SendTypeJson.FILE),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                viewState = viewState,
+                isSendControlsEnabled = true,
+                allowedSendTypes = listOf(SendTypeJson.FILE),
+                dialogState = AddEditSendState.DialogState.Error(
+                    title = BitwardenString.organization_policy_restriction.asText(),
+                    message = BitwardenString
+                        .your_organization_does_not_allow_this_send_type
+                        .asText(),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `SaveClick with a type the policy allows should save`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(name = "test"),
+        )
+        val mockSendView = stubCreateSend(viewState = viewState)
+        val viewModel = createViewModelWithTypePolicy(
+            viewState = viewState,
+            allowedSendTypes = listOf(SendTypeJson.TEXT),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = mockSendView, fileUri = null)
+        }
+    }
+
+    private fun createViewModelWithTypePolicy(
+        viewState: AddEditSendState.ViewState.Content,
+        allowedSendTypes: List<SendTypeJson>,
+    ): AddEditSendViewModel {
+        mutableSendControlsFlagFlow.value = true
+        mutableEffectiveSendPolicyFlow.value =
+            DEFAULT_EFFECTIVE_SEND_POLICY.copy(allowedSendTypes = allowedSendTypes)
+        return createViewModel(DEFAULT_STATE.copy(viewState = viewState))
     }
 
     /**
