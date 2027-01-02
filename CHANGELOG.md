@@ -5,6 +5,10 @@ The Edge IT version is listed first, followed by the upstream Bitwarden release 
 The app's own `versionName` stays at the upstream number, because the server uses it to check
 client compatibility.
 
+## 0.5.20 (2027-01-02), based on upstream v2026.11.1-bwpm
+
+- Reliability fixes.
+
 ## 0.5.19 (2027-01-01), based on upstream v2026.11.1-bwpm
 
 - Unlock with the phone’s screen lock.
