@@ -8,6 +8,7 @@ import com.bitwarden.core.data.repository.model.DataState
 import com.bitwarden.core.data.repository.util.bufferedMutableSharedFlow
 import com.bitwarden.data.repository.model.Environment
 import com.bitwarden.network.model.SendAccessTypeJson
+import com.bitwarden.network.model.SendTypeJson
 import com.bitwarden.send.SendType
 import com.bitwarden.send.SendView
 import com.bitwarden.ui.platform.base.BaseViewModelTest
@@ -704,6 +705,8 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
             val viewModel = createViewModel(
                 addEditSendType = AddEditSendType.CopyItem(sendItemId = sendId),
             )
+            // The original password cannot be carried over, so the copy needs a new one.
+            viewModel.trySendAction(AddEditSendAction.AuthPasswordChange("password"))
             val content = viewModel.stateFlow.value.viewState as AddEditSendState.ViewState.Content
             val createdSendView = mockk<SendView>()
             every { content.toSendView(clock) } returns createdSendView
@@ -720,6 +723,68 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
                 vaultRepository.updateSend(sendId = any(), sendView = any())
             }
         }
+
+    @Test
+    fun `SaveClick should not submit a Hide email choice that the policy has hidden`() {
+        mutableSendControlsFlagFlow.value = true
+        mutableEffectiveSendPolicyFlow.value =
+            DEFAULT_EFFECTIVE_SEND_POLICY.copy(disableHideEmail = true)
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                isHideEmailChecked = true,
+                isHideEmailAddressEnabled = false,
+            ),
+        )
+        val submittedViewState = viewState.copy(
+            common = viewState.common.copy(isHideEmailChecked = false),
+        )
+        val sendView = mockk<SendView>()
+        every { submittedViewState.toSendView(clock) } returns sendView
+        coEvery {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        } returns CreateSendResult.Error(message = null, error = null)
+        val viewModel = createViewModel(
+            DEFAULT_STATE.copy(isSendControlsEnabled = true, viewState = viewState),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        }
+    }
+
+    @Test
+    fun `SaveClick should submit a Hide email choice that is still shown`() {
+        mutableSendControlsFlagFlow.value = false
+        mutableEffectiveSendPolicyFlow.value =
+            DEFAULT_EFFECTIVE_SEND_POLICY.copy(disableHideEmail = true)
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                isHideEmailChecked = true,
+                isHideEmailAddressEnabled = false,
+            ),
+        )
+        val submittedViewState = viewState.copy(
+            common = viewState.common.copy(isHideEmailChecked = true),
+        )
+        val sendView = mockk<SendView>()
+        every { submittedViewState.toSendView(clock) } returns sendView
+        coEvery {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        } returns CreateSendResult.Error(message = null, error = null)
+        val viewModel = createViewModel(
+            DEFAULT_STATE.copy(isSendControlsEnabled = false, viewState = viewState),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        }
+    }
 
     @Test
     fun `initial state should read from saved state when present`() {
@@ -968,6 +1033,55 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     }
 
     @Test
+    fun `SaveClick with PASSWORD auth type and no password should show error dialog`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                sendAuth = SendAuth.Password,
+                passwordInput = " ",
+            ),
+        )
+        val initialState = DEFAULT_STATE.copy(viewState = viewState)
+        val viewModel = createViewModel(initialState)
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        assertEquals(
+            initialState.copy(
+                dialogState = AddEditSendState.DialogState.Error(
+                    title = BitwardenString.an_error_has_occurred.asText(),
+                    message = BitwardenString.validation_field_required.asText(
+                        BitwardenString.password.asText(),
+                    ),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+        coVerify(exactly = 0) {
+            vaultRepository.createSend(sendView = any(), fileUri = any())
+        }
+    }
+
+    @Test
+    fun `SaveClick with an existing password and no new one should save`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                sendAuth = SendAuth.Password,
+                hasPassword = true,
+            ),
+        )
+        val mockSendView = stubCreateSend(viewState = viewState)
+        val viewModel = createViewModel(DEFAULT_STATE.copy(viewState = viewState))
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = mockSendView, fileUri = null)
+        }
+    }
+
+    @Test
     fun `SaveClick with EMAIL auth type and blank emails should show error dialog`() {
         val viewState = DEFAULT_VIEW_STATE.copy(
             common = DEFAULT_COMMON_STATE.copy(
@@ -1154,7 +1268,11 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
     @Test
     fun `SaveClick should skip domain validation for other access types`() {
         val viewState = DEFAULT_VIEW_STATE.copy(
-            common = DEFAULT_COMMON_STATE.copy(name = "test", sendAuth = SendAuth.Password),
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                sendAuth = SendAuth.Password,
+                passwordInput = "password",
+            ),
         )
         val mockSendView = stubCreateSend(viewState = viewState)
         val viewModel = createViewModelWithDomainPolicy(
@@ -1167,6 +1285,62 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         coVerify(exactly = 1) {
             vaultRepository.createSend(sendView = mockSendView, fileUri = null)
         }
+    }
+
+    @Test
+    fun `SaveClick with a type the policy does not allow should show error dialog`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(name = "test"),
+        )
+        val viewModel = createViewModelWithTypePolicy(
+            viewState = viewState,
+            allowedSendTypes = listOf(SendTypeJson.FILE),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        assertEquals(
+            DEFAULT_STATE.copy(
+                viewState = viewState,
+                isSendControlsEnabled = true,
+                allowedSendTypes = listOf(SendTypeJson.FILE),
+                dialogState = AddEditSendState.DialogState.Error(
+                    title = BitwardenString.organization_policy_restriction.asText(),
+                    message = BitwardenString
+                        .your_organization_does_not_allow_this_send_type
+                        .asText(),
+                ),
+            ),
+            viewModel.stateFlow.value,
+        )
+    }
+
+    @Test
+    fun `SaveClick with a type the policy allows should save`() {
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(name = "test"),
+        )
+        val mockSendView = stubCreateSend(viewState = viewState)
+        val viewModel = createViewModelWithTypePolicy(
+            viewState = viewState,
+            allowedSendTypes = listOf(SendTypeJson.TEXT),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = mockSendView, fileUri = null)
+        }
+    }
+
+    private fun createViewModelWithTypePolicy(
+        viewState: AddEditSendState.ViewState.Content,
+        allowedSendTypes: List<SendTypeJson>,
+    ): AddEditSendViewModel {
+        mutableSendControlsFlagFlow.value = true
+        mutableEffectiveSendPolicyFlow.value =
+            DEFAULT_EFFECTIVE_SEND_POLICY.copy(allowedSendTypes = allowedSendTypes)
+        return createViewModel(DEFAULT_STATE.copy(viewState = viewState))
     }
 
     /**

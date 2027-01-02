@@ -336,9 +336,12 @@ class GeneratorViewModel @Inject constructor(
             }
 
             is GeneratorState.MainType.Username -> {
-                generatorRepository.emitGeneratorResult(
-                    GeneratorResult.Username(state.generatedText),
-                )
+                // The placeholder is not a username, so leave the caller's field as it was.
+                if (state.generatedText != NO_GENERATED_TEXT) {
+                    generatorRepository.emitGeneratorResult(
+                        GeneratorResult.Username(state.generatedText),
+                    )
+                }
             }
         }
         sendEvent(GeneratorEvent.NavigateBack)
@@ -732,7 +735,10 @@ class GeneratorViewModel @Inject constructor(
             GeneratorEvent.NavigateToAddLogin(
                 initialData = when (state.selectedType.mainTypeOption) {
                     GeneratorState.MainTypeOption.USERNAME -> {
-                        VaultAddEditType.AddItem.InitialData.Username(value = state.generatedText)
+                        VaultAddEditType.AddItem.InitialData.Username(
+                            value = state.generatedText.takeUnless { it == NO_GENERATED_TEXT }
+                                .orEmpty(),
+                        )
                     }
 
                     GeneratorState.MainTypeOption.PASSWORD,
@@ -903,7 +909,8 @@ class GeneratorViewModel @Inject constructor(
                 val type = generatorRepository.getUsernameGenerationOptions().usernameType
                 loadUsernameOptions(
                     selectedType = GeneratorState.MainType.Username(selectedType = type),
-                    forceRegeneration = true,
+                    // Types that call an external service only generate on request.
+                    forceRegeneration = type !is ForwardedEmailAlias,
                 )
             }
         }
@@ -1541,7 +1548,15 @@ class GeneratorViewModel @Inject constructor(
     ) {
         val currentSelectedType = state.selectedType
         val updatedMainType = block(currentSelectedType) ?: return
-        mutableStateFlow.update { it.copy(selectedType = updatedMainType) }
+        val isNewMainType =
+            updatedMainType.mainTypeOption != currentSelectedType.mainTypeOption
+        mutableStateFlow.update {
+            it.copy(
+                selectedType = updatedMainType,
+                // A value made for one type must not be shown, copied or saved as another.
+                generatedText = if (isNewMainType) NO_GENERATED_TEXT else it.generatedText,
+            )
+        }
 
         generateTextJob.cancel()
         generateTextJob = viewModelScope.launch {

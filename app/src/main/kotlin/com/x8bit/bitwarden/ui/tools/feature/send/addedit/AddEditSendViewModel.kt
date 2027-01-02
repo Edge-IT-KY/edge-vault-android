@@ -51,6 +51,7 @@ import com.x8bit.bitwarden.ui.tools.feature.send.addedit.util.toSendName
 import com.x8bit.bitwarden.ui.tools.feature.send.addedit.util.toSendType
 import com.x8bit.bitwarden.ui.tools.feature.send.addedit.util.toSendView
 import com.x8bit.bitwarden.ui.tools.feature.send.model.SendItemType
+import com.x8bit.bitwarden.ui.tools.feature.send.util.toSendItemType
 import com.x8bit.bitwarden.ui.tools.feature.send.util.toSendUrl
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -506,6 +507,21 @@ class AddEditSendViewModel @Inject constructor(
     }
 
     /**
+     * Whether the SendControls policy allows a Send of [selectedType] to be saved. No type list
+     * means there is no restriction.
+     */
+    private fun AddEditSendState.isSendTypeAllowed(
+        selectedType: AddEditSendState.ViewState.Content.SendType,
+    ): Boolean {
+        val allowed = allowedSendTypes.takeIf { isSendControlsEnabled } ?: return true
+        val itemType = when (selectedType) {
+            is AddEditSendState.ViewState.Content.SendType.File -> SendItemType.FILE
+            is AddEditSendState.ViewState.Content.SendType.Text -> SendItemType.TEXT
+        }
+        return allowed.any { it.toSendItemType() == itemType }
+    }
+
+    /**
      * Returns the error to show when any of [emails] falls outside the recipient domains the
      * SendControls policy allows, or `null` when every recipient is acceptable.
      */
@@ -807,6 +823,24 @@ class AddEditSendViewModel @Inject constructor(
                 return@onContent
             }
 
+            // A password protected Send needs a password unless an existing one is being kept.
+            if (content.common.sendAuth is SendAuth.Password &&
+                content.common.passwordInput.isBlank() &&
+                !content.common.hasPassword
+            ) {
+                mutableStateFlow.update {
+                    it.copy(
+                        dialogState = AddEditSendState.DialogState.Error(
+                            title = BitwardenString.an_error_has_occurred.asText(),
+                            message = BitwardenString.validation_field_required.asText(
+                                BitwardenString.password.asText(),
+                            ),
+                        ),
+                    )
+                }
+                return@onContent
+            }
+
             // Validate email authentication if EMAIL auth type is selected
             if (content.common.sendAuth is SendAuth.Email) {
                 val nonBlankEmails = content.common.sendAuth.emails.filter { it.value.isNotBlank() }
@@ -843,6 +877,21 @@ class AddEditSendViewModel @Inject constructor(
                     mutableStateFlow.update { it.copy(dialogState = error) }
                     return@onContent
                 }
+            }
+
+            // The policy can change while this screen is open, so the type is checked here too.
+            if (!state.isSendTypeAllowed(content.selectedType)) {
+                mutableStateFlow.update {
+                    it.copy(
+                        dialogState = AddEditSendState.DialogState.Error(
+                            title = BitwardenString.organization_policy_restriction.asText(),
+                            message = BitwardenString
+                                .your_organization_does_not_allow_this_send_type
+                                .asText(),
+                        ),
+                    )
+                }
+                return@onContent
             }
 
             (content.selectedType as? AddEditSendState.ViewState.Content.SendType.File)
@@ -903,6 +952,12 @@ class AddEditSendViewModel @Inject constructor(
                     ),
                 )
             }
+            // A choice the user can no longer see must not be submitted.
+            val submittedContent = if (state.shouldHideEmailAddressToggle) {
+                content.copy(common = content.common.copy(isHideEmailChecked = false))
+            } else {
+                content
+            }
             viewModelScope.launch {
                 when (val addSendType = state.addEditSendType) {
                     // A copy is saved as a brand new Send, leaving the original untouched.
@@ -912,7 +967,7 @@ class AddEditSendViewModel @Inject constructor(
                         val fileType = content
                             .selectedType as? AddEditSendState.ViewState.Content.SendType.File
                         val result = vaultRepo.createSend(
-                            sendView = content.toSendView(clock),
+                            sendView = submittedContent.toSendView(clock),
                             fileUri = fileType?.uri,
                         )
                         sendAction(AddEditSendAction.Internal.CreateSendResultReceive(result))
@@ -921,7 +976,7 @@ class AddEditSendViewModel @Inject constructor(
                     is AddEditSendType.EditItem -> {
                         val result = vaultRepo.updateSend(
                             sendId = addSendType.sendItemId,
-                            sendView = content.toSendView(clock),
+                            sendView = submittedContent.toSendView(clock),
                         )
                         sendAction(AddEditSendAction.Internal.UpdateSendResultReceive(result))
                     }
@@ -1045,7 +1100,7 @@ class AddEditSendViewModel @Inject constructor(
  * @property allowedDomains The allowed recipient email domains as a comma-separated list, sourced
  * from [EffectiveSendPolicy.allowedDomains].
  * @property allowedSendTypes The types of Sends that are allowed to be created, sourced from
- * [EffectiveSendPolicy.allowedSendTypes]. Currently unused by the UI.
+ * [EffectiveSendPolicy.allowedSendTypes]. Checked when saving.
  * @property deletionHours The enforced Send deletion window in hours, sourced from
  * [EffectiveSendPolicy.deletionHours]. Currently unused by the UI.
  * @property whoCanAccess The access type Sends are restricted to, sourced from

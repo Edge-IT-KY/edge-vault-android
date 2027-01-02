@@ -620,11 +620,44 @@ class AddEditSendScreenTest : BitwardenComposeTest() {
             .assertIsDisplayed()
     }
 
+    @Test
+    fun `deletion date chooser should display the option matching the deletion date`() {
+        listOf(
+            "2023-10-27T13:00:00Z" to "1 hour",
+            "2023-10-28T12:00:00Z" to "1 day",
+            "2023-11-26T12:00:00Z" to "30 days",
+        )
+            .forEach { (deletionDate, label) ->
+                mutableStateFlow.update {
+                    it.copy(
+                        viewState = DEFAULT_VIEW_STATE.copy(
+                            common = DEFAULT_COMMON_STATE.copy(
+                                deletionDate = Instant.parse(deletionDate),
+                            ),
+                        ),
+                    )
+                }
+
+                composeTestRule
+                    .onNodeWithText(text = label)
+                    .performScrollTo()
+                    .assertIsDisplayed()
+            }
+    }
+
     @Suppress("MaxLineLength")
     @Test
     fun `deletion date chooser should open its options when send controls is disabled`() {
         mutableStateFlow.update {
-            it.copy(isSendControlsEnabled = false, deletionHours = 168)
+            it.copy(
+                isSendControlsEnabled = false,
+                deletionHours = 168,
+                viewState = DEFAULT_VIEW_STATE.copy(
+                    common = DEFAULT_COMMON_STATE.copy(
+                        deletionDate = Instant.parse("2023-11-03T12:00:00Z"),
+                    ),
+                ),
+            )
         }
 
         composeTestRule
