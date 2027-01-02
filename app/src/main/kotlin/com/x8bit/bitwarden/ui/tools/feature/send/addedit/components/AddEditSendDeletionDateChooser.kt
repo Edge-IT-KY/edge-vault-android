@@ -3,12 +3,11 @@ package com.x8bit.bitwarden.ui.tools.feature.send.addedit.components
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.bitwarden.core.data.util.toFormattedDateTimeStyle
 import com.bitwarden.ui.platform.components.dropdown.BitwardenMultiSelectButton
 import com.bitwarden.ui.platform.components.model.CardStyle
 import com.bitwarden.ui.platform.composition.LocalClock
@@ -18,6 +17,7 @@ import com.bitwarden.ui.util.asText
 import kotlinx.collections.immutable.toImmutableList
 import java.time.Clock
 import java.time.Instant
+import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -25,6 +25,8 @@ import kotlin.time.Duration.Companion.hours
 /**
  * Displays UX for choosing deletion date of a send.
  *
+ * @param deletionDate The deletion date that will be saved. The displayed selection is derived
+ * from it, so that the two cannot disagree.
  * @param enforcedDeletionHours The deletion window enforced by the SendControls policy, or `null`
  * when no deletion date is enforced. When enforced, the matching option is selected and the button
  * is locked.
@@ -35,6 +37,7 @@ import kotlin.time.Duration.Companion.hours
  */
 @Composable
 fun AddEditSendDeletionDateChooser(
+    deletionDate: Instant,
     enforcedDeletionHours: Int?,
     onDateSelect: (Instant) -> Unit,
     isEnabled: Boolean,
@@ -47,18 +50,31 @@ fun AddEditSendDeletionDateChooser(
             it.offsetMillis == hours.hours.inWholeMilliseconds
         }
     }
-    var selectedOption: DeletionOption by rememberSaveable {
-        mutableStateOf(value = DeletionOption.SEVEN_DAYS)
+    // The shortest option that covers the time left. This is deliberately not saved UI state: it
+    // must be recalculated whenever the date changes or the screen is recreated.
+    val dateOption = remember(deletionDate, clock) {
+        val remainingMillis = deletionDate.toEpochMilli() - clock.instant().toEpochMilli()
+        DeletionOption.entries.firstOrNull { it.offsetMillis >= remainingMillis }
     }
+    // An enforced window without a matching option, or a date beyond every option, is shown as is.
+    val selectedOption = if (enforcedDeletionHours == null) dateOption else enforcedOption
+    val selectedText = selectedOption?.text
+        ?: deletionDate
+            .toFormattedDateTimeStyle(
+                dateStyle = FormatStyle.MEDIUM,
+                timeStyle = FormatStyle.SHORT,
+                clock = clock,
+            )
+            .asText()
     BitwardenMultiSelectButton(
         label = stringResource(id = BitwardenString.deletion_date),
         isEnabled = isEnabled && enforcedDeletionHours == null,
         options = options.values.toImmutableList(),
-        selectedOption = (enforcedOption ?: selectedOption).text(),
+        selectedOption = selectedText(),
         onOptionSelected = { selected ->
-            selectedOption = options.entries.first { it.value == selected }.key
+            val option = options.entries.first { it.value == selected }.key
             onDateSelect(
-                clock.instant().plus(selectedOption.offsetMillis, ChronoUnit.MILLIS),
+                clock.instant().plus(option.offsetMillis, ChronoUnit.MILLIS),
             )
         },
         supportingText = stringResource(

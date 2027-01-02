@@ -144,6 +144,7 @@ fun AddEditSendContent(
 
         if (isNewSend) {
             AddEditSendDeletionDateChooser(
+                deletionDate = state.common.deletionDate,
                 enforcedDeletionHours = enforcedDeletionHours,
                 onDateSelect = addSendHandlers.onDeletionDateChange,
                 isEnabled = !policyDisablesSend,
