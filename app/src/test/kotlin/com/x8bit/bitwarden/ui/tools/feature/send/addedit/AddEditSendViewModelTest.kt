@@ -724,6 +724,68 @@ class AddEditSendViewModelTest : BaseViewModelTest() {
         }
 
     @Test
+    fun `SaveClick should not submit a Hide email choice that the policy has hidden`() {
+        mutableSendControlsFlagFlow.value = true
+        mutableEffectiveSendPolicyFlow.value =
+            DEFAULT_EFFECTIVE_SEND_POLICY.copy(disableHideEmail = true)
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                isHideEmailChecked = true,
+                isHideEmailAddressEnabled = false,
+            ),
+        )
+        val submittedViewState = viewState.copy(
+            common = viewState.common.copy(isHideEmailChecked = false),
+        )
+        val sendView = mockk<SendView>()
+        every { submittedViewState.toSendView(clock) } returns sendView
+        coEvery {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        } returns CreateSendResult.Error(message = null, error = null)
+        val viewModel = createViewModel(
+            DEFAULT_STATE.copy(isSendControlsEnabled = true, viewState = viewState),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        }
+    }
+
+    @Test
+    fun `SaveClick should submit a Hide email choice that is still shown`() {
+        mutableSendControlsFlagFlow.value = false
+        mutableEffectiveSendPolicyFlow.value =
+            DEFAULT_EFFECTIVE_SEND_POLICY.copy(disableHideEmail = true)
+        val viewState = DEFAULT_VIEW_STATE.copy(
+            common = DEFAULT_COMMON_STATE.copy(
+                name = "test",
+                isHideEmailChecked = true,
+                isHideEmailAddressEnabled = false,
+            ),
+        )
+        val submittedViewState = viewState.copy(
+            common = viewState.common.copy(isHideEmailChecked = true),
+        )
+        val sendView = mockk<SendView>()
+        every { submittedViewState.toSendView(clock) } returns sendView
+        coEvery {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        } returns CreateSendResult.Error(message = null, error = null)
+        val viewModel = createViewModel(
+            DEFAULT_STATE.copy(isSendControlsEnabled = false, viewState = viewState),
+        )
+
+        viewModel.trySendAction(AddEditSendAction.SaveClick)
+
+        coVerify(exactly = 1) {
+            vaultRepository.createSend(sendView = sendView, fileUri = null)
+        }
+    }
+
+    @Test
     fun `initial state should read from saved state when present`() {
         val savedState = DEFAULT_STATE.copy(
             dialogState = AddEditSendState.DialogState.Loading("Loading".asText()),
