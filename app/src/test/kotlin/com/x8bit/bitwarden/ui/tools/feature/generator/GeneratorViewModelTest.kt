@@ -877,6 +877,35 @@ class GeneratorViewModelTest : BaseViewModelTest() {
         assertEquals(expectedState, viewModel.stateFlow.value)
     }
 
+    @Suppress("MaxLineLength")
+    @Test
+    fun `MainTypeOptionSelect USERNAME with a saved forwarded alias type should not generate`() =
+        runTest {
+            fakeGeneratorRepository.saveUsernameGenerationOptions(
+                UsernameGenerationOptions(
+                    type = UsernameGenerationOptions.UsernameType.FORWARDED_EMAIL_ALIAS,
+                    serviceType = UsernameGenerationOptions.ForwardedEmailServiceType.DUCK_DUCK_GO,
+                    duckDuckGoApiKey = "apiKey",
+                    simpleLoginSelfHostServerUrl = "",
+                ),
+            )
+            val viewModel = createViewModel()
+
+            viewModel.trySendAction(
+                GeneratorAction.MainTypeOptionSelect(GeneratorState.MainTypeOption.USERNAME),
+            )
+
+            val expectedState = initialPasscodeState.copy(
+                generatedText = "-",
+                selectedType = GeneratorState.MainType.Username(
+                    GeneratorState.MainType.Username.UsernameType.ForwardedEmailAlias(
+                        selectedServiceType = ServiceType.DuckDuckGo(apiKey = "apiKey"),
+                    ),
+                ),
+            )
+            assertEquals(expectedState, viewModel.stateFlow.value)
+        }
+
     @Test
     fun `UsernameTypeOptionSelect PLUS_ADDRESSED_EMAIL should switch to PlusAddressedEmail type`() =
         runTest {

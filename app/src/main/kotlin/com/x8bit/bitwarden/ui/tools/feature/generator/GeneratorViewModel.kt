@@ -903,7 +903,8 @@ class GeneratorViewModel @Inject constructor(
                 val type = generatorRepository.getUsernameGenerationOptions().usernameType
                 loadUsernameOptions(
                     selectedType = GeneratorState.MainType.Username(selectedType = type),
-                    forceRegeneration = true,
+                    // Types that call an external service only generate on request.
+                    forceRegeneration = type !is ForwardedEmailAlias,
                 )
             }
         }
